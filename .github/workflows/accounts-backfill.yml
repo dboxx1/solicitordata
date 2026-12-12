@@ -24,7 +24,9 @@ jobs:
           node-version: 20
       - name: Show what Companies House lists
         run: |
-          for p in en_monthlyaccountsdata.html en_accountsdata.html historicmonthlyaccountsdata.html; do echo "== $p"; curl -sS -o /tmp/p.html -w '%{http_code} %{size_download}\n' "https://download.companieshouse.gov.uk/$p"; grep -oiE '[A-Za-z0-9_/.-]*\.zip' /tmp/p.html | sort -u | head -80; done
+          curl -s https://download.companieshouse.gov.uk/historicmonthlyaccountsdata.html | head -c 970; echo
+          curl -s https://download.companieshouse.gov.uk/en_monthlyaccountsdata.html | sed 's/<[^>]*>/ /g' | tr -s ' \n' | head -c 2500; echo
+          for u in archive/Accounts_Monthly_Data-November2026.zip Accounts_Monthly_Data-November2026.zip archive/Accounts_Monthly_Data-January2025.zip archive/Accounts_Monthly_Data-June2023.zip; do echo "$u $(curl -s -o /dev/null -I -w '%{http_code} %{size_download} %header{content-length}' https://download.companieshouse.gov.uk/$u)"; done
       - id: l
         run: echo "months=$(node tools/accounts-pull.mjs --list-months ${{ inputs.months }})" >> "$GITHUB_OUTPUT"
 
