@@ -39,7 +39,7 @@ jobs:
           LIMIT: ${{ inputs.limit || '0' }}
           CONCURRENCY: '40'
       - name: Sample
-        run: node -e "const r=require('./part/web-${{ matrix.shard }}.json');const v=Object.entries(r);console.log(v.filter(x=>x[1].url).length+' found of '+v.length);for(const [n,w] of v.filter(x=>x[1].url).slice(0,8))console.log(n,JSON.stringify(w).slice(0,400))"
+        run: node -e "const r=require('./part/web-${{ matrix.shard }}.json');const v=Object.entries(r);console.log(v.filter(x=>x[1].url).length+' found of '+v.length);for(const [n,w] of v.filter(x=>x[1].url).slice(0,8))console.log(n,JSON.stringify(w).slice(0,400));const F=Object.fromEntries(require('./data/firms.json').map(f=>[f.n,f.name]));for(const [n,w] of v.filter(x=>!x[1].url).slice(0,25))console.log('MISS',n,F[n],'resolved',w.tried)"
       - uses: actions/upload-artifact@v4
         with:
           name: web-${{ matrix.shard }}

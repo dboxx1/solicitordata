@@ -131,7 +131,7 @@ const AREAS = {
   construction: /construction law|construction disputes/,
 };
 const SOC = {
-  fb: [/facebook\.com\/(?!sharer|share|dialog|plugins|tr\b|login|hashtag)((?:pages\/)?[A-Za-z0-9.\-_]+(?:\/\d+)?|profile\.php\?id=\d+)/i, h => 'https://www.facebook.com/' + h],
+  fb: [/facebook\.com\/(?!sharer|share|dialog|plugins|tr\b|login|hashtag)((?:pages\/|people\/)?[A-Za-z0-9.\-_%]+(?:\/[A-Za-z0-9.\-_%]+)?(?:\/\d+)?|profile\.php\?id=\d+)/i, h => 'https://www.facebook.com/' + h.replace(/\/$/, '')],
   ig: [/instagram\.com\/(?!p\/|explore|accounts)([A-Za-z0-9._]+)/i, h => 'https://www.instagram.com/' + h],
   li: [/linkedin\.com\/(company|school|showcase)\/([^/?#"'\s]+)/i, (t, h) => `https://www.linkedin.com/${t}/${h}`],
   x: [/(?:twitter|x)\.com\/(?!intent|share|home|search|hashtag|i\/)([A-Za-z0-9_]{1,15})\b/i, h => 'https://x.com/' + h],
@@ -139,13 +139,14 @@ const SOC = {
   tt: [/tiktok\.com\/@([A-Za-z0-9._]+)/i, h => 'https://www.tiktok.com/@' + h],
 };
 const PC = /\b([A-PR-UWYZ][A-HK-Y]?\d[A-Z\d]?) ?(\d[ABD-HJLNP-UW-Z]{2})\b/g;
-const SKIP_IMG = /sra|yoshki|lexcel|accredit|award|badge|cqs|legal-?500|chambers|trustpilot|google|review|partner|icon-|social|facebook|twitter|linkedin|instagram|youtube|cyber|iso\b|investors|law ?society|resolution|stepl?|\bapil\b|footer/i;
+const SKIP_IMG = /sra|yoshki|lexcel|accredit|award|badge|cqs|legal-?500|chambers|trustpilot|google|review|partner|affiliat|member|icon-|social|facebook|twitter|linkedin|instagram|youtube|cyber|iso\b|investors|law ?society|resolution|stepl?|\bapil\b|footer|legal ?aid|feefo|ciarb|sfe\b|wiq|accred/i;
 export function read(pages, base) {
   const home = pages[0].html, all = pages.map(p => p.html).join('\n');
   const out = {};
   const title = (home.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]; if (title) out.title = text(title).trim().slice(0, 120);
   // logo: an <img> marked as the logo, not an accreditation badge
-  for (const m of home.matchAll(/<img\b[^>]*>/gi)) {
+  const head = (home.match(/<header\b[\s\S]*?<\/header>/i) || [''])[0];
+  for (const m of [...head.matchAll(/<img\b[^>]*>/gi), ...home.matchAll(/<img\b[^>]*>/gi)]) {
     const t = m[0]; if (!/logo/i.test(t) || SKIP_IMG.test(attrOf(t, 'src') || '') || SKIP_IMG.test(attrOf(t, 'alt') || '')) continue;
     const src = attrOf(t, 'src') || attrOf(t, 'data-src') || (attrOf(t, 'srcset') || '').split(/[ ,]/)[0];
     const u = src && !src.startsWith('data:') && abs(src, base); if (u) { out.logo = u; break; }
@@ -175,21 +176,33 @@ export function read(pages, base) {
   return out;
 }
 const EXTRA = /contact|about|privacy|legal|terms|regulat|complaint|cookie|disclaimer|notice|imprint|accessib/i;
+const nameWords = f => f.name.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !SUFFIX.has(w) && !LAWW.has(w));
+function verified(pages, f, re) {
+  const t = pages.map(p => text(p.html)).join(' ');
+  if (re.test(t)) return 'number';
+  const pc = (f.addr[4] || '').toUpperCase().replace(/\s+/g, ''), words = nameWords(f);
+  if (pc.length >= 5 && words.length && t.toUpperCase().replace(/\s+/g, '').includes(pc)) {
+    const low = t.toLowerCase(), title = ((pages[0].html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').toLowerCase();
+    if (words.every(w => low.includes(w)) && words.some(w => title.includes(w)) && /solicitor|law|legal/.test(low)) return 'postcode';
+  }
+  return null;
+}
 async function tryDomain(d, f) {
   const re = numberRe(f.n); if (!re) return null;
   const home = await page('https://' + d + '/') || await page('https://www.' + d + '/');
   if (!home) return null;
   const host = new URL(home.url).hostname;
   const pages = [home];
-  let ok = re.test(text(home.html));
-  const more = [...new Set(anchors(home.html).filter(a => EXTRA.test(a.text + ' ' + a.href)).map(a => abs(a.href, home.url)).filter(u => u && new URL(u).hostname === host && u !== home.url))].slice(0, 3);
+  let ok = verified(pages, f, re);
+  const rank = a => /contact/i.test(a.text + a.href) ? 0 : /privacy|legal|terms|regulat|complaint|disclaimer|notice/i.test(a.text + a.href) ? 1 : 2;
+  const more = [...new Set(anchors(home.html).filter(a => EXTRA.test(a.text + ' ' + a.href)).sort((a, b) => rank(a) - rank(b)).map(a => abs(a.href, home.url)).filter(u => u && new URL(u).hostname === host && u.split('#')[0] !== home.url))].slice(0, 4);
   for (const u of more) {
     const p = await page(u); if (!p) continue; pages.push(p);
-    if (!ok && re.test(text(p.html))) ok = true;
+    if (!ok) ok = verified(pages, f, re);
     if (ok && pages.length >= 2) break;
   }
   if (!ok) return null;
-  return {url: new URL(home.url).origin + '/', host: host.replace(/^www\./, ''), via: d, ...read(pages, home.url), at: TODAY};
+  return {url: new URL(home.url).origin + '/', host: host.replace(/^www\./, ''), via: d, by: ok, ...read(pages, home.url), at: TODAY};
 }
 export async function crawl(f, known) {
   const deadline = Date.now() + 75000;

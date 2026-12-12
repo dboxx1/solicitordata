@@ -2,7 +2,7 @@
 // For each firm and each balance sheet date it keeps: average employees, net assets, turnover, profit and cash, where filed.
 // Paper and PDF accounts aren't in the bulk data, so some firms (often LLPs and larger firms) won't have figures.
 //
-//   node tools/accounts-pull.mjs --daily                 process daily files not seen yet (nightly job)
+//   node tools/accounts-pull.mjs --daily                 process daily and monthly files not read yet (nightly job)
 //   node tools/accounts-pull.mjs --list-months 12        print the newest monthly archives as JSON (for the backfill matrix)
 //   node tools/accounts-pull.mjs --month <file> --out d  process one monthly archive into d/<file>.json
 //   node tools/accounts-pull.mjs --merge d               merge every d/**/*.json into data/accounts.json
@@ -116,12 +116,18 @@ if (opt('--local')) {
   const src = JSON.parse(fs.readFileSync(SRC_FILE, 'utf8')); src.accountsBackfill = new Date().toISOString(); src.firmsWithAccounts = Object.keys(map).length;
   fs.writeFileSync(SRC_FILE, JSON.stringify(src, null, 2) + '\n');
 } else if (args.includes('--daily')) {
+  // Companies House keeps about a week of daily files, and each monthly file for only a few days early in
+  // the next month, so the nightly run takes whatever is listed and hasn't been read yet.
   const src = JSON.parse(fs.readFileSync(SRC_FILE, 'utf8'));
-  const day = f => (f.match(/(\d{4}-\d{2}-\d{2})\.zip$/) || [])[1];
-  const all = (await links('en_accountsdata.html', /href="([^"]*Accounts_Bulk_Data-\d{4}-\d{2}-\d{2}\.zip)"/gi)).sort((a, b) => day(a).localeCompare(day(b)));
-  const todo = src.accountsDaily ? all.filter(f => day(f) > src.accountsDaily) : all.slice(-1);
-  log(all.length, 'daily files listed,', todo.length, 'new');
+  const seen = new Set(src.accountsFiles || []);
+  const daily = await links('en_accountsdata.html', /href="([^"]*Accounts_Bulk_Data-\d{4}-\d{2}-\d{2}\.zip)"/gi).catch(() => []);
+  const monthly = await links('en_monthlyaccountsdata.html', /href="([^"]*Accounts_Monthly_Data-[A-Za-z]+\d{4}\.zip)"/gi).catch(() => []);
+  const todo = [...monthly, ...daily].filter(f => !seen.has(path.basename(f)));
+  log(daily.length, 'daily and', monthly.length, 'monthly files listed,', todo.length, 'not read yet');
   const map = load();
-  for (const f of todo) { const zip = download(f); merge(map, processZip(zip)); fs.rmSync(zip, {force: true}); src.accountsDaily = day(f); }
-  if (todo.length) { write(map); src.firmsWithAccounts = Object.keys(map).length; fs.writeFileSync(SRC_FILE, JSON.stringify(src, null, 2) + '\n'); }
+  for (const f of todo) {
+    try { const zip = download(f); merge(map, processZip(zip)); fs.rmSync(zip, {force: true}); seen.add(path.basename(f)); }
+    catch (e) { log('skipped', f, String(e).slice(0, 120)); }
+  }
+  if (todo.length) { write(map); src.accountsFiles = [...seen].sort().slice(-400); src.firmsWithAccounts = Object.keys(map).length; fs.writeFileSync(SRC_FILE, JSON.stringify(src, null, 2) + '\n'); }
 }

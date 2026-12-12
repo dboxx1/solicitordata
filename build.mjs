@@ -14,6 +14,9 @@ const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const SRC = read('data/source.json');
 const RAW = read('data/firms.json');
 const PSC = fs.existsSync('data/psc.json') ? read('data/psc.json') : {};
+const ACCTS = fs.existsSync('data/accounts.json') ? read('data/accounts.json') : {};
+const WEBD = fs.existsSync('data/web.json') ? read('data/web.json') : {};
+const EVENTS = fs.existsSync('data/events.json') ? read('data/events.json') : [];
 const NOW = new Date((SRC.companiesPulled || new Date().toISOString()).slice(0, 10) + 'T12:00:00Z');
 const ISO = NOW.toISOString().slice(0, 10);
 const longD = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
@@ -70,7 +73,10 @@ const ownerName = o => o.kind === 'individual' ? o.name.replace(/\s+/g, ' ') : t
 
 const F = RAW.map(r => {
   const nm = tc(r.name), town = tc(r.addr[2] || r.addr[3] || ''), pc = (r.addr[4] || '').toUpperCase(), nation = nationOf(r);
-  const own = (PSC[r.n] || []).filter(o => kindOf(o.kind) && o.name);
+  const allOwn = (PSC[r.n] || []).filter(o => kindOf(o.kind) && o.name);
+  const own = allOwn.filter(o => !o.ceased), exOwn = allOwn.filter(o => o.ceased);
+  const fin = Object.entries(ACCTS[r.n] || {}).filter(([d]) => d <= ISO).sort((a, z) => a[0].localeCompare(z[0])).map(([d, v]) => ({d, ...v}));
+  const web = WEBD[r.n] && WEBD[r.n].url ? WEBD[r.n] : null;
   const stmt = (PSC[r.n] || []).find(o => o.statement);
   const st = r.st === 'Active' ? (past(r.acc.due) || past(r.cs.due) ? 'od' : 'ok') : /strike off/i.test(r.st) ? 'so' : 'ins';
   const [accL, accR] = accOf(r);
@@ -83,7 +89,8 @@ const F = RAW.map(r => {
     own: own.length > 0,
   };
   const out = SHELL.test(r.name) ? 'shell' : NOT_LAW_BODY.test(r.name) ? 'not-firm' : r.why !== 'sic' && NOT_FIRM.test(r.name) ? 'not-firm' : (r.acc.cat || '').toUpperCase() === 'DORMANT' ? 'dormant' : '';
-  return {...r, nm, town, pc, nation, own, stmt, stKey: st, accL, accR, ck, sc: Object.values(ck).filter(Boolean).length, yrs: yrsSince(r.inc), out};
+  const emp = [...fin].reverse().find(x => x.emp != null);
+  return {...r, nm, town, pc, nation, own, exOwn, fin, web, emp: emp ? emp.emp : null, empD: emp ? emp.d : null, stmt, stKey: st, accL, accR, ck, sc: Object.values(ck).filter(Boolean).length, yrs: yrsSince(r.inc), out};
 });
 // slugs: the firm's name, with the company number added where two names collide
 { const seen = {}; for (const f of F) { const s = slugify(f.nm) || f.n.toLowerCase(); seen[s] = (seen[s] || 0) + 1; }
@@ -110,6 +117,22 @@ const townSlug = t => slugify(t);
 const STL = {ok:['', 'Active'], od:[' warn', 'Filings overdue'], so:[' warn', 'Strike-off proposed'], ins:[' off', 'Not trading']};
 const stLabel = f => f.stKey === 'ins' ? f.st : STL[f.stKey][1];
 const mono = f => f.nm.replace(/^The /i, '').split(/[\s&]+/).filter(w => /^[A-Za-z0-9]/.test(w) && !/^(Ltd|Limited|LLP|PLC|Solicitors?|And|Co|Law|Legal|Lawyers)$/i.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || f.nm[0].toUpperCase();
+
+// ---------- money, areas, socials, timeline ----------
+const money = v => { if (v == null) return ''; const a = Math.abs(v), s = v < 0 ? '\u2212' : ''; return s + '\u00A3' + (a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'm' : a >= 1e3 ? Math.round(a / 1e3) + 'k' : gb(a)); };
+const shortD = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+const AREA = {conveyancing:'Conveyancing', family:'Family and divorce', wills:'Wills and probate', trusts:'Trusts and private client', injury:'Personal injury', clinneg:'Clinical negligence', employment:'Employment', immigration:'Immigration', crime:'Criminal defence', commprop:'Commercial property', corporate:'Corporate and commercial', disputes:'Disputes and litigation', housing:'Housing', ip:'Intellectual property', insolvency:'Insolvency', cop:'Court of Protection', tax:'Tax', education:'Education', agri:'Agriculture and rural', regulatory:'Regulatory', mental:'Mental health', care:'Community care', sport:'Sports law', media:'Media and defamation', construction:'Construction'};
+const SOCN = {li:['LinkedIn', 'in'], fb:['Facebook', 'facebook'], x:['X', 'x'], ig:['Instagram', 'instagram'], yt:['YouTube', 'youtube'], tt:['TikTok', 'tiktok']};
+const socIco = k => SOCN[k][1] === 'in' ? '<b class="lin" aria-hidden="true">in</b>' : `<i class="bi bi-${SOCN[k][1]}" aria-hidden="true"></i>`;
+const socHandle = (k, u) => decodeURIComponent(u.replace(/^https?:\/\/(www\.)?[^/]+\//, '').replace(/^(company|school|showcase)\//, '').replace(/\/$/, ''));
+const EVT = {
+  listed: e => 'Added to the register data', delisted: e => 'No longer on the register data', renamed: e => `Renamed from ${tc(e.a)}`, status: e => `Status changed to \u201C${e.b}\u201D`,
+  moved: e => `Registered office moved${e.b ? ' to ' + tc(e.b.replace(/ [A-Z0-9]+ [A-Z0-9]+$/, '')) + ' ' + (e.b.match(/[A-Z0-9]+ [A-Z0-9]+$/) || [''])[0] : ''}`, accounts: e => `Filed accounts made up to ${shortD(e.b)}`, 'accounts-type': e => `Accounts type changed to ${(ACC[e.b] || [e.b])[0].toLowerCase()}`,
+  statement: e => 'Filed a confirmation statement', sic: e => `Business code changed to ${e.b || 'none'}`, 'owner-added': e => `New owner on record: ${e.b}`, 'owner-removed': e => `${e.a} no longer listed as an owner`,
+  'web-found': e => `Website found: ${e.b}`, 'web-moved': e => `Website moved to ${e.b}`, 'office-seen': e => `Office postcode ${e.b} listed on its website`, 'office-gone': e => `Office postcode ${e.a} no longer on its website`,
+  'area-added': e => `Website now lists ${(AREA[e.b] || e.b).toLowerCase()}`, 'social-added': e => `${(SOCN[e.a] || [e.a])[0]} account linked from its website`,
+};
+const EV_BY = {}; for (const e of EVENTS) (EV_BY[e.n] ||= []).push(e);
 
 // ---------- links ----------
 const linker = depth => p => {
@@ -147,7 +170,9 @@ const ICO = {
 };
 const ico = k => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICO[k]}</svg>`;
 const MODEBTN = `<button class="mode" id="mode" title="Light or dark mode" type="button" aria-label="Switch to dark mode"><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.3a.9.9 0 0 0-1.2-1A7.5 7.5 0 0 1 10.7 4.6a.9.9 0 0 0-1-1.2A9 9 0 1 0 20.6 14.3z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>`;
-const monoSpan = (f, cls = 'mono') => `<span class="${cls}${mono(f).length > 3 ? ' m4' : ''}">${esc(mono(f))}</span>`;
+const ICON_ATTR = `alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth<24){this.remove()}else{this.parentNode.classList.add('hf')}" onerror="this.remove()"`;
+const iconOf = f => f.web && (f.web.icon || f.web.logo) || '';
+const monoSpan = (f, cls = 'mono') => `<span class="${cls}${mono(f).length > 3 ? ' m4' : ''}">${esc(mono(f))}${iconOf(f) ? `<img src="${esc(iconOf(f))}" ${ICON_ATTR}>` : ''}</span>`;
 
 // ---------- layout ----------
 const CSS = ['src/base.css', 'src/blog.css', 'src/dash.css', 'src/theme.css', 'src/spacing.css', 'src/shell.css', 'src/pulse.css', 'src/pages.css', 'src/law.css'].map(f => fs.readFileSync(f, 'utf8')).join('\n');
@@ -385,7 +410,7 @@ ${stBar}
 }
 
 // ---------- firm pages ----------
-const SECL = {score:'Checks', company:'Company', owners:'Owners', regulator:'Regulator', faq:'Quick answers'};
+const SECL = {score:'Checks', web:'Website', money:'Accounts', company:'Company', owners:'Owners', history:'Timeline', regulator:'Regulator', faq:'Quick answers'};
 const secnav = main => {
   const ids = [...main.matchAll(/<section class="card" id="([a-z]+)"/g)].map(m => m[1]).filter((v, i, a) => SECL[v] && a.indexOf(v) === i);
   return `<nav class="secnav" id="secnav" aria-label="On this page"><a href="#overview">Overview</a>${ids.map(id => `<a href="#${id}">${SECL[id]}</a>`).join('')}<a href="#related">Nearby</a></nav>`;
@@ -411,6 +436,8 @@ function overview(f) {
   const corp = f.own.filter(o => o.kind === 'corporate-entity').map(o => ownerName(o));
   if (f.own.length) p.push(`${plural(f.own.length, 'person or company', 'people or companies')} with significant control ${f.own.length === 1 ? 'is' : 'are'} on record${corp.length ? `, including ${andList(corp.slice(0, 2))}${corp.length > 2 ? ` and ${corp.length - 2} more` : ''}` : ''}.`);
   else if (f.stmt) p.push('Instead of naming people with significant control, it has filed a statement with Companies House.');
+  if (f.emp != null || (f.fin.length && f.fin[f.fin.length - 1].net != null)) { const L1 = f.fin[f.fin.length - 1]; p.push(`Its accounts show ${[f.emp != null && `an average of ${plural(f.emp, 'employee')} in the year to ${longD(f.empD)}`, L1.net != null && `net assets of ${money(L1.net)} at ${longD(L1.d)}`].filter(Boolean).join(' and ')}.`); }
+  if (f.web) p.push(`Its website is ${f.web.host}${f.web.sra ? `, which gives its SRA number as ${f.web.sra}` : ''}${f.web.areas && f.web.areas.length ? ` and names ${andList(f.web.areas.slice(0, 5).map(a => (AREA[a] || a).toLowerCase()))}${f.web.areas.length > 5 ? ' among its services' : ''}` : ''}.${f.web.pcs && f.web.pcs.length > 1 ? ` It lists ${f.web.pcs.length} office postcodes.` : ''}`);
   const pass = CHECKS.filter(([k]) => f.ck[k]).map(([, l]) => l.toLowerCase()), miss = CHECKS.filter(([k]) => !f.ck[k]).map(([, l]) => l.toLowerCase());
   p.push(`It passes ${f.sc} of the 6 ${NAME} checks${pass.length ? ': ' + andList(pass) : ''}.${miss.length ? ` Not met: ${andList(miss)}.` : ''}`);
   if (f.prev && f.prev.length) p.push(`It was previously called ${andList(f.prev.slice(0, 3).map(x => tc(x.name) + (x.until ? ` (until ${x.until.slice(0, 4)})` : '')))}.`);
@@ -424,7 +451,8 @@ const nearby = f => {
 };
 function firmPage(f) {
   const depth = 2, L = linker(depth), reg = REG[f.nation];
-  const glance = [['Company number', `<a href="${chUrl(f.n)}" rel="nofollow noopener">${esc(f.n)}</a>`], ['Type', esc(typeOf(f))], ['Town', esc(f.town || '\u2014')], ['Nation', esc(f.nation)], ['Accounts', esc(f.accL)], ...(f.prev && f.prev.length ? [['Previous name', esc(tc(f.prev[0].name))]] : [])];
+  const W = f.web;
+  const glance = [...(W ? [['Website', `<a href="${esc(W.url)}" rel="nofollow noopener">${esc(W.host)}</a>`]] : []), ['Company number', `<a href="${chUrl(f.n)}" rel="nofollow noopener">${esc(f.n)}</a>`], ['Type', esc(typeOf(f))], ['Town', esc(f.town || '\u2014')], ...(W && W.sra ? [['SRA number', esc(W.sra)]] : [['Nation', esc(f.nation)]]), ['Accounts', esc(f.accL)], ...(f.prev && f.prev.length && !W ? [['Previous name', esc(tc(f.prev[0].name))]] : [])];
   let main = '';
   // checks
   { const prof = SITE + '/' + firmPath(f), bs = SITE + '/badge/' + f.slug;
@@ -438,6 +466,27 @@ function firmPage(f) {
         + `<div class="bdo" role="radiogroup" aria-label="Badge style"><label class="bdo-bar"><input type="radio" name="bstyle" checked data-code="${esc(cBar)}">${pic(badgeBar(args), '', BAR, 'Bar')}<span>Bar</span></label><label><input type="radio" name="bstyle" data-code="${esc(cSeal)}">${pic(badgeSeal(args), '-seal', SEAL, 'Seal')}<span>Seal</span></label></div>`
         + `<textarea readonly rows="3" aria-label="Badge code" spellcheck="false">${esc(cBar)}</textarea><button type="button" data-copy>Copy code</button></div></details>`
         : `<p class="ckn">Firms that pass ${BADGE_MIN} or more checks can add the ${NAME} badge to their website.</p>`) + `</section>`; }
+  // website
+  if (W) {
+    const soc = Object.entries(W.soc || {}).filter(([k]) => SOCN[k]).sort((a, z) => Object.keys(SOCN).indexOf(a[0]) - Object.keys(SOCN).indexOf(z[0]));
+    main += `<section class="card" id="web"><header><h2 style="font-size:16px">${esc(f.nm)}\u2019s website</h2><span class="mute" style="font-size:13px">Read ${esc(shortD(W.at))}</span></header>` + kv([
+      ['Website', `<a href="${esc(W.url)}" rel="nofollow noopener">${esc(W.host)} \u2197</a>`],
+      ['SRA number', W.sra ? `${esc(W.sra)} <span class="mute">\u00B7 as published on the site</span>` : (f.nation === 'England' || f.nation === 'Wales' ? '<span class="mute">Not found on the pages we read</span>' : '')],
+      ['SRA badge', f.nation === 'England' || f.nation === 'Wales' ? (W.badge ? '<span class="yes">Shown on the site</span>' : '<span class="mute">Not found on the pages we read</span>') : ''],
+      ['Offices listed', W.pcs && W.pcs.length ? `${plural(W.pcs.length, 'postcode')}: ${W.pcs.slice(0, 8).map(esc).join(', ')}${W.pcs.length > 8 ? '\u2026' : ''}` : ''],
+      ['Careers page', W.careers ? `<a href="${esc(W.careers)}" rel="nofollow noopener">Open \u2197</a>` : ''],
+    ]) + (W.areas && W.areas.length ? `<div class="chips"><span class="mute" style="font-size:13px;width:100%">Practice areas named on the site</span>${W.areas.map(a => `<span class="chip">${esc(AREA[a] || a)}</span>`).join('')}</div>` : '')
+      + (soc.length ? `<ul class="socl">${soc.map(([k, u]) => `<li><span class="tok si">${socIco(k)}</span><div><a href="${esc(u)}" rel="nofollow noopener">${SOCN[k][0]}</a><small>${esc(socHandle(k, u))}</small></div></li>`).join('')}</ul>` : '')
+      + `<p class="note">Found because the site shows company number ${esc(f.n)}. Facts read from the firm\u2019s own pages; practice areas are the services its menus and headings name. <a href="${L('about/#crawler')}">How we read websites</a></p></section>`;
+  }
+  // accounts figures
+  if (f.fin.length) {
+    const cols = [['emp', 'Employees', v => gb(v)], ['turn', 'Turnover', money], ['profit', 'Profit', money], ['net', 'Net assets', money], ['cash', 'Cash', money]].filter(([k]) => f.fin.some(r => r[k] != null));
+    const rows = [...f.fin].reverse().slice(0, 6);
+    const e = f.fin.filter(r => r.emp != null), n = f.fin.filter(r => r.net != null);
+    const trend = [e.length > 1 ? `Average employees went from ${gb(e[e.length - 2].emp)} to ${gb(e[e.length - 1].emp)} in the year to ${shortD(e[e.length - 1].d)}.` : '', n.length > 1 ? `Net assets ${n[n.length - 1].net >= n[n.length - 2].net ? 'rose' : 'fell'} from ${money(n[n.length - 2].net)} to ${money(n[n.length - 1].net)}.` : ''].filter(Boolean).join(' ');
+    main += `<section class="card" id="money"><header><h2 style="font-size:16px">${esc(f.nm)} accounts</h2><span class="mute" style="font-size:13px">From filed accounts</span></header>${trend ? `<p>${esc(trend)}</p>` : ''}<div class="tblw"><table class="tbl lawt fin"><thead><tr><th scope="col">Year to</th>${cols.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(shortD(r.d))}</td>${cols.map(([k, , fm]) => `<td>${r[k] != null ? fm(r[k]) : '<span class="na">\u2014</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Read from the accounts ${esc(f.nm)} filed at Companies House. Small firms can file shortened accounts, so turnover and profit are often not shown. <a href="${chUrl(f.n)}/filing-history" rel="nofollow noopener">Filed accounts \u2197</a></p></section>`;
+  }
   // company
   main += `<section class="card" id="company"><header><h2 style="font-size:16px">${esc(f.nm)} on Companies House</h2>${statusPill(f)}</header>` + kv([
     ['Registered name', esc(f.nm)], ['Company number', `<a href="${chUrl(f.n)}" rel="nofollow noopener">${esc(f.n)}</a>`], ['Type', esc(typeOf(f))], ['Status', esc(f.st)],
@@ -452,13 +501,29 @@ function firmPage(f) {
   ]) + `<p class="note">From the Companies House bulk register, ${esc(SYNC)} snapshot. <a href="${chUrl(f.n)}/filing-history" rel="nofollow noopener">Filing history on Companies House \u2197</a></p></section>`;
   // owners
   if (f.own.length || f.stmt) main += `<section class="card" id="owners"><header><h2 style="font-size:16px">Who owns ${esc(f.nm)}</h2><span class="mute" style="font-size:13px">People with significant control</span></header>${f.own.length ? `<ul class="ppl">${f.own.map(o => { const x = o.kind === 'corporate-entity' && o.reg && BYN[o.reg]; const nm = esc(ownerName(o)); return `<li><span>${x && hasPage(x) ? `<a href="${L(firmPath(x))}">${nm}</a>` : nm}</span><small>${esc(kindOf(o.kind))}${o.control ? ' \u00B7 ' + esc([...new Set(o.control.map(ctl))].slice(0, 2).join(', ')) : ''}${o.since ? ` \u00B7 since ${esc(monYr(o.since))}` : ''}</small></li>`; }).join('')}</ul>` : '<p>The firm has filed a statement instead of naming people with significant control.</p>'}<p class="note">From the Companies House register of people with significant control. <a href="${chUrl(f.n)}/persons-with-significant-control" rel="nofollow noopener">See it on Companies House \u2197</a></p></section>`;
+  // timeline
+  { const T = [];
+    if (f.inc) T.push([f.inc, 'Incorporated at Companies House']);
+    for (const x of f.prev || []) if (x.until) T.push([x.until, `Changed its name from ${tc(x.name)}`]);
+    for (const o of f.own) if (o.since) T.push([o.since, `${o.kind === 'individual' ? 'Owner' : 'Corporate owner'} on record: ${ownerName(o)}`]);
+    for (const o of f.exOwn) if (typeof o.ceased === 'string') T.push([o.ceased, `${ownerName(o)} stopped being an owner`]);
+    const finD = new Set(f.fin.map(r => r.d));
+    for (const r of f.fin) T.push([r.d, `Year end: ${[r.emp != null && plural(r.emp, 'employee'), r.net != null && 'net assets ' + money(r.net), r.turn != null && 'turnover ' + money(r.turn)].filter(Boolean).join(', ') || 'accounts filed'}`]);
+    if (f.acc.last && !finD.has(f.acc.last)) T.push([f.acc.last, `Accounts made up to this date (${f.accL.toLowerCase()})`]);
+    if (W && W.first) T.push([W.first, `${NAME} found its website, ${W.host}`]);
+    for (const e of EV_BY[f.n] || []) if (EVT[e.t] && !['accounts', 'statement', 'listed'].includes(e.t)) T.push([e.d, EVT[e.t](e)]);
+    T.sort((a, z) => z[0].localeCompare(a[0]));
+    if (T.length > 1) main += `<section class="card" id="history"><header><h2 style="font-size:16px">${esc(f.nm)} timeline</h2><span class="mute" style="font-size:13px">${plural(T.length, 'event')}</span></header><ol class="tl">${T.slice(0, 20).map(([d, t]) => `<li><time datetime="${d}">${esc(shortD(d))}</time><span>${esc(t)}</span></li>`).join('')}</ol><p class="note">From the Companies House register, filed accounts and the firm\u2019s website, plus changes ${NAME} has seen since it started tracking in ${esc(monYr(ISO))}.</p></section>`; }
   // regulator
-  main += `<section class="card" id="regulator"><header><h2 style="font-size:16px">Is ${esc(f.nm)} regulated?</h2></header><p>Companies House doesn\u2019t say whether a firm is authorised to practise law. ${f.nation === 'Scotland' ? 'Solicitors in Scotland are regulated by the Law Society of Scotland.' : f.nation === 'Northern Ireland' ? 'Solicitors in Northern Ireland are regulated by the Law Society of Northern Ireland.' : 'Solicitors and law firms in England and Wales are regulated by the Solicitors Regulation Authority (SRA).'} Search for ${esc(f.nm)} on <a href="${reg[1]}" rel="noopener">${esc(reg[2])} \u2197</a> before you instruct it.</p><p class="note">${NAME} will add each firm\u2019s regulator record when it adds the SRA\u2019s own data.</p></section>`;
+  main += `<section class="card" id="regulator"><header><h2 style="font-size:16px">Is ${esc(f.nm)} regulated?</h2></header><p>Companies House doesn\u2019t say whether a firm is authorised to practise law. ${f.nation === 'Scotland' ? 'Solicitors in Scotland are regulated by the Law Society of Scotland.' : f.nation === 'Northern Ireland' ? 'Solicitors in Northern Ireland are regulated by the Law Society of Northern Ireland.' : 'Solicitors and law firms in England and Wales are regulated by the Solicitors Regulation Authority (SRA).'} ${W && W.sra ? `${esc(f.nm)}\u2019s website gives its SRA number as ${esc(W.sra)}${W.badge ? ' and shows the SRA\u2019s badge' : ''}. ` : ''}Search for ${esc(f.nm)}${W && W.sra ? ` or number ${esc(W.sra)}` : ''} on <a href="${reg[1]}" rel="noopener">${esc(reg[2])} \u2197</a> before you instruct it.</p><p class="note">${NAME} will add each firm\u2019s regulator record when it adds the SRA\u2019s own data.</p></section>`;
   // quick answers
   const qa = [];
   qa.push([`Who owns ${f.nm}?`, f.own.length ? `Companies House lists ${andList(f.own.slice(0, 4).map(ownerName))}${f.own.length > 4 ? ` and ${f.own.length - 4} more` : ''} as ${f.own.length === 1 ? 'a person' : 'people or companies'} with significant control over ${f.nm}.` : `${f.nm} hasn\u2019t named any people with significant control on the Companies House register.`]);
   if (f.town) qa.push([`Where is ${f.nm} based?`, `The registered office of ${f.nm} is in ${f.town}, ${f.nation}${f.pc ? `, postcode ${f.pc}` : ''}.`]);
   if (f.inc) qa.push([`When was ${f.nm} set up?`, `${f.nm} was incorporated on ${longD(f.inc)}, ${ageTxt(f.inc)} ago, under company number ${f.n}.`]);
+  if (W) qa.push([`What is ${f.nm}\u2019s website?`, `${f.nm}\u2019s website is ${W.host}. ${NAME} confirmed it because the site shows the firm\u2019s company number, ${f.n}.${W.sra ? ` The site gives its SRA number as ${W.sra}.` : ''}`]);
+  if (f.emp != null) qa.push([`How many people work at ${f.nm}?`, `${f.nm} had an average of ${plural(f.emp, 'employee')} in the year to ${longD(f.empD)}, according to the accounts it filed at Companies House.`]);
+  if (W && W.areas && W.areas.length) qa.push([`What does ${f.nm} specialise in?`, `${f.nm}\u2019s website names ${andList(W.areas.map(a => (AREA[a] || a).toLowerCase()))}.`]);
   qa.push([`Is ${f.nm} still trading?`, f.stKey === 'ok' ? `Companies House lists ${f.nm} as active, with its accounts and confirmation statement up to date (${NAME} snapshot ${SYNC}).` : f.stKey === 'od' ? `Companies House lists ${f.nm} as active, but shows ${[past(f.acc.due) && 'its accounts', past(f.cs.due) && 'its confirmation statement'].filter(Boolean).join(' and ')} as overdue.` : f.stKey === 'so' ? `Companies House has proposed striking ${f.nm} off the register.` : `Companies House shows ${f.nm} as \u201C${f.st.toLowerCase()}\u201D.`]);
   main += `<section class="card" id="faq"><header><h2 style="font-size:16px">Quick answers about ${esc(f.nm)}</h2></header><div class="qa">${qa.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>`;
   main = `<section class="card" id="overview"><header><h2 style="font-size:16px">About ${esc(f.nm)}</h2><span class="mute" style="font-size:13px">Updated ${esc(monYr(ISO))}</span></header><div class="ovw">${overview(f).map(t => `<p>${esc(t)}</p>`).join('')}</div><p class="ovn">Written from the Companies House register. Facts only, no opinions.</p></section>` + main;
@@ -472,13 +537,13 @@ function firmPage(f) {
   const rel = nearby(f);
   const pl = RANKED.filter(hasPage), i = pl.indexOf(f), pv = pl[(i - 1 + pl.length) % pl.length], nx = pl[(i + 1) % pl.length];
   const mini = x => `<a class="mini" href="${L(firmPath(x))}">${monoSpan(x)}<span><b>${esc(x.nm)}</b><small>${esc([x.town, x.inc && 'since ' + x.inc.slice(0, 4)].filter(Boolean).join(' \u00B7 '))}</small></span></a>`;
-  const hst = [f.inc ? [esc(f.inc.slice(0, 4)), 'Founded'] : null, [`${f.sc}/6`, 'Checks passed'], [String(f.own.length), 'Owners named'], f.yrs != null ? [String(f.yrs), f.yrs === 1 ? 'Year trading' : 'Years trading'] : null].filter(Boolean);
+  const hst = [f.inc ? [esc(f.inc.slice(0, 4)), 'Founded'] : null, [`${f.sc}/6`, 'Checks passed'], f.emp != null ? [gb(f.emp), 'Employees'] : [String(f.own.length), 'Owners named'], W && W.pcs && W.pcs.length > 1 ? [String(W.pcs.length), 'Offices listed'] : f.yrs != null ? [String(f.yrs), f.yrs === 1 ? 'Year trading' : 'Years trading'] : null].filter(Boolean);
   const skL = {ok:'Active on Companies House', od:'Active, filings overdue', so:'Proposal to strike off', ins:f.st}[f.stKey];
   const kcls = {ok:'ok', od:'od', so:'so', ins:'nm'}[f.stKey];
   const body = `<main class="pg hp bpg"><header class="phero bhero hb" id="top"><div class="bgrid" aria-hidden="true"></div><div class="wrap"><div class="bh">
 <div class="bhl"><p class="pk"><i class="k-${kcls}"></i>${esc(skL)}</p><div class="idb">${monoSpan(f)}<div><h1>${esc(f.nm)}</h1><div class="sub">${[isLLP(f) ? 'LLP' : 'Law firm', f.town, f.inc && 'since ' + f.inc.slice(0, 4)].filter(Boolean).map(esc).join(' \u00B7 ')}</div></div></div>
 <p class="abt">${esc(isLLP(f) ? `Limited liability partnership registered in ${f.nation}.` : `${f.why === 'sic' ? 'Registered as solicitors' : 'Law firm'} at Companies House, based in ${f.town || f.nation}.`)}</p>
-<div class="acts"><a class="b1" href="${chUrl(f.n)}" rel="nofollow noopener">View on Companies House \u2197</a><a class="b2" href="${reg[1]}" rel="noopener">Check the regulator \u2197</a></div></div>
+<div class="acts">${W ? `<a class="b1" href="${esc(W.url)}" rel="nofollow noopener">Visit ${esc(W.host)} \u2197</a>` : `<a class="b1" href="${chUrl(f.n)}" rel="nofollow noopener">View on Companies House \u2197</a>`}<a class="b2" href="${reg[1]}" rel="noopener">Check the regulator \u2197</a></div></div>
 <aside class="glance"><h2>At a glance</h2>${glance.map(([k, v]) => `<div><span>${esc(k)}</span><b style="font-weight:500">${v}</b></div>`).join('')}</aside></div></div>${statBar(hst)}</header><div class="wrap">
 ${secnav(main)}<div class="pb"><div class="main">${main}</div><div class="side">${side}</div></div>
 <section class="rel" id="related"><h2>${f.town && rel.some(x => x.town === f.town) ? 'More law firms in ' + esc(f.town) : 'More law firms in ' + esc(f.nation)}</h2><div class="minis">${rel.map(mini).join('')}</div></section>
@@ -487,7 +552,9 @@ ${secnav(main)}<div class="pb"><div class="main">${main}</div><div class="side">
   const canon = SITE + '/' + firmPath(f);
   const org = {'@context':'https://schema.org', '@type':'Organization', '@id':canon + '#org', name:f.nm, legalName:f.nm, ...(f.inc ? {foundingDate:f.inc} : {}),
     address:{'@type':'PostalAddress', streetAddress:[f.addr[0], f.addr[1]].filter(Boolean).map(tc).join(', '), ...(f.town ? {addressLocality:f.town} : {}), ...(f.pc ? {postalCode:f.pc} : {}), addressRegion:f.nation, addressCountry:'GB'},
-    identifier:{'@type':'PropertyValue', propertyID:'Companies House company number', value:f.n}, sameAs:[chUrl(f.n)]};
+    identifier:{'@type':'PropertyValue', propertyID:'Companies House company number', value:f.n}, sameAs:[chUrl(f.n), ...(W ? Object.values(W.soc || {}) : [])],
+    ...(W ? {url:W.url, ...(W.logo ? {logo:W.logo} : {}), ...(W.areas && W.areas.length ? {knowsAbout:W.areas.map(a => AREA[a] || a)} : {})} : {}),
+    ...(f.emp != null ? {numberOfEmployees:{'@type':'QuantitativeValue', value:f.emp}} : {})};
   const faqLD = {'@context':'https://schema.org', '@type':'FAQPage', '@id':canon + '#faq', mainEntity:qa.map(([q, a]) => ({'@type':'Question', name:q, acceptedAnswer:{'@type':'Answer', text:a}}))};
   const t = `${f.nm}: owners, company details and checks`;
   const p1 = `${f.nm} is ${isLLP(f) ? 'an LLP' : 'a law firm'}${f.town ? ' in ' + f.town : ''}${f.inc ? `, set up in ${monYr(f.inc)}` : ''}.`;
