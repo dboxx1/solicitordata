@@ -4,8 +4,9 @@
 //   - it gives SIC code 69102 (Solicitors), or
 //   - its name says SOLICITOR(S), or
 //   - it is an LLP (LLPs cannot file SIC codes) whose name says LAW, LAWYERS, LEGAL or SOLICITOR(S).
-// Owners: the "People with significant control" snapshot, cut down to those firms.
-//   Kept: kind, name, nature of control, date notified. Not kept: dates of birth, nationality, addresses.
+// Owners: the "People with significant control" snapshot, cut down to those firms, current and ceased (for history).
+//   Kept: kind, name, nature of control, date notified, date ceased. Not kept: dates of birth, nationality, addresses.
+// Changes: each pull is compared with the last one and the differences are added to data/events.json.
 //
 // Writes data/firms.json, data/psc.json and data/source.json.
 //
@@ -123,7 +124,7 @@ async function owners(file, numbers) {
     if (!m || !want.has(m[1])) continue;
     let d;
     try { d = JSON.parse(line).data; } catch { continue; }
-    if (!d || d.ceased_on || d.ceased) continue;
+    if (!d) continue;
     const kind = String(d.kind || '').replace(/-person-with-significant-control$/, '').replace(/^persons-with-significant-control-/, '');
     const o = { kind };
     if (d.name) o.name = clean(d.name);
@@ -131,11 +132,44 @@ async function owners(file, numbers) {
     if (d.natures_of_control?.length) o.control = d.natures_of_control;
     if (d.notified_on) o.since = d.notified_on;
     if (d.identification?.registration_number) o.reg = clean(d.identification.registration_number);
+    if (d.ceased_on) o.ceased = d.ceased_on; else if (d.ceased) o.ceased = true;
     (out[m[1]] ||= []).push(o);
     kept++;
   }
   log(lines, 'owner lines read,', kept, 'kept for', Object.keys(out).length, 'firms');
   return out;
+}
+
+// ---------- change log ----------
+// one event per change: {d: date seen, n: company number, t: type, a: before, b: after}
+const TODAY = new Date().toISOString().slice(0, 10);
+const EVENTS = [];
+const ev = (n, t, a, b) => EVENTS.push(Object.fromEntries(Object.entries({d: TODAY, n, t, a, b}).filter(([, v]) => v !== undefined && v !== null && v !== '')));
+function diffFirms(prev, next) {
+  const P = new Map(prev.map(f => [f.n, f]));
+  const N = new Map(next.map(f => [f.n, f]));
+  for (const [n, f] of N) {
+    const o = P.get(n);
+    if (!o) { ev(n, 'listed', undefined, f.name); continue; }
+    if (o.name !== f.name) ev(n, 'renamed', o.name, f.name);
+    if (o.st !== f.st) ev(n, 'status', o.st, f.st);
+    if ((o.addr[4] || '') !== (f.addr[4] || '') || (o.addr[0] || '') !== (f.addr[0] || '')) ev(n, 'moved', [o.addr[2], o.addr[4]].filter(Boolean).join(' '), [f.addr[2], f.addr[4]].filter(Boolean).join(' '));
+    if (o.acc.last !== f.acc.last && f.acc.last) ev(n, 'accounts', o.acc.last, f.acc.last);
+    if (o.acc.cat !== f.acc.cat && f.acc.cat && o.acc.cat) ev(n, 'accounts-type', o.acc.cat, f.acc.cat);
+    if (o.cs.last !== f.cs.last && f.cs.last) ev(n, 'statement', o.cs.last, f.cs.last);
+    if ((o.sic || []).join() !== (f.sic || []).join()) ev(n, 'sic', (o.sic || []).join(' '), (f.sic || []).join(' '));
+  }
+  for (const [n, o] of P) if (!N.has(n)) ev(n, 'delisted', o.st, o.name);
+  log('compared with the last pull:', EVENTS.length, 'changes so far');
+}
+function diffOwners(prev, next) {
+  const key = o => (o.kind || '') + '|' + (o.name || o.statement || '');
+  const cur = list => new Set((list || []).filter(o => !o.ceased).map(key));
+  for (const n of new Set([...Object.keys(prev), ...Object.keys(next)])) {
+    const a = cur(prev[n]), b = cur(next[n]);
+    for (const k of b) if (!a.has(k)) ev(n, 'owner-added', undefined, k.split('|')[1]);
+    for (const k of a) if (!b.has(k)) ev(n, 'owner-removed', k.split('|')[1]);
+  }
 }
 
 // one record per line, so git diffs stay readable
@@ -151,6 +185,7 @@ const coFile = LOCAL_CO ? path.basename(LOCAL_CO) : await latest('en_output.html
 if (FORCE || LOCAL_CO || coFile !== src.companies || !firms) {
   const fresh = await companies(LOCAL_CO || download(coFile));
   if (firms && fresh.length < firms.length * 0.5) throw new Error(`only ${fresh.length} firms, down from ${firms.length}: not saving`);
+  if (firms) diffFirms(firms, fresh);
   firms = fresh;
   writeList(path.join(OUT, 'firms.json'), firms);
   Object.assign(next, { companies: coFile, companiesPulled: new Date().toISOString(), firms: firms.length });
@@ -161,10 +196,17 @@ const age = src.pscPulled ? (Date.now() - Date.parse(src.pscPulled)) / 864e5 : I
 if (FORCE || LOCAL_PSC || coChanged || age > 6.5) {
   const pscFile = LOCAL_PSC ? path.basename(LOCAL_PSC) : await latest('en_pscdata.html', /persons-with-significant-control-snapshot-\d{4}-\d{2}-\d{2}\.zip/g);
   const map = await owners(LOCAL_PSC || download(pscFile), firms.map(f => f.n));
+  if (fs.existsSync(path.join(OUT, 'psc.json'))) diffOwners(JSON.parse(fs.readFileSync(path.join(OUT, 'psc.json'), 'utf8')), map);
   writeMap(path.join(OUT, 'psc.json'), map);
   Object.assign(next, { psc: pscFile, pscPulled: new Date().toISOString(), firmsWithOwners: Object.keys(map).length });
 } else log('owners pulled', age.toFixed(1), 'days ago: skipping');
 
+if (EVENTS.length) {
+  const file = path.join(OUT, 'events.json');
+  const all = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
+  writeList(file, [...all, ...EVENTS]);
+  log(EVENTS.length, 'changes logged');
+}
 fs.writeFileSync(SRC_FILE, JSON.stringify(next, null, 2) + '\n');
 fs.rmSync(TMP, { recursive: true, force: true });
 log('done', JSON.stringify(next));

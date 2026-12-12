@@ -1,0 +1,62 @@
+name: Firm websites
+
+# Weekly: finds each firm's own website (verified by its company number on the site) and reads
+# a few facts from it. Firms with a known site are re-read; the rest are retried every four weeks.
+on:
+  schedule:
+    - cron: '41 4 * * 0'
+  workflow_dispatch:
+    inputs:
+      recheck_days:
+        description: Retry firms with no site found after this many days
+        default: '28'
+
+permissions:
+  contents: write
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: node tools/web-crawl.mjs --shard ${{ matrix.shard }} --of 6 --out part
+        env:
+          RECHECK_DAYS: ${{ inputs.recheck_days || '28' }}
+          CONCURRENCY: '40'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-${{ matrix.shard }}
+          path: part/
+          retention-days: 3
+  merge:
+    needs: crawl
+    if: always()
+    runs-on: ubuntu-latest
+    concurrency:
+      group: data
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          pattern: web-*
+      - run: node tools/web-crawl.mjs --merge parts
+      - name: Commit
+        run: |
+          git config user.name "SolicitorData bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Data: firm websites $(date -u +%F)"
+          git pull --rebase origin main
+          git push

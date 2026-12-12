@@ -1,7 +1,7 @@
 name: Companies House data
 
-# Every night: picks up the new monthly company file when Companies House publishes it,
-# and refreshes owners (people with significant control) once a week.
+# Every night: picks up a new company file when Companies House publishes one, refreshes owners
+# (people with significant control) once a week, logs what changed, and reads newly filed accounts.
 on:
   schedule:
     - cron: '23 3 * * *'
@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: companies-house
+  group: data
   cancel-in-progress: false
 
 jobs:
@@ -34,6 +34,9 @@ jobs:
         run: node tools/ch-pull.mjs
         env:
           FORCE: ${{ inputs.force && '1' || '' }}
+      - name: New accounts filed since the last run
+        continue-on-error: true
+        run: node tools/accounts-pull.mjs --daily
       - name: Commit if anything changed
         run: |
           git config user.name "SolicitorData bot"
@@ -41,4 +44,5 @@ jobs:
           git add data
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Data: Companies House $(date -u +%F)"
+          git pull --rebase origin main
           git push
