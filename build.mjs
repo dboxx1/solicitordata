@@ -1194,7 +1194,7 @@ function borrowingPage() {
     const lend = {};
     for (const f of det) for (const c of f.chg) if (c.st !== 's') for (const h of c.h) if (h) { const g = lend[lenderKey(h)] ||= {names:{}, firms:new Set()}; g.names[h] = (g.names[h] || 0) + 1; g.firms.add(f); }
     const top = Object.values(lend).map(g => [Object.entries(g.names).sort((a, z) => z[1] - a[1])[0][0], g.firms.size]).sort((a, z) => z[1] - a[1] || a[0].localeCompare(z[0])).slice(0, 15);
-    const open = all.filter(c => c.st !== 's'), kinds = Object.keys(CHK).map(k => [CHK[k][0], open.filter(c => c.k === k).length]).filter(x => x[1]).sort((a, z) => z[1] - a[1]);
+    const open = all.filter(c => c.st !== 's'), kinds = Object.keys(CHK).map(k => [CHK[k][0], open.filter(c => c.k === k).length]).filter(x => x[1] / open.length >= 0.005).sort((a, z) => z[1] - a[1]);
     cards.unshift(
       ins('lenders', 'Lenders', 'Who lends to law firms', 'Organisations holding outstanding charges over the most law firms, by number of firms.', barRows(top.map(([n, v]) => [n, v, null, gb(v)])), 'Lenders who are private individuals aren\u2019t named or counted here. Spellings of the same lender are joined.'),
       ins('kinds', 'Kinds', 'What the charges are', `The ${gb(open.length)} outstanding charges we\u2019ve read, by kind.`, shareBar(kinds, open.length), 'From the particulars filed with each charge.'));
