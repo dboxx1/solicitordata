@@ -607,7 +607,7 @@
 .dsh .pgc>main{display:flex;flex-direction:column;gap:var(--sep);padding:0 0 var(--sep)!important;background:var(--hatch)}
 /* stacks: sections one under another, a --sep gap between each */
 .dsh .pgc>main>.wrap,
-.dsh .pgc :is(.dash,.tfull,.xres:not(.dirp),.xbody,.pb>.main,.pb>.side){display:flex!important;flex-direction:column;align-items:stretch!important;justify-content:flex-start!important;gap:var(--sep)!important;padding-top:0!important;padding-bottom:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+.dsh .pgc :is(.dash,.tfull,.rel,.xres:not(.dirp),.xbody,.pb>.main,.pb>.side){display:flex!important;flex-direction:column;align-items:stretch!important;justify-content:flex-start!important;gap:var(--sep)!important;padding-top:0!important;padding-bottom:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
 /* every section in a page runs edge to edge with one ring */
 .dsh .pgc>main>.wrap{padding-left:0!important;padding-right:0!important;max-width:none!important;width:auto!important;margin:0!important}
 .dsh .pgc>main>.wrap>:not(.tip){margin:0!important;width:auto!important;max-width:none!important;grid-column:auto!important;box-shadow:0 0 0 1px var(--tl)!important;border:0!important;border-radius:0!important}
@@ -619,8 +619,6 @@
 /* text sections get the tile padding */
 .dsh .pgc>main>.wrap>:is(.dhd,.dsec,.mute,.pn,.about,p),.dsh .pgc .rel>h2{padding:var(--s)!important}
 .dsh .pgc>main>.wrap>.dhd{background:var(--canvas)}
-/* a section label sits straight on the block it names */
-.dsh .pgc>main>.wrap>.dsec{margin-bottom:calc(-1 * var(--sep))!important}
 .dsh .pgc .rel>h2{margin:0!important;background:var(--bg);box-shadow:0 0 0 1px var(--tl)}
 /* tile grids: holes show the canvas */
 .dsh .pgc :is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.pcols,.minis){background:var(--hatch)!important}
@@ -639,5 +637,3 @@
 /* cards stand apart: a --sep gap between every card. The headline stats (.kpis) stay one joined strip. */
 .dsh .pgc>main>.wrap>:is(.xtiles,.dgrid,.insg,.dsgrid,.pcols,.minis),
 .dsh .pgc :is(.xtiles,.dgrid,.insg,.dsgrid,.pcols,.minis){gap:var(--sep)!important;background:none!important;box-shadow:none!important}
-/* a heading row inside a grid stays on the cards it names */
-.dsh .pgc .xtiles>.xth{margin-bottom:calc(-1 * var(--sep))!important}
