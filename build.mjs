@@ -166,6 +166,7 @@ const ICO = {
   grid:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
   pin:'<path fill-rule="evenodd" d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 5.3 6.2 11.6 6.9 12.3a.9.9 0 0 0 1.2 0c.7-.7 6.9-7 6.9-12.3A7.5 7.5 0 0 0 12 2zm0 4.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/>',
   info:'<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.3 8.5v7h2.6v-7zm1.3-4.3a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/>',
+  chart:'<path d="M4 20V10.5h3.6V20zm6.2 0V4h3.6v16zm6.2 0v-6.5H20V20z"/>',
   pulse:'<path d="M2 12.5h4.2l2.3-6 4 12.5 3-9.2 1.6 2.7H22v2.2h-5.9l-.9-1.5-3.2 9.8L8.4 10.8 7.6 14.7H2z"/>',
   scale:'<path d="M11 3h2v2.1l5.5 1.4 2.4 6.3A3.5 3.5 0 0 1 18 15a3.5 3.5 0 0 1-2.9-2.2l2.1-5.4L13 6.3V19h4v2H7v-2h4V6.3L6.8 7.4l2.1 5.4A3.5 3.5 0 0 1 6 15a3.5 3.5 0 0 1-2.9-2.2l2.4-6.3L11 5.1zM6 8.6l-1.4 3.7h2.8zm12 0-1.4 3.7h2.8z"/>',
 };
@@ -179,17 +180,17 @@ const monoSpan = (f, cls = 'mono') => `<span class="${cls}${mono(f).length > 3 ?
 const CSS = ['src/base.css', 'src/blog.css', 'src/dash.css', 'src/theme.css', 'src/spacing.css', 'src/shell.css', 'src/pulse.css', 'src/pages.css', 'src/law.css'].map(f => fs.readFileSync(f, 'utf8')).join('\n');
 const nav = (L, active) => `<header class="nav"><div class="wrap">
 <a class="brand" href="${L('')}" aria-label="${NAME} home">${NAME}</a>
-<nav class="links" aria-label="Main"><a href="${L('directory/')}"${active === 'dir' ? ' aria-current="page"' : ''}>Directory</a><a href="${L('solicitors-in/')}"${active === 'towns' ? ' aria-current="page"' : ''}>By town</a><a href="${L('changes/')}"${active === 'changes' ? ' aria-current="page"' : ''}>Market moves</a><a href="${L('about/')}"${active === 'about' ? ' aria-current="page"' : ''}>About the data</a></nav>
+<nav class="links" aria-label="Main"><a href="${L('directory/')}"${active === 'dir' ? ' aria-current="page"' : ''}>Directory</a><a href="${L('insights/')}"${active === 'insights' ? ' aria-current="page"' : ''}>Insights</a><a href="${L('solicitors-in/')}"${active === 'towns' ? ' aria-current="page"' : ''}>By town</a><a href="${L('changes/')}"${active === 'changes' ? ' aria-current="page"' : ''}>Market moves</a><a href="${L('about/')}"${active === 'about' ? ' aria-current="page"' : ''}>About the data</a></nav>
 <a class="spons" href="mailto:${EMAIL}?subject=Claim%20a%20listing">Claim your firm</a><button class="mbtn" id="mbtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><svg class="i-open" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="5.5" width="18" height="2.6" rx="1"/><rect x="3" y="10.7" width="18" height="2.6" rx="1"/><rect x="3" y="15.9" width="18" height="2.6" rx="1"/></svg><svg class="i-close" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2.5" y="10.7" width="19" height="2.6" rx="1" transform="rotate(45 12 12)"/><rect x="2.5" y="10.7" width="19" height="2.6" rx="1" transform="rotate(-45 12 12)"/></svg></button></div>
 <nav class="mnav" id="mnav" aria-label="Mobile"><div class="wrap">
-<a href="${L('directory/')}">Directory <span aria-hidden="true">\u203A</span></a><a href="${L('solicitors-in/')}">Law firms by town <span aria-hidden="true">\u203A</span></a><a href="${L('about/')}">About the data <span aria-hidden="true">\u203A</span></a>
+<a href="${L('directory/')}">Directory <span aria-hidden="true">\u203A</span></a><a href="${L('insights/')}">Data insights <span aria-hidden="true">\u203A</span></a><a href="${L('changes/')}">Market moves <span aria-hidden="true">\u203A</span></a><a href="${L('solicitors-in/')}">Law firms by town <span aria-hidden="true">\u203A</span></a><a href="${L('about/')}">About the data <span aria-hidden="true">\u203A</span></a>
 <p class="nh">Biggest towns</p><div class="cats">${TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).slice(0, 8).map(([t]) => `<a href="${L(townPath(t))}">Solicitors in ${esc(t)} <span aria-hidden="true">\u203A</span></a>`).join('')}</div>
 </div></nav></header>`;
 const footer = (L, shell) => `${shell ? '' : `<footer class="foot2"><div class="wrap">
 <div><p class="nh">Directory</p><ul><li><a href="${L('directory/')}">All law firms</a></li>${Object.keys(NAT).map(n => `<li><a href="${L('directory/?nat=' + NAT[n])}">${esc(n)}</a></li>`).join('')}</ul></div>
 <div><p class="nh">Biggest towns</p><ul>${TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).slice(0, 8).map(([t]) => `<li><a href="${L(townPath(t))}">Solicitors in ${esc(t)}</a></li>`).join('')}</ul></div>
 <div><p class="nh">Biggest firms</p><ul>${RANKED.filter(hasPage).slice(0, 8).map(f => `<li><a href="${L(firmPath(f))}">${esc(f.nm)}</a></li>`).join('')}</ul></div>
-<div><p class="nh">About</p><ul><li><a href="${L('about/')}">About the data</a></li><li><a href="${L('about/#checks')}">How the checks work</a></li><li><a href="mailto:${EMAIL}?subject=Claim%20a%20listing">Claim a listing</a></li></ul></div>
+<div><p class="nh">About</p><ul><li><a href="${L('insights/')}">Data insights</a></li><li><a href="${L('changes/')}">Market moves</a></li><li><a href="${L('about/')}">About the data</a></li><li><a href="${L('about/#checks')}">How the checks work</a></li><li><a href="mailto:${EMAIL}?subject=Claim%20a%20listing">Claim a listing</a></li></ul></div>
 </div></footer>`}
 <div class="foot"><div class="wrap">${shell ? '' : MODEBTN}<span>${NAME}, the UK law firm directory. Company data from the Companies House register (${esc(SYNC)} snapshot). Contains public sector information licensed under the Open Government Licence v3.0. Not legal advice, and not a register of regulated firms.</span></div></div>`;
 const ORG_ID = SITE + '/#org', WEB_ID = SITE + '/#website';
@@ -210,7 +211,7 @@ const graphLD = ({canon, title, desc, main, crumbs}) => ld => {
 const crumbLD = items => ({'@context':'https://schema.org', '@type':'BreadcrumbList', itemListElement:items.map(([n, u], i) => ({'@type':'ListItem', position:i + 1, name:n, item:SITE + '/' + u}))});
 const crumbBar = (L, crumbs) => `<nav class="crumbs" aria-label="Breadcrumb"><ol>${[['Home', ''], ...crumbs].map(([n, u], i, a) => i === a.length - 1 ? `<li aria-current="page"><span>${esc(n)}</span></li>` : `<li><a href="${L(u)}">${esc(n)}</a></li>`).join('')}</ol></nav>`;
 const cur = (on, exact) => on ? ` aria-current="${exact ? 'page' : 'true'}"` : '';
-const sideNav = (L, active, p) => `<nav class="anav" aria-label="Main"><a href="${L('')}"${cur(active === 'home', true)}>${ico('home')}Home</a><a href="${L('directory/')}"${cur(active === 'dir', p === 'directory/')}>${ico('grid')}Directory<em>${gb(LIVE.length)}</em></a><a href="${L('solicitors-in/')}"${cur(active === 'towns', p === 'solicitors-in/')}>${ico('pin')}By town<em>${gb(TOWN_PAGED.size)}</em></a><a href="${L('changes/')}"${cur(active === 'changes', true)}>${ico('pulse')}Market moves</a><a href="${L('about/')}"${cur(active === 'about', true)}>${ico('info')}About the data</a></nav>`;
+const sideNav = (L, active, p) => `<nav class="anav" aria-label="Main"><a href="${L('')}"${cur(active === 'home', true)}>${ico('home')}Home</a><a href="${L('directory/')}"${cur(active === 'dir', p === 'directory/')}>${ico('grid')}Directory<em>${gb(LIVE.length)}</em></a><a href="${L('solicitors-in/')}"${cur(active === 'towns', p === 'solicitors-in/')}>${ico('pin')}By town<em>${gb(TOWN_PAGED.size)}</em></a><a href="${L('insights/')}"${cur(active === 'insights', true)}>${ico('chart')}Insights</a><a href="${L('changes/')}"${cur(active === 'changes', true)}>${ico('pulse')}Market moves</a><a href="${L('about/')}"${cur(active === 'about', true)}>${ico('info')}About the data</a></nav>`;
 const CLAIM = `<a class="sad" href="mailto:${EMAIL}?subject=Claim%20a%20listing"><small>For firms</small><b>Claim your listing</b>Add your website, logo and practice areas, or tell us if something is wrong.<span>Email us \u2192</span></a>`;
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 2.5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.7a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"/><path d="M15.4 17.3l1.9-1.9 4.3 4.3a1.35 1.35 0 0 1-1.9 1.9z"/></svg>';
 const shell = (L, active, p, body, crumbs) => `<a class="skip" href="#content">Skip to content</a>
@@ -399,7 +400,7 @@ ${stBar}
 </aside>
 <section class="fresh" aria-labelledby="fresh-h"><div class="frh"><h2 id="fresh-h"><i></i>Newest on the register</h2><a href="${L('directory/?sort=t:-1')}">All newest \u2192</a></div><ol>${newest.slice(0, 5).map(f => `<li>${monoSpan(f, 'tok')}<span class="fn">${fname(f, L)}<small>${esc(f.town || f.nation)} \u00B7 ${esc(f.n)}</small></span><time datetime="${f.inc}">${esc(new Date(f.inc + 'T12:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}))}</time></li>`).join('')}</ol></section>
 </div></div></section>
-<section class="fds"><div class="wrap"><div class="fdh"><h2>What the register says</h2><p>Worked out from ${gb(LIVE.length)} law firm records and ${gb(LIVE.reduce((s, f) => s + f.own.length, 0))} owner records.</p></div><div class="fdg">${findings.join('')}</div></div></section>
+<section class="fds"><div class="wrap"><div class="fdh"><h2>What the register says</h2><p>Worked out from ${gb(LIVE.length)} law firm records and ${gb(LIVE.reduce((s, f) => s + f.own.length, 0))} owner records. <a href="${L('insights/')}">All data insights \u2192</a></p></div><div class="fdg">${findings.join('')}</div></div></section>
 <section class="mz"><div class="wrap"><div class="mcols">${cols.map(c => `<div class="mcol">${c.join('')}</div>`).join('')}</div></div></section>
 <section class="data" id="data"><div class="wrap"><div>
 <h2>About the data</h2>
@@ -432,6 +433,96 @@ function changesPage() {
   const body = `<main class="hp bpg">${phero({kicker:'Market moves', h1:'What\u2019s changing among UK law firms', lede:`New firms, closures, name changes, new owners, office moves and new websites, from the Companies House register and firms\u2019 own sites. ${NAME} compares every pull with the last, so this record grows every night.`, stats:[[gb(n30), 'New firms, last 30 days'], ...counts.map(([l, c]) => [gb(c), l])].slice(0, 4)})}
 <div class="wrap" style="padding-top:var(--s)">${Object.entries(byDay).slice(0, 60).map(([d, ms]) => `<section class="card mvd"><header><h2 style="font-size:16px">${esc(longD(d))}</h2><span class="mute" style="font-size:13px">${plural(ms.length, 'change')}</span></header><ul class="mvl">${ms.map(([, f, t]) => `<li>${monoSpan(f, 'tok')}<span>${fname(f, L)}<small>${esc(t)}</small></span><em>${esc(f.town || f.nation)}</em></li>`).join('')}</ul></section>`).join('')}</div></main>`;
   return page({p:'changes/', depth, title:`UK law firm market moves: new firms, owners and changes`, desc:`New law firms, closures, renames, new owners, office moves and new websites across ${gb(LIVE.length)} UK law firms, updated every night from Companies House.`, active:'changes', body, crumbs:[['Market moves']]});
+}
+
+// ---------- insights ----------
+const pctOf = (a, b) => b ? Math.round(a / b * 100) : 0;
+const median = a => { const v = a.filter(x => x != null).sort((x, y) => x - y); return v.length ? (v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2) : null; };
+// column chart (one series, one axis), with hover tips and a table for screen readers
+function colChart(title, data, {note = '', fmt = gb, every = 1, hiLast = true, unit = ''} = {}) {
+  const max = Math.max(...data.map(d => d[1]), 1), step = Math.pow(10, Math.floor(Math.log10(max))) / 2 || 1, top = Math.ceil(max / step) * step;
+  const ticks = [top, top * 2 / 3, top / 3, 0].map(t => fmt(Math.round(t)));
+  return `<figure class="yc"><figcaption>${esc(title)}</figcaption><div class="ycp" role="img" aria-label="${esc(title)}: ${data.map(([l, v]) => l + ' ' + fmt(v) + unit).join(', ')}"><div class="ygr">${ticks.map(t => `<span>${t}</span>`).join('')}</div><div class="ycols">${data.map(([l, v, tip], i) => `<div class="ycol${hiLast && i === data.length - 1 ? ' now' : ''}" tabindex="0" data-tip="${esc(tip || `<b>${fmt(v)}${unit}</b> ${esc(l)}`)}"><i style="height:${(v / top * 100).toFixed(1)}%">${hiLast && i >= data.length - 1 ? `<em>${fmt(v)}${unit}</em>` : ''}</i><span>${i % every === 0 || i === data.length - 1 ? esc(l) : ''}</span></div>`).join('')}</div></div>${note ? `<p class="ynote">${note}</p>` : ''}<table class="vh"><caption>${esc(title)}</caption>${data.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${fmt(v)}${unit}</td></tr>`).join('')}</table></figure>`;
+}
+// horizontal bars: [label, value, href, shown]
+const barRows = (rows, {fmt = gb, unit = '', max} = {}) => { const m = max || Math.max(...rows.map(r => r[1]), 1); return `<ul class="bars ib">${rows.map(([l, v, href, shown]) => `<li>${href ? `<a href="${href}">${esc(l)}</a>` : `<span>${esc(l)}</span>`}<span class="bar" data-tip="<b>${esc(shown || fmt(v) + unit)}</b> ${esc(l)}" tabindex="0"><i style="width:${(v / m * 100).toFixed(1)}%"></i></span><b>${esc(shown || fmt(v) + unit)}</b></li>`).join('')}</ul>`; };
+// 100% bar in one hue (shades), labelled with a legend
+const SHADES = ['var(--ink)', 'var(--ink2)', 'var(--mute)', 'var(--line2)'];
+const shareBar = (parts, total) => `<div class="shr"><div class="seg2" role="img" aria-label="${parts.map(([l, v]) => `${l} ${pctOf(v, total)}%`).join(', ')}">${parts.map(([l, v], i) => `<i style="flex:${v} 0 0;background:${SHADES[i % 4]}" data-tip="<b>${pctOf(v, total)}%</b> ${esc(l)} (${gb(v)})" tabindex="0"></i>`).join('')}</div><ul class="lgd">${parts.map(([l, v], i) => `<li><i style="background:${SHADES[i % 4]}"></i>${esc(l)} <b>${pctOf(v, total)}%</b></li>`).join('')}</ul></div>`;
+const ins = (id, k, h, lead, viz, note) => `<article class="ic" id="${id}"><header><span class="k">${k}</span><h2>${h}</h2></header>${lead ? `<p class="lead">${lead}</p>` : ''}<div class="viz">${viz}</div>${note ? `<p class="src">${note}</p>` : ''}</article>`;
+
+function insightsPage() {
+  const depth = 1, L = linker(depth);
+  const T = LIVE.length, Y2 = NOW.getUTCFullYear(), dated = LIVE.filter(f => f.inc);
+  // 1. formation
+  const years = []; for (let y = Y2 - 14; y <= Y2; y++) years.push([String(y), dated.filter(f => +f.inc.slice(0, 4) === y).length]);
+  const months = []; for (let i = 23; i >= 0; i--) { const d = new Date(Date.UTC(Y2, NOW.getUTCMonth() - i, 1)), k = d.toISOString().slice(0, 7); months.push([d.toLocaleDateString('en-GB', {month:'short', timeZone:'UTC'}) + ' ’' + String(d.getUTCFullYear()).slice(2), dated.filter(f => f.inc.slice(0, 7) === k).length]); }
+  const last12 = months.slice(-12).reduce((s, m) => s + m[1], 0), prev12 = months.slice(0, 12).reduce((s, m) => s + m[1], 0);
+  const young = dated.filter(f => (f.yrs ?? 0) < 3).length;
+  // 2. structure and size
+  const llp = LIVE.filter(isLLP).length;
+  const sizes = [['Medium, full or group accounts', LIVE.filter(f => f.accR >= 4).length], ['Small company accounts', LIVE.filter(f => f.accR >= 2 && f.accR < 4).length], ['Micro-entity accounts', LIVE.filter(f => f.accR === 1).length], ['None filed yet', LIVE.filter(f => f.accR === 0).length]];
+  // 3. ownership
+  const corpOwned = LIVE.filter(f => f.own.some(o => o.kind === 'corporate-entity'));
+  const owners = {};
+  for (const f of LIVE) for (const o of f.own) if (o.kind === 'corporate-entity') { const key = o.reg ? 'r' + o.reg.replace(/^0+/, '') : 'n' + o.name.toUpperCase().replace(/[^A-Z0-9]/g, ''); (owners[key] ||= {name:ownerName(o), reg:o.reg, firms:new Set()}).firms.add(f); }
+  const groups = Object.values(owners).filter(g => g.firms.size >= 2).sort((a, z) => z.firms.size - a.firms.size || a.name.localeCompare(z.name));
+  const inGroups = new Set(groups.flatMap(g => [...g.firms])).size;
+  const solo = LIVE.filter(f => f.own.length === 1 && f.own[0].kind === 'individual').length;
+  // 4. compliance health
+  const stc = [['Active, filings on time', LIVE.filter(f => f.stKey === 'ok').length], ['Filings overdue', LIVE.filter(f => f.stKey === 'od').length], ['Strike-off proposed', LIVE.filter(f => f.stKey === 'so').length]];
+  const distress = F.filter(f => f.stKey === 'ins' && !f.out).length;
+  const checksHist = [0, 1, 2, 3, 4, 5, 6].map(k => [String(k), LIVE.filter(f => f.sc === k).length]);
+  // 5. digital presence
+  const withWeb = LIVE.filter(f => f.web), W = withWeb.length;
+  const soc = Object.entries(SOCN).map(([k, [n]]) => [n, withWeb.filter(f => f.web.soc && f.web.soc[k]).length]).sort((a, z) => z[1] - a[1]);
+  const ew = withWeb.filter(f => f.nation === 'England' || f.nation === 'Wales');
+  const badge = ew.filter(f => f.web.badge).length, sraNo = ew.filter(f => f.web.sra).length;
+  const offices = [['1 office', withWeb.filter(f => (f.web.pcs || []).length <= 1).length], ['2 or 3', withWeb.filter(f => (f.web.pcs || []).length >= 2 && f.web.pcs.length <= 3).length], ['4 to 9', withWeb.filter(f => (f.web.pcs || []).length >= 4 && f.web.pcs.length <= 9).length], ['10 or more', withWeb.filter(f => (f.web.pcs || []).length >= 10).length]];
+  const hiring = withWeb.filter(f => f.web.careers).length;
+  // 6. practice areas
+  const areaN = Object.keys(AREA).map(k => [k, withWeb.filter(f => (f.web.areas || []).includes(k))]).filter(x => x[1].length >= 20).sort((a, z) => z[1].length - a[1].length);
+  const london = areaN.map(([k, l]) => [AREA[k], pctOf(l.filter(f => f.town === 'London').length, l.length), l.length]).sort((a, z) => z[1] - a[1]);
+  const londonAll = pctOf(withWeb.filter(f => f.town === 'London').length, W);
+  // 7. towns
+  const towns = TOWN_LIST.slice(0, 12).map(([t, l]) => ({t, n:l.length, llp:pctOf(l.filter(isLLP).length, l.length), age:median(l.map(f => f.yrs)), web:pctOf(l.filter(f => f.web).length, l.length), newer:l.filter(f => (f.yrs ?? 99) < 3).length}));
+  // 8. names
+  const periods = [['Before 2000', 0, 1999], ['2000s', 2000, 2009], ['2010–14', 2010, 2014], ['2015–19', 2015, 2019], ['2020–22', 2020, 2022], [`2023–${String(Y2).slice(2)}`, 2023, Y2]];
+  const nameOf = f => /\bSOLICITORS?\b/i.test(f.name) ? 'Solicitors' : /\bLAW\b|\bLAWYERS\b/i.test(f.name) ? 'Law or Lawyers' : /\bLEGAL\b/i.test(f.name) ? 'Legal' : 'Other';
+  const names = periods.map(([l, a, b]) => { const c = dated.filter(f => +f.inc.slice(0, 4) >= a && +f.inc.slice(0, 4) <= b); return [l, ['Solicitors', 'Law or Lawyers', 'Legal', 'Other'].map(k => [k, c.filter(f => nameOf(f) === k).length]), c.length]; });
+  const solThen = pctOf(names[0][1][0][1], names[0][2]), solNow = pctOf(names[names.length - 1][1][0][1], names[names.length - 1][2]);
+  const lawThen = pctOf(names[0][1][1][1], names[0][2]), lawNow = pctOf(names[names.length - 1][1][1][1], names[names.length - 1][2]);
+  // 9. accounts
+  const fin = LIVE.filter(f => f.emp != null), emps = fin.map(f => f.emp);
+  const empBands = [['1', emps.filter(e => e <= 1).length], ['2 to 4', emps.filter(e => e >= 2 && e <= 4).length], ['5 to 9', emps.filter(e => e >= 5 && e <= 9).length], ['10 to 49', emps.filter(e => e >= 10 && e <= 49).length], ['50 or more', emps.filter(e => e >= 50).length]];
+  const nets = LIVE.map(f => { const r = [...f.fin].reverse().find(x => x.net != null); return r ? r.net : null; }).filter(x => x != null);
+  const negNet = nets.filter(n => n < 0).length;
+  const mv = moves(6);
+
+  const cards = [
+    ins('formation', 'Formation', last12 >= prev12 ? 'More new law firms are being set up' : 'Fewer new law firms are being set up', `${gb(last12)} law firms were incorporated in the last 12 months, ${last12 >= prev12 ? `up ${pctOf(last12 - prev12, prev12 || 1)}% on` : `down ${pctOf(prev12 - last12, prev12 || 1)}% on`} the 12 months before (${gb(prev12)}). ${pctOf(young, T)}% of today’s firms are under three years old.`, colChart('New law firms by month, last 24 months', months, {every:3}), 'Firms still on the register, by month incorporated. Firms that were set up and have since closed aren’t counted.'),
+    ins('years', 'Formation', '15 years of new firms', `The register holds ${gb(dated.filter(f => +f.inc.slice(0, 4) >= Y2 - 14).length)} law firms set up since ${Y2 - 14}, against ${gb(dated.filter(f => +f.inc.slice(0, 4) < Y2 - 14).length)} older ones.`, colChart('Law firms still on the register, by year incorporated', years, {every:2}), `${Y2} is the year to date.`),
+    ins('owners', 'Consolidation', 'Who owns the most law firms', `${pctOf(corpOwned.length, T)}% of firms are owned at least in part by another company. ${gb(groups.length)} corporate owners control two or more law firms, ${gb(inGroups)} firms in all. ${pctOf(solo, T)}% are owned by a single person.`, barRows(groups.slice(0, 12).map(g => { const x = g.reg && BYN[g.reg.padStart(8, '0')] || (g.reg && BYN[g.reg]); return [g.name, g.firms.size, x && hasPage(x) ? L(firmPath(x)) : '', `${g.firms.size} firms`]; })), 'From the register of people with significant control: companies named as a controlling owner of two or more law firms.'),
+    ins('size', 'Structure', 'Most firms are small', `${pctOf(sizes[2][1], T)}% of firms file micro-entity accounts and only ${pctOf(sizes[0][1], T)}% file medium, full or group accounts. ${pctOf(llp, T)}% are LLPs, the usual structure for larger partnerships.`, shareBar(sizes, T), 'By the type of accounts each firm last filed at Companies House.'),
+    ...(fin.length >= 50 ? [ins('people', 'People', 'How many people law firms employ', `Across ${gb(fin.length)} firms whose filed accounts give a headcount, the median is ${gb(median(emps))} ${median(emps) === 1 ? 'employee' : 'employees'}. ${pctOf(empBands.slice(3).reduce((s, b) => s + b[1], 0), fin.length)}% employ ten or more.${nets.length >= 50 ? ` Median net assets are ${money(median(nets))}; ${pctOf(negNet, nets.length)}% report net liabilities.` : ''}`, colChart('Firms by average employees', empBands, {hiLast:false}), `Average employees from accounts read so far (${gb(fin.length)} firms). This sample grows every night as new accounts are filed.`)] : []),
+    ins('digital', 'Digital', 'Where law firms are on social media', `Of ${gb(W)} firms whose websites we’ve confirmed, ${pctOf(soc[0][1], W)}% link to ${soc[0][0]} and ${pctOf(soc[1][1], W)}% to ${soc[1][0]}. Only ${pctOf((soc.find(x => x[0] === 'TikTok') || [0, 0])[1], W)}% link to TikTok.`, barRows(soc.map(([n, c]) => [n, pctOf(c, W), '', pctOf(c, W) + '%']), {max:100}), 'Share of confirmed firm websites linking to each platform from their own pages.'),
+    ins('trust', 'Compliance', 'How many sites show the SRA badge', `${pctOf(badge, ew.length)}% of firm websites in England and Wales show the SRA’s clickable badge, and ${pctOf(sraNo, ew.length)}% publish their SRA number in the pages we read.`, barRows([['Show the SRA badge', pctOf(badge, ew.length), '', pctOf(badge, ew.length) + '%'], ['Publish an SRA number', pctOf(sraNo, ew.length), '', pctOf(sraNo, ew.length) + '%'], ['Have a careers page', pctOf(ew.filter(f => f.web.careers).length, ew.length), '', pctOf(ew.filter(f => f.web.careers).length, ew.length) + '%']], {max:100}), `From ${gb(ew.length)} confirmed websites of firms in England and Wales. “Not found” can mean it’s on a page we didn’t read.`),
+    ins('areas', 'Practice areas', 'What firms say they do', `Wills and probate, disputes and family law are the most common services named on firm websites. ${gb(hiring)} firms (${pctOf(hiring, W)}%) have a careers page.`, barRows(areaN.slice(0, 12).map(([k, l]) => [AREA[k], pctOf(l.length, W), L('directory/?pa=' + k), pctOf(l.length, W) + '%']), {max:Math.max(...areaN.map(([, l]) => pctOf(l.length, W)))}), 'Share of confirmed firm websites whose menus or headings name each service.'),
+    ins('london', 'Geography', 'Which specialisms cluster in London', `${londonAll}% of firms with a website are based in London, but ${london[0][1]}% of those offering ${london[0][0].toLowerCase()} are. ${london[london.length - 1][0]} is the least London-heavy at ${london[london.length - 1][1]}%.`, barRows(london.slice(0, 10).map(([l, p, n]) => [l, p, '', p + '%']), {max:100}), `Share of firms naming each service whose registered office is in London. All firms with a website: ${londonAll}%.`),
+    ins('offices', 'Footprint', 'Multi-office firms', `${pctOf(W - offices[0][1], W)}% of firms with a website list more than one office postcode; ${gb(offices[3][1])} list ten or more.`, shareBar(offices, W), 'Distinct UK postcodes listed on each firm’s own website.'),
+    ins('names', 'Branding', 'How law firms name themselves', `${solThen}% of firms set up before 2000 have “solicitors” in their name; ${solNow}% of firms set up since 2023 do. “Law” or “lawyers”: ${lawThen}% then, ${lawNow}% now. Most use neither.`, `<div class="stk">${names.map(([l, parts, n]) => `<div class="stkr"><span>${esc(l)}</span>${shareBar(parts, n).replace(/<ul class="lgd">[\s\S]*<\/ul>/, '')}</div>`).join('')}</div>${shareBar(names[names.length - 1][1], names[names.length - 1][2]).replace(/^[\s\S]*?(<ul class="lgd">)/, '$1').replace(/<\/div>$/, '').replace(/ <b>\d+%<\/b>/g, '')}`, 'Registered names of firms still on the register, grouped by when they were incorporated.'),
+    ins('health', 'Health', 'Filing health across the market', `${pctOf(stc[1][1], T)}% of firms have overdue filings and ${gb(stc[2][1])} face a proposal to strike them off. Another ${gb(distress)} are in liquidation or administration. ${pctOf(checksHist[6][1], T)}% pass all six ${NAME} checks.`, colChart('Firms by number of checks passed', checksHist.map(([k, v]) => [k + '/6', v]), {hiLast:true}), `${NAME} checks: active, accounts on time, statement on time, trading accounts, three years or more, owners on record.`),
+    ins('towns', 'Geography', 'The biggest legal towns', `${esc(towns[0].t)} has ${gb(towns[0].n)} law firms, ${pctOf(towns[0].n, T)}% of the UK total.`, `<div class="tblw"><table class="tbl lawt itab"><thead><tr><th scope="col">Town</th><th scope="col">Firms</th><th scope="col">LLPs</th><th scope="col">Median age</th><th scope="col">Under 3 years</th><th scope="col">Website found</th></tr></thead><tbody>${towns.map(x => `<tr><td>${TOWN_PAGED.has(x.t) ? `<a href="${L(townPath(x.t))}">${esc(x.t)}</a>` : esc(x.t)}</td><td>${gb(x.n)}</td><td>${x.llp}%</td><td>${x.age != null ? x.age + ' yrs' : '—'}</td><td>${gb(x.newer)}</td><td>${x.web}%</td></tr>`).join('')}</tbody></table></div>`, 'By the post town of each firm’s registered office.'),
+    ins('moves', 'Live', 'Latest market moves', '', `<ol class="rk mvh">${mv.map(([d, f, t]) => `<li>${monoSpan(f, 'tok')}<span class="mvt">${fname(f, L)}<small>${esc(t)}</small></span><span class="rv">${esc(shortD(d).replace(/ \d{4}$/, ''))}</span></li>`).join('')}</ol><a class="more" href="${L('changes/')}">All market moves →</a>`, ''),
+  ];
+  const body = `<main class="hp bpg">${phero({kicker:'Data insights', h1:'The UK legal market, in data', lede:`Bespoke insight built from ${NAME}’s own data: ${gb(T)} law firms from Companies House, ${gb(LIVE.reduce((s, f) => s + f.own.length, 0))} owner records, ${gb(W)} firm websites read by our crawler, filed accounts and a nightly log of every change.`, stats:[[gb(T), 'Law firms'], [gb(last12), 'New in 12 months'], [pctOf(corpOwned.length, T) + '%', 'Company-owned'], [gb(W), 'Websites read']]})}
+<div class="wrap ins-w"><nav class="ins-nav" aria-label="Insights">${cards.map(c => { const m = c.match(/id="([a-z]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>/); return `<a href="#${m[1]}">${m[2]}</a>`; }).join('')}</nav>
+<div class="insg">${cards.join('')}</div>
+<section class="api" id="data-access"><div><span class="k">Data access</span><h2>Use this data in your own tools</h2><p>${NAME}’s dataset, including the change log, owners, websites and accounts figures, will be available by API and as an MCP server for AI assistants. Ask a question like “which family law firms in Leeds changed owner this year?” and get an answer from live data.</p></div><a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent('Data access: API and MCP')}">Register interest</a></section>
+<div class="tip" id="tip" role="status" hidden></div>
+</div></main>`;
+  const ld = [{'@context':'https://schema.org', '@type':'Dataset', '@id':SITE + '/insights/#dataset', name:'UK law firm market insights', description:`Market statistics on ${T} UK law firms: formation, ownership and consolidation, size, filing health, websites and social media, practice areas and geography.`, url:SITE + '/insights/', creator:{'@id':ORG_ID}, publisher:{'@id':ORG_ID}, isAccessibleForFree:true, inLanguage:'en-GB', dateModified:ISO, spatialCoverage:{'@type':'Place', name:'United Kingdom'}}];
+  return page({p:'insights/', depth, title:`UK law firm market insights: formation, ownership and digital data`, desc:`New firm formation, consolidation, firm size, filing health, websites, social media and practice areas across ${gb(T)} UK law firms, from ${NAME}’s own data.`, active:'insights', body, ld, crumbs:[['Insights']], scripts:`<script src="${L('assets/home.js')}"></script>`});
 }
 
 // ---------- firm pages ----------
@@ -674,11 +765,12 @@ put('directory/index.html', directory());
 put('about/index.html', aboutPage());
 put('solicitors-in/index.html', townsIndex());
 put('changes/index.html', changesPage());
+put('insights/index.html', insightsPage());
 for (const t of TOWN_PAGED) put(townPath(t) + 'index.html', townPage(t));
 for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', firmPage(f));
 if (MODE === 'prod') {
   for (const f of F) if (hasPage(f) && f.sc >= BADGE_MIN) { const a = {brand:f.nm, sc:f.sc, min:BADGE_MIN, month:BADGE_MONTH}; put('badge/' + f.slug + '.svg', badgeBar(a)); put('badge/' + f.slug + '-seal.svg', badgeSeal(a)); }
-  const urls = ['', 'directory/', 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
+  const urls = ['', 'directory/', 'insights/', 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
   put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}/${u}</loc><lastmod>${ISO}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   put('404.html', page({p:'404.html', depth:0, title:'Page not found', desc:'This page does not exist.', active:'', robots:'noindex', site:true, body:`<section class="gh"><div class="wrap"><h1>Page not found</h1><p class="lede">Try the <a href="/directory/">directory</a> or <a href="/solicitors-in/">law firms by town</a>.</p></div></section>`}));
