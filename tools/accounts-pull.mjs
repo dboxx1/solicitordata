@@ -1,5 +1,6 @@
 // Reads the law firms' accounts from the free Companies House accounts bulk data (iXBRL files, no API key).
-// For each firm and each balance sheet date it keeps: average employees, net assets, turnover, profit and cash, where filed.
+// For each firm and each balance sheet date it keeps: average employees, net assets, turnover, profit, cash, current assets,
+// debtors (fees owed and work in progress), net current assets, fixed assets, where filed.
 // Paper and PDF accounts aren't in the bulk data, so some firms (often LLPs and larger firms) won't have figures.
 //
 //   node tools/accounts-pull.mjs --daily                 process daily and monthly files not read yet (nightly job)
@@ -29,6 +30,8 @@ const TAG = {
   TurnoverRevenue:'turn', TurnoverGrossOperatingRevenue:'turn', Turnover:'turn', Revenue:'turn',
   ProfitLoss:'profit', ProfitLossForPeriod:'profit', ProfitLossOnOrdinaryActivitiesAfterTax:'profit', ProfitLossForFinancialYearAvailableForDiscretionaryDivisionAmongMembers:'profit',
   CashBankOnHand:'cash', CashBankInHand:'cash', CashCashEquivalents:'cash',
+  CurrentAssets:'ca', Debtors:'debt', FixedAssets:'fa', PropertyPlantEquipment:'ppe',
+  NetCurrentAssetsLiabilities:'nca', TotalAssetsLessCurrentLiabilities:'talcl',
 };
 const attr = (s, k) => (s.match(new RegExp('\\b' + k + '\\s*=\\s*"([^"]*)"', 'i')) || [])[1];
 export function parseIx(html) {
@@ -53,7 +56,7 @@ export function parseIx(html) {
     const row = (out[end] ||= {});
     if (row[key] === undefined) row[key] = key === 'emp' ? Math.round(v) : Math.round(v);
   }
-  for (const r of Object.values(out)) { if (r.net === undefined && r.eq !== undefined) r.net = r.eq; delete r.eq; }
+  for (const r of Object.values(out)) { if (r.net === undefined && r.eq !== undefined) r.net = r.eq; delete r.eq; if (r.fa === undefined && r.ppe !== undefined) r.fa = r.ppe; delete r.ppe; delete r.talcl; }
   for (const [d, r] of Object.entries(out)) if (!Object.keys(r).length) delete out[d];
   return out;
 }
