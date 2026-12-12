@@ -4,7 +4,7 @@
 // Reads data/firms.json and data/psc.json, written nightly by tools/ch-pull.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
-import { badgeBar, badgeSeal, monogram, BAR, SEAL } from './badge.mjs';
+import { monogram } from './badge.mjs';
 
 const MODE = process.argv.includes('--preview') ? 'preview' : 'prod';
 const OUT = MODE === 'prod' ? 'dist' : 'preview';
@@ -181,11 +181,7 @@ const CHECKS = [
   ['age', 'Trading for 3 years or more', f => f.inc ? `Incorporated ${longD(f.inc)}, ${ageTxt(f.inc)} ago.` : 'No incorporation date on the register.'],
   ['own', 'Owners on record', f => f.own.length ? `${plural(f.own.length, 'person or company', 'people or companies')} with significant control named.` : f.stmt ? 'A statement is filed instead of naming owners.' : 'No people with significant control on record.'],
 ];
-const BADGE_MIN = 5;
-// badges are made for firms whose website we've found: they're the ones that can show one (and it keeps the site under 20,000 files)
-const hasBadge = f => f.sc >= BADGE_MIN && !!f.web;
 const scPill = (sc, long = false) => sc == null ? '<span class="na">\u2014</span>' : `<span class="scp s${sc}" title="${NAME} checks: ${sc} of 6 passed">${long ? `${sc} of 6 passed` : `${sc}/6`}</span>`;
-const BADGE_MONTH = NOW.toLocaleDateString('en-GB', {month:'short', year:'numeric', timeZone:'UTC'});
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 
@@ -755,17 +751,11 @@ function firmPage(f) {
   const glance = [...(W ? [['Website', `<a href="${esc(W.url)}" rel="nofollow noopener">${esc(W.host)}</a>`]] : []), ['Company number', `<a href="${chUrl(f.n)}" rel="nofollow noopener">${esc(f.n)}</a>`], ['Type', esc(typeOf(f))], ['Town', esc(f.town || '\u2014')], ...(W && W.sra ? [['SRA number', esc(W.sra)]] : [['Nation', esc(f.nation)]]), ['Accounts', esc(f.accL)], ...(f.prev && f.prev.length && !W ? [['Previous name', esc(tc(f.prev[0].name))]] : [])];
   let main = '';
   // checks
-  { const prof = SITE + '/' + firmPath(f), bs = SITE + '/badge/' + f.slug;
-    const code = (file, d) => `<a href="${prof}" target="_blank" rel="noopener"><img src="${bs}${file}.svg" width="${d.w}" height="${d.h}" alt="Checked by ${NAME}"></a>`, cBar = code('', BAR), cSeal = code('-seal', SEAL);
-    const args = {brand:f.nm, sc:f.sc, min:BADGE_MIN, month:BADGE_MONTH};
-    const pic = (svg, file, d, cap) => `<img src="${MODE === 'preview' ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : L('badge/' + f.slug + file + '.svg')}" width="${d.w}" height="${d.h}" alt="${cap} badge for ${esc(f.nm)}">`;
+  {
     main += `<section class="card" id="score"><header><h2 style="font-size:16px">${NAME} checks for ${esc(f.nm)}</h2>${scPill(f.sc, true)}</header>`
       + `<ul class="ckl">${CHECKS.map(([k, label, fact]) => `<li class="${f.ck[k] ? 'cy' : 'cn'}"><i>${f.ck[k] ? TICK : CROSS}</i><div><b>${esc(label)}</b><small>${esc(fact(f))}</small></div><span class="vh">${f.ck[k] ? 'Passed' : 'Not passed'}</span></li>`).join('')}</ul>`
       + `<p class="ckn">Six facts from the Companies House register, checked the same way for every firm. They don\u2019t show whether a firm is authorised to practise. <a href="${L('about/#checks')}">How the checks work</a></p>`
-      + (hasBadge(f) ? `<details class="bdg" id="badge"><summary>Run ${esc(f.nm)}? Get the ${NAME} badge for your site</summary><div class="bdb"><p>Pick a style. The badge links to this page and updates by itself if the checks change.</p>`
-        + `<div class="bdo" role="radiogroup" aria-label="Badge style"><label class="bdo-bar"><input type="radio" name="bstyle" checked data-code="${esc(cBar)}">${pic(badgeBar(args), '', BAR, 'Bar')}<span>Bar</span></label><label><input type="radio" name="bstyle" data-code="${esc(cSeal)}">${pic(badgeSeal(args), '-seal', SEAL, 'Seal')}<span>Seal</span></label></div>`
-        + `<textarea readonly rows="3" aria-label="Badge code" spellcheck="false">${esc(cBar)}</textarea><button type="button" data-copy>Copy code</button></div></details>`
-        : f.sc >= BADGE_MIN ? `<p class="ckn">${esc(f.nm)} passes enough checks for the ${NAME} badge. <a href="mailto:${EMAIL}?subject=${encodeURIComponent('Badge: ' + f.nm + ' (' + f.n + ')')}">Tell us its website</a> and we’ll make one.</p>` : `<p class="ckn">Firms that pass ${BADGE_MIN} or more checks can add the ${NAME} badge to their website.</p>`) + `</section>`; }
+      + `</section>`; }
   // website
   if (W) {
     const soc = Object.entries(W.soc || {}).filter(([k]) => SOCN[k]).sort((a, z) => Object.keys(SOCN).indexOf(a[0]) - Object.keys(SOCN).indexOf(z[0]));
@@ -1496,7 +1486,7 @@ function aboutPage() {
 <h2 id="checks">How the checks work</h2>
 <p>Each firm gets six yes-or-no checks, worked out the same way for every firm from its Companies House record:</p>
 <ol>${CHECKS.map(([, l]) => `<li><b>${esc(l)}</b>${{active:': the register lists the firm as active, not in liquidation, administration or being struck off.', acc:': the next accounts aren\u2019t past their due date.', cs:': the next confirmation statement isn\u2019t past its due date.', trade:': the last accounts filed weren\u2019t dormant accounts.', age:': incorporated three or more years ago.', own:': at least one person or company with significant control is named, rather than a statement.'}[CHECKS.find(c => c[1] === l)[0]]}</li>`).join('')}</ol>
-<p>The checks are facts, not a rating of a firm\u2019s legal work. A new firm can be excellent and fail the three-year check. Firms passing ${BADGE_MIN} or more can add the ${NAME} badge to their website; it links back to their page and updates when the register changes.</p>
+<p>The checks are facts, not a rating of a firm\u2019s legal work. A new firm can be excellent and fail the three-year check.</p>
 <h2 id="corrections">Corrections and listings</h2>
 <p>If something is wrong, it\u2019s usually wrong on Companies House too, and updating the register fixes it here at the next refresh. To add your website, practice areas or logo, or to ask about anything else, email <a href="mailto:${EMAIL}">${EMAIL}</a>. No firm pays to be listed, and nothing here is legal advice.</p>
 </div></div></main>`;
@@ -1566,7 +1556,6 @@ if (MODE === 'preview') {
 for (const t of TOWN_PAGED) put(townPath(t) + 'index.html', townPage(t));
 for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', firmPage(f));
 if (MODE === 'prod') {
-  for (const f of F) if (hasPage(f) && hasBadge(f)) { const a = {brand:f.nm, sc:f.sc, min:BADGE_MIN, month:BADGE_MONTH}; put('badge/' + f.slug + '.svg', badgeBar(a)); put('badge/' + f.slug + '-seal.svg', badgeSeal(a)); }
   const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'borrowing/', 'pricing/calculator/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
   // sitemaps by type (so Search Console reports each kind of page separately); a firm page's date is the last time its facts changed
   const firmMod = new Map();
