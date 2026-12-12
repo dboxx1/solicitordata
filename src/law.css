@@ -551,3 +551,49 @@
 @media(max-width:980px){.ssub{padding:0 16px;gap:20px}.appx>.aside{top:0;height:auto}}
 .hp .about{padding-top:var(--s)}.about h2{margin-top:var(--s)}.about h2:first-child{margin-top:0}
 @media(min-width:981px){.ssub{padding-left:18px}}
+/* ==========================================================================
+   Tile grid: panels butt together on 1px hairlines, edge to edge, one padding.
+   Each tile draws a 1px ring; where tiles meet the later tile's ring covers the
+   join, so every boundary is a single hairline and gaps never double up.
+   ========================================================================== */
+.dsh .pgc{--tl:light-dark(#e4e4e7,#2b2b30)}
+.dsh .pgc :is(.kpi,.xtile,.xth,.dp,.ic,.dscard,.mc,.card,.dirp,.xtw,.api,.mini),.dsh .pgc .xbody>.tblw{border:0!important;border-radius:0!important;box-shadow:0 0 0 1px var(--tl)!important;background:var(--bg)}
+.dsh .pgc .api{background:light-dark(#111113,#1f1f23)}
+/* grids of tiles: no gaps, equal heights per row, run to the content edges */
+.dsh .pgc :is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.minis){gap:0!important;margin-left:calc(-1 * var(--s))!important;margin-right:calc(-1 * var(--s))!important;align-items:stretch!important;background:var(--bg)}
+.dsh .pgc :is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.minis)>*{margin:0!important}
+/* single tiles run to the edges too */
+.dsh .pgc :is(.ins-w,.tfull,.wrap,.xbody)>:is(.card,.dirp,.xtw,.tblw,.api){margin-left:calc(-1 * var(--s))!important;margin-right:calc(-1 * var(--s))!important}
+/* and stack straight onto each other */
+.dsh .pgc :is(.ins-w>.card,.twn,.insg,.dgrid,.xtiles,.dsgrid,.dsd,.pcols,.ins-w>.api,.tfull>.card){margin-top:0!important;margin-bottom:0!important}
+.dsh .bpg>:is(.ins-w,.xp,.wrap):not(.dtop){padding-top:0!important}
+.dsh .pgc .tfull{padding-top:0}
+.dsh .pgc .dash>.kpis{margin-bottom:0}
+/* profile pages: the two columns become two stacks of tiles */
+.dsh .pgc .pb{gap:0!important;padding-top:0!important;margin-left:calc(-1 * var(--s));margin-right:calc(-1 * var(--s));align-items:stretch}
+.dsh .pgc :is(.main,.side){gap:0!important;align-content:start}
+.dsh .pgc .side{top:var(--hdr)}
+/* the tile heading on the dashboard's shortcut strip */
+.dsh .pgc .xth{grid-column:1/-1;margin:0;padding:14px var(--s) 12px}
+/* hover on clickable tiles */
+.dsh .pgc :is(.xtile,.dscard,.mc,.mini):hover{background:light-dark(#fafafa,#18181b)!important}
+/* space above the first strip of tiles, and around the bits that sit between them */
+.dsh .pgc .dtop{padding-bottom:var(--s)}
+.dsh .pgc .dtop:has(.kpis){padding-bottom:0}
+.dsh .pgc .dsec{padding-top:calc(var(--s) * 1.5);margin-bottom:var(--s)}
+.dsh .pgc .rel{margin-top:calc(var(--s) * 1.5)}
+.dsh .pgc .pn{margin-top:0;padding:var(--s) 0}
+.dsh .pgc .card .tblw{padding:0}
+.dsh .pgc .pb{background:var(--bg)}
+.dsh .pgc .pb>.main{box-shadow:1px 0 0 var(--tl)}
+.dsh .pgc .mvl{padding-left:var(--s);padding-right:var(--s)}
+/* hatched gutters: a strip of diagonal hairlines between sections, and in any empty grid cell */
+.dsh .pgc{--hatch:repeating-linear-gradient(-45deg,var(--tl) 0 1px,var(--bg) 1px 9px)}
+.dsh .pgc :is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.minis){background:var(--hatch)!important}
+.dsh .pgc .card{overflow:visible}
+.dsh .pgc :is(.wrap:not(.dtop),.tfull)>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):not(:first-child),
+.dsh .pgc .dash>:is(.kpis,.xtiles,.dgrid):not(:first-child),
+.dsh .pgc .dtop:has(.kpis)+.wrap>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):first-child{position:relative;margin-top:var(--s)!important}
+.dsh .pgc :is(.wrap:not(.dtop),.tfull)>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):not(:first-child)::before,
+.dsh .pgc .dash>:is(.kpis,.xtiles,.dgrid):not(:first-child)::before,
+.dsh .pgc .dtop:has(.kpis)+.wrap>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):first-child::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% + 1px);height:calc(var(--s) - 1px);background:var(--hatch);pointer-events:none}
