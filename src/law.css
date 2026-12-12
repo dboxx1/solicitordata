@@ -34,3 +34,22 @@
 .data .suggest .btn{display:inline-flex;margin-top:14px;text-decoration:none}
 .bars .bar{display:block;height:8px;padding:0;border:0;border-radius:2px;background:var(--soft2);overflow:hidden}.bars .bar i{display:block;height:100%;background:var(--ink2);border-radius:inherit}
 .ppl small{white-space:normal}.tfull{padding-top:var(--s)}.tfull .lawt td:first-child{min-width:220px}
+.tl{list-style:none;margin:0;padding:6px 20px 8px}
+.tl li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.tl li:last-child{border-bottom:0}
+.tl time{color:var(--mute);font-variant-numeric:tabular-nums;font-size:13.5px}
+.lin{font:800 13px Inter,sans-serif;letter-spacing:-.02em}
+.tbl.fin td,.tbl.fin th{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl.fin td:not(:first-child),.tbl.fin th:not(:first-child){text-align:right}
+#money>p:not(.note){padding:14px 20px 0;margin:0;color:var(--ink2);font-size:15px}
+#web .chips{padding:4px 20px 14px;gap:6px}
+.mvl{list-style:none;margin:0;padding:4px 20px 10px}
+.mvl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.mvl li:last-child{border-bottom:0}
+.mvl li .nm,.mvl li a{font-weight:600;color:var(--ink);text-decoration:none}
+.mvl small{display:block;color:var(--ink2);font-size:13.5px;margin-top:1px}
+.mvl em{font-style:normal;color:var(--mute);font-size:13px}
+.mvd{margin-bottom:var(--s)}
+.mvh .mvt{min-width:0}
+.mvh .mvt small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mvh li{align-items:center}

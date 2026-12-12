@@ -1,5 +1,5 @@
 // SolicitorData directory: loads every live firm from assets/firms.json, then filters, sorts and pages in the browser.
-// Row: [slug, name, number, town, nation, incorporated, checks, status, accounts rank, type, postcode, extra search text]
+// Row: [slug, name, number, town, nation, incorporated, checks, status, accounts rank, type, postcode, extra search text, icon, practice areas, employees, website]
 (() => {
   const S = window.SD || {}, $ = id => document.getElementById(id);
   const rows = $('rows'), cnt = $('cnt'), showing = $('showing'), pager = $('pager'), q = $('q'), fs = $('fs'), chips = $('chips'), fcount = $('fcount'), side = $('side');
@@ -13,8 +13,9 @@
   const SKIP = /^(ltd|limited|llp|plc|solicitors?|and|co|law|legal|lawyers|the)$/i;
   const mono = n => n.replace(/^The /i, '').split(/[\s&]+/).filter(w => /^[A-Za-z0-9]/.test(w) && !SKIP.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || n[0];
   let D = [], V = [], pg = 1, k = 'rank', d = 1;
-  const F = {nat:'', st:[], sc:'', ty:[], sz:[], age:''};
-  const LABEL = {nat:v => NATN[v], st:v => STL[v][1], sc:v => v === '6' ? 'All 6 checks' : v + '+ checks', ty:v => v === 'L' ? 'LLP' : 'Limited company', sz:v => ({4:'Medium, full or group', 2:'Small', 1:'Micro-entity', 0:'Dormant or none'})[v], age:v => ({a3:'Under 3 years', a10:'3–10 years', a25:'10–25 years', a99:'25+ years'})[v]};
+  const F = {nat:'', st:[], sc:'', ty:[], sz:[], age:'', pa:'', web:[]};
+  const AREA = S.areas || {};
+  const LABEL = {nat:v => NATN[v], st:v => STL[v][1], sc:v => v === '6' ? 'All 6 checks' : v + '+ checks', ty:v => v === 'L' ? 'LLP' : 'Limited company', sz:v => ({4:'Medium, full or group', 2:'Small', 1:'Micro-entity', 0:'Dormant or none'})[v], age:v => ({a3:'Under 3 years', a10:'3–10 years', a25:'10–25 years', a99:'25+ years'})[v], pa:v => AREA[v] || v, web:() => 'Website found'};
   const years = inc => inc ? (NOW - Date.parse(inc)) / 31557600000 : 0;
   const pass = r => {
     if (F.nat && r[4] !== F.nat) return false;
@@ -22,13 +23,15 @@
     if (F.sc && r[6] < +F.sc) return false;
     if (F.ty.length && !F.ty.includes(r[9])) return false;
     if (F.sz.length && !F.sz.some(v => v === '4' ? r[8] >= 4 : v === '2' ? r[8] >= 2 && r[8] < 4 : v === '1' ? r[8] === 1 : r[8] === 0)) return false;
+    if (F.pa && !(',' + (r[13] || '') + ',').includes(',' + F.pa + ',')) return false;
+    if (F.web.length && !r[15]) return false;
     if (F.age) { const y = years(r[5]); if (F.age === 'a3' ? y >= 3 : F.age === 'a10' ? y < 3 || y >= 10 : F.age === 'a25' ? y < 10 || y >= 25 : y < 25) return false; }
     return true;
   };
   const cmp = {rank:(a, b) => a.i - b.i, name:(a, b) => a.r[1].localeCompare(b.r[1]), t:(a, b) => (a.r[5] || '9').localeCompare(b.r[5] || '9'), sc:(a, b) => a.r[6] - b.r[6] || b.i - a.i, town:(a, b) => (a.r[3] || '~').localeCompare(b.r[3] || '~') || a.i - b.i};
   const pill = sc => `<span class="scp s${sc}" title="SolicitorData checks: ${sc} of 6 passed">${sc}/6</span>`;
   const tr = ({r}) => { const link = r[0] ? url(r[0]) : '', y = r[5] ? r[5].slice(0, 4) : '', a = Math.floor(years(r[5])), s = STL[r[7]] || STL.ok;
-    return `<tr${link ? ` data-href="${link}"` : ''}><td class="c-b"><div class="bc"><span class="mono${mono(r[1]).length > 3 ? ' m4' : ''}">${esc(mono(r[1]))}</span><div>${link ? `<a class="bn" href="${link}">${esc(r[1])}</a>` : `<span class="bn">${esc(r[1])}</span>`}<span class="dom">${esc(r[2])} · ${r[9] === 'L' ? 'LLP' : 'Company'}</span></div></div></td>`
+    return `<tr${link ? ` data-href="${link}"` : ''}><td class="c-b"><div class="bc"><span class="mono${mono(r[1]).length > 3 ? ' m4' : ''}">${esc(mono(r[1]))}${r[12] ? `<img src="${esc(r[12])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth<24){this.remove()}else{this.parentNode.classList.add('hf')}" onerror="this.remove()">` : ''}</span><div>${link ? `<a class="bn" href="${link}">${esc(r[1])}</a>` : `<span class="bn">${esc(r[1])}</span>`}<span class="dom">${r[15] ? esc(r[15]) + ' \u00B7 ' : ''}${esc(r[2])}${r[15] ? '' : ' \u00B7 ' + (r[9] === 'L' ? 'LLP' : 'Company')}</span></div></div></td>`
       + `<td class="c-rg">${r[3] ? esc(r[3]) : '<span class="na">—</span>'}<small>${esc(r[10] || NATN[r[4]])}</small></td>`
       + `<td class="c-yr">${y ? y + `<small>${a < 1 ? 'Under a year' : a + (a === 1 ? ' year' : ' years')}</small>` : '<span class="na">—</span>'}</td>`
       + `<td class="c-sz">${esc(ACC[r[8]] || '')}</td><td class="c-ck">${pill(r[6])}</td><td class="c-st"><span class="pill"><span class="dot${s[0]}"></span>${s[1]}</span></td></tr>`; };
@@ -61,7 +64,7 @@
     if (pg > 1) P.set('p', pg);
     const s = P.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
   };
-  const sync = () => { side.querySelectorAll('input[data-f]').forEach(i => { const v = F[i.dataset.f]; i.checked = Array.isArray(v) ? v.includes(i.value) : v === i.value; }); fs.value = [...fs.options].some(o => o.value === k + ':' + d) ? k + ':' + d : 'rank:1'; };
+  const sync = () => { side.querySelectorAll('input[data-f]').forEach(i => { const v = F[i.dataset.f]; i.checked = Array.isArray(v) ? v.includes(i.value) : v === i.value; }); const pa = $('fpa'); if (pa) pa.value = F.pa; fs.value = [...fs.options].some(o => o.value === k + ':' + d) ? k + ':' + d : 'rank:1'; };
   const toTable = () => { const t = document.getElementById('register'); if (!t) return; const r = t.getBoundingClientRect(); if (r.top > innerHeight * .6 || r.top < 0) scrollTo({top:r.top + scrollY - 72, behavior:'smooth'}); };
   // load
   const P = new URLSearchParams(location.search);
@@ -80,7 +83,7 @@
   let tm; q.addEventListener('input', () => { run(); clearTimeout(tm); tm = setTimeout(toTable, 450); });
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); q.blur(); toTable(); } });
   fs.addEventListener('change', () => { [k, d] = [fs.value.split(':')[0], +fs.value.split(':')[1]]; run(); });
-  side.addEventListener('change', e => { const i = e.target.closest('input[data-f]'); if (!i) return; const f = i.dataset.f;
+  side.addEventListener('change', e => { const i = e.target.closest('[data-f]'); if (!i) return; const f = i.dataset.f;
     if (Array.isArray(F[f])) F[f] = [...side.querySelectorAll(`input[data-f="${f}"]:checked`)].map(x => x.value); else F[f] = i.value; run(); });
   $('reset').addEventListener('click', () => { for (const f of Object.keys(F)) F[f] = Array.isArray(F[f]) ? [] : ''; sync(); run(); });
   chips.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; F[f] = Array.isArray(F[f]) ? F[f].filter(x => x !== b.dataset.v) : ''; sync(); run(); });

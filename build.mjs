@@ -166,6 +166,7 @@ const ICO = {
   grid:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
   pin:'<path fill-rule="evenodd" d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 5.3 6.2 11.6 6.9 12.3a.9.9 0 0 0 1.2 0c.7-.7 6.9-7 6.9-12.3A7.5 7.5 0 0 0 12 2zm0 4.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/>',
   info:'<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.3 8.5v7h2.6v-7zm1.3-4.3a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/>',
+  pulse:'<path d="M2 12.5h4.2l2.3-6 4 12.5 3-9.2 1.6 2.7H22v2.2h-5.9l-.9-1.5-3.2 9.8L8.4 10.8 7.6 14.7H2z"/>',
   scale:'<path d="M11 3h2v2.1l5.5 1.4 2.4 6.3A3.5 3.5 0 0 1 18 15a3.5 3.5 0 0 1-2.9-2.2l2.1-5.4L13 6.3V19h4v2H7v-2h4V6.3L6.8 7.4l2.1 5.4A3.5 3.5 0 0 1 6 15a3.5 3.5 0 0 1-2.9-2.2l2.4-6.3L11 5.1zM6 8.6l-1.4 3.7h2.8zm12 0-1.4 3.7h2.8z"/>',
 };
 const ico = k => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICO[k]}</svg>`;
@@ -178,7 +179,7 @@ const monoSpan = (f, cls = 'mono') => `<span class="${cls}${mono(f).length > 3 ?
 const CSS = ['src/base.css', 'src/blog.css', 'src/dash.css', 'src/theme.css', 'src/spacing.css', 'src/shell.css', 'src/pulse.css', 'src/pages.css', 'src/law.css'].map(f => fs.readFileSync(f, 'utf8')).join('\n');
 const nav = (L, active) => `<header class="nav"><div class="wrap">
 <a class="brand" href="${L('')}" aria-label="${NAME} home">${NAME}</a>
-<nav class="links" aria-label="Main"><a href="${L('directory/')}"${active === 'dir' ? ' aria-current="page"' : ''}>Directory</a><a href="${L('solicitors-in/')}"${active === 'towns' ? ' aria-current="page"' : ''}>By town</a><a href="${L('about/')}"${active === 'about' ? ' aria-current="page"' : ''}>About the data</a></nav>
+<nav class="links" aria-label="Main"><a href="${L('directory/')}"${active === 'dir' ? ' aria-current="page"' : ''}>Directory</a><a href="${L('solicitors-in/')}"${active === 'towns' ? ' aria-current="page"' : ''}>By town</a><a href="${L('changes/')}"${active === 'changes' ? ' aria-current="page"' : ''}>Market moves</a><a href="${L('about/')}"${active === 'about' ? ' aria-current="page"' : ''}>About the data</a></nav>
 <a class="spons" href="mailto:${EMAIL}?subject=Claim%20a%20listing">Claim your firm</a><button class="mbtn" id="mbtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><svg class="i-open" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="5.5" width="18" height="2.6" rx="1"/><rect x="3" y="10.7" width="18" height="2.6" rx="1"/><rect x="3" y="15.9" width="18" height="2.6" rx="1"/></svg><svg class="i-close" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2.5" y="10.7" width="19" height="2.6" rx="1" transform="rotate(45 12 12)"/><rect x="2.5" y="10.7" width="19" height="2.6" rx="1" transform="rotate(-45 12 12)"/></svg></button></div>
 <nav class="mnav" id="mnav" aria-label="Mobile"><div class="wrap">
 <a href="${L('directory/')}">Directory <span aria-hidden="true">\u203A</span></a><a href="${L('solicitors-in/')}">Law firms by town <span aria-hidden="true">\u203A</span></a><a href="${L('about/')}">About the data <span aria-hidden="true">\u203A</span></a>
@@ -209,7 +210,7 @@ const graphLD = ({canon, title, desc, main, crumbs}) => ld => {
 const crumbLD = items => ({'@context':'https://schema.org', '@type':'BreadcrumbList', itemListElement:items.map(([n, u], i) => ({'@type':'ListItem', position:i + 1, name:n, item:SITE + '/' + u}))});
 const crumbBar = (L, crumbs) => `<nav class="crumbs" aria-label="Breadcrumb"><ol>${[['Home', ''], ...crumbs].map(([n, u], i, a) => i === a.length - 1 ? `<li aria-current="page"><span>${esc(n)}</span></li>` : `<li><a href="${L(u)}">${esc(n)}</a></li>`).join('')}</ol></nav>`;
 const cur = (on, exact) => on ? ` aria-current="${exact ? 'page' : 'true'}"` : '';
-const sideNav = (L, active, p) => `<nav class="anav" aria-label="Main"><a href="${L('')}"${cur(active === 'home', true)}>${ico('home')}Home</a><a href="${L('directory/')}"${cur(active === 'dir', p === 'directory/')}>${ico('grid')}Directory<em>${gb(LIVE.length)}</em></a><a href="${L('solicitors-in/')}"${cur(active === 'towns', p === 'solicitors-in/')}>${ico('pin')}By town<em>${gb(TOWN_PAGED.size)}</em></a><a href="${L('about/')}"${cur(active === 'about', true)}>${ico('info')}About the data</a></nav>`;
+const sideNav = (L, active, p) => `<nav class="anav" aria-label="Main"><a href="${L('')}"${cur(active === 'home', true)}>${ico('home')}Home</a><a href="${L('directory/')}"${cur(active === 'dir', p === 'directory/')}>${ico('grid')}Directory<em>${gb(LIVE.length)}</em></a><a href="${L('solicitors-in/')}"${cur(active === 'towns', p === 'solicitors-in/')}>${ico('pin')}By town<em>${gb(TOWN_PAGED.size)}</em></a><a href="${L('changes/')}"${cur(active === 'changes', true)}>${ico('pulse')}Market moves</a><a href="${L('about/')}"${cur(active === 'about', true)}>${ico('info')}About the data</a></nav>`;
 const CLAIM = `<a class="sad" href="mailto:${EMAIL}?subject=Claim%20a%20listing"><small>For firms</small><b>Claim your listing</b>Add your website, logo and practice areas, or tell us if something is wrong.<span>Email us \u2192</span></a>`;
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 2.5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.7a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"/><path d="M15.4 17.3l1.9-1.9 4.3 4.3a1.35 1.35 0 0 1-1.9 1.9z"/></svg>';
 const shell = (L, active, p, body, crumbs) => `<a class="skip" href="#content">Skip to content</a>
@@ -295,6 +296,7 @@ ${sideNav(L, 'dir', 'directory/')}
 <div class="fg"><p class="nh">${NAME} checks</p>${[['', 'Any'], ['4', '4 or more'], ['5', '5 or more'], ['6', 'All 6']].map(([k, l]) => opt('sc', k, l, k ? n(f => f.sc >= +k) : gb(LIVE.length), 'radio', !k)).join('')}<a class="fgl" href="${L('about/#checks')}">How the checks work</a></div>
 <div class="fg"><p class="nh">Type</p>${opt('ty', 'C', 'Limited company', n(f => f.cat !== 'Limited Liability Partnership'))}${opt('ty', 'L', 'LLP', gb(llp))}</div>
 <div class="fg"><p class="nh">Accounts filed</p>${[['4', 'Medium, full or group'], ['2', 'Small'], ['1', 'Micro-entity'], ['0', 'Dormant or none']].map(([k, l]) => opt('sz', k, l, n(f => k === '4' ? f.accR >= 4 : k === '2' ? f.accR >= 2 && f.accR < 4 : k === '1' ? f.accR === 1 : f.accR === 0))).join('')}</div>
+<div class="fg"><p class="nh">Practice area</p><select id="fpa" data-f="pa" aria-label="Practice area"><option value="">Any practice area</option>${Object.entries(AREA).map(([k, l]) => [k, l, LIVE.filter(f => f.web && f.web.areas && f.web.areas.includes(k)).length]).filter(x => x[2]).sort((a, z) => z[2] - a[2]).map(([k, l, c]) => `<option value="${k}">${esc(l)} (${gb(c)})</option>`).join('')}</select>${opt('web', '1', 'Website found', n(f => !!f.web))}<span class="fgl" style="display:block">From each firm\u2019s own website</span></div>
 <div class="fg"><p class="nh">Firm age</p>${[['', 'Any'], ['a3', 'Under 3 years'], ['a10', '3 to 10 years'], ['a25', '10 to 25 years'], ['a99', '25 years or more']].map(([k, l]) => opt('age', k, l, k ? n(f => { const y = f.yrs ?? 0; return k === 'a3' ? y < 3 : k === 'a10' ? y >= 3 && y < 10 : k === 'a25' ? y >= 10 && y < 25 : y >= 25; }) : gb(LIVE.length), 'radio', !k)).join('')}</div>
 ${CLAIM}
 <div class="afoot">${MODEBTN}<span>Register snapshot ${esc(SYNC)}</span></div>
@@ -319,7 +321,7 @@ ${phero({kicker:'Directory', h1:'Every UK law firm on Companies House', lede:`${
   const ld = [{'@context':'https://schema.org', '@type':'CollectionPage', mainEntity:{'@type':'ItemList', '@id':SITE + '/directory/#list', name:'UK law firms', numberOfItems:LIVE.length, itemListElement:RANKED.filter(hasPage).slice(0, 50).map((f, i) => ({'@type':'ListItem', position:i + 1, url:SITE + '/' + firmPath(f), name:f.nm}))}},
     {'@context':'https://schema.org', '@type':'Dataset', '@id':SITE + '/directory/#dataset', name:'UK law firms on the Companies House register', description:`${LIVE.length} UK law firms from the Companies House register: company number, type, status, incorporation date, registered office town and postcode, accounts type and filing dates, and people with significant control.`, url:SITE + '/directory/', creator:{'@id':ORG_ID}, publisher:{'@id':ORG_ID}, isAccessibleForFree:true, inLanguage:'en-GB', dateModified:ISO, spatialCoverage:{'@type':'Place', name:'United Kingdom'}, license:'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/', isBasedOn:['https://download.companieshouse.gov.uk/en_output.html']}];
   return page({p:'directory/', depth, app:true, crumbs:[['Directory']], title:`UK law firm directory: ${gb(LIVE.length)} firms with Companies House records`, desc:`Search ${gb(LIVE.length)} UK law firms and solicitors by name, town, postcode or company number. Status, owners, accounts and six checks for each, from Companies House.`, active:'dir', body, ld,
-    scripts:`<script>window.SD={data:'${L('assets/firms.json')}',firm:${JSON.stringify(MODE === 'prod' ? ['/firms/', '/'] : ['../firms/', '/index.html'])}}</script>\n<script src="${L('assets/dir.js')}"></script>`});
+    scripts:`<script>window.SD={data:'${L('assets/firms.json')}',firm:${JSON.stringify(MODE === 'prod' ? ['/firms/', '/'] : ['../firms/', '/index.html'])},areas:${JSON.stringify(AREA)}}</script>\n<script src="${L('assets/dir.js')}"></script>`});
 }
 
 // ---------- home ----------
@@ -365,7 +367,9 @@ function home() {
     finding(pct(corpOwned, owned.length || 1) + '%', `of firms with owners on record are owned, at least in part, by another company rather than only by people.`, L('directory/?sort=rank:1'), 'Browse the directory', meter(pct(corpOwned, owned.length || 1), pct(corpOwned, owned.length || 1) + '% have a corporate owner')),
     finding(pct(all6, LIVE.length) + '%', `pass all six ${NAME} checks: active, filings on time, trading accounts, three years or more and owners on record.`, L('directory/?sc=6'), 'Firms passing all 6', meter(pct(all6, LIVE.length), pct(all6, LIVE.length) + '% pass all six')),
   ];
+  const mv = moves(8);
   const cards = [
+    card('Live', 'Market moves', 'The latest changes we\u2019ve seen on the register and firms\u2019 websites.', `<ol class="rk mvh">${mv.map(([d, f, t]) => `<li>${monoSpan(f, 'tok')}<span class="mvt">${fname(f, L)}<small>${esc(t)}</small></span><span class="rv">${esc(shortD(d).replace(/ \d{4}$/, ''))}</span></li>`).join('')}</ol>`, [L('changes/'), 'All market moves']),
     card('Size', 'Biggest law firms', 'Firms filing group, full or medium-sized accounts, then the most checks passed.', ul(biggest.map((f, i) => li(f, i, esc(f.town))).join('')), [L('directory/?sz=4'), 'All the biggest firms']),
     card('Since', 'Longest established', 'Law firms with the oldest records on the register.', ul(oldest.map((f, i) => li(f, i, 'since ' + esc(f.inc.slice(0, 4)))).join('')), [L('directory/?sort=t:1'), 'All by oldest']),
     card('Towns', 'Where law firms are based', 'Registered offices by post town.', `<ul class="bars">${towns.map(([t, l]) => `<li>${TOWN_PAGED.has(t) ? `<a href="${L(townPath(t))}">${esc(t)}</a>` : `<span>${esc(t)}</span>`}<span class="bar"><i style="width:${(l.length / towns[0][1].length * 100).toFixed(1)}%"></i></span><b>${gb(l.length)}</b></li>`).join('')}</ul>`, [L('solicitors-in/'), 'All towns']),
@@ -383,7 +387,7 @@ function home() {
 <form class="hsearch" action="${L('directory/')}" method="get" role="search" id="hs" data-idx="${L('assets/firms.json')}" data-dir="${L('directory/')}" data-firm="${MODE === 'prod' ? '/firms/' : 'firms/'}" data-end="${MODE === 'prod' ? '/' : '/index.html'}"><label class="search" for="hq">${SEARCH_ICON}<span hidden>Search</span><input id="hq" name="q" type="search" placeholder="Firm name, company number, town or postcode" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hsug"></label><button class="btn" type="submit">Search</button><ul class="hsug" id="hsug" role="listbox" hidden></ul></form>
 <div class="try"><span>Try</span>${tryQ.map(t => `<button type="button" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 </div>
-<dl class="h2stats"><div><dt>Law firms</dt><dd>${gb(LIVE.length)}</dd></div><div><dt>LLPs</dt><dd>${gb(LIVE.filter(f => f.cat === 'Limited Liability Partnership').length)}</dd></div><div><dt>Owners on record</dt><dd>${gb(LIVE.reduce((s, f) => s + f.own.length, 0))}</dd></div><div><dt>Towns</dt><dd>${gb(TOWN_LIST.length)}</dd></div><div><dt>Pass all 6 checks</dt><dd>${gb(all6)}</dd></div></dl>
+<dl class="h2stats"><div><dt>Law firms</dt><dd>${gb(LIVE.length)}</dd></div><div><dt>LLPs</dt><dd>${gb(LIVE.filter(f => f.cat === 'Limited Liability Partnership').length)}</dd></div><div><dt>Owners on record</dt><dd>${gb(LIVE.reduce((s, f) => s + f.own.length, 0))}</dd></div><div><dt>${LIVE.some(f => f.web) ? 'Websites found' : 'Towns'}</dt><dd>${gb(LIVE.some(f => f.web) ? LIVE.filter(f => f.web).length : TOWN_LIST.length)}</dd></div><div><dt>Pass all 6 checks</dt><dd>${gb(all6)}</dd></div></dl>
 </div></section>
 <section class="hpz"><div class="wrap"><div class="hpzg">
 <aside class="hpanel pulse" aria-label="Market pulse"><div class="ph2"><span class="k">Market pulse</span><a href="${L('directory/')}">Open the directory \u2192</a></div>
@@ -407,6 +411,27 @@ ${stBar}
 </div></section>`;
   const ld = [{'@context':'https://schema.org', '@type':'WebSite', description:'Directory of UK law firms built from the Companies House register.', potentialAction:{'@type':'SearchAction', target:{'@type':'EntryPoint', urlTemplate:SITE + '/directory/?q={search_term_string}'}, 'query-input':'required name=search_term_string'}}];
   return page({p:'', depth, site:true, title:`${NAME}: every UK law firm, checked against Companies House`, desc:`${gb(LIVE.length)} UK law firms and solicitors from Companies House: who owns them, how long they\u2019ve traded, whether filings are on time, and six checks for each.`, active:'home', body, ld, scripts:`<script src="${L('assets/home.js')}"></script>`});
+}
+
+// ---------- market moves ----------
+// changes seen between pulls, plus firms newly incorporated in the last 90 days
+function moves(limit = 400) {
+  const cut = new Date(NOW.getTime() - 90 * 864e5).toISOString().slice(0, 10);
+  const list = [];
+  for (const e of EVENTS) { const f = BYN[e.n]; if (f && EVT[e.t] && !['statement', 'listed'].includes(e.t)) list.push([e.d, f, EVT[e.t](e), e.t]); }
+  for (const f of LIVE) if (f.inc && f.inc >= cut) list.push([f.inc, f, `New ${isLLP(f) ? 'LLP' : 'law firm'} incorporated${f.town ? ' in ' + f.town : ''}`, 'new']);
+  for (const f of LIVE) if (f.web && f.web.first && f.web.first >= cut && !EVENTS.some(e => e.n === f.n && e.t === 'web-found')) list.push([f.web.first, f, `Website found: ${f.web.host}`, 'web-found']);
+  return list.sort((a, z) => z[0].localeCompare(a[0]) || a[1].nm.localeCompare(z[1].nm)).slice(0, limit);
+}
+function changesPage() {
+  const depth = 1, L = linker(depth), list = moves(500);
+  const byDay = {}; for (const m of list) (byDay[m[0]] ||= []).push(m);
+  const n30 = list.filter(m => m[3] === 'new' && m[0] >= new Date(NOW.getTime() - 30 * 864e5).toISOString().slice(0, 10)).length;
+  const kinds = {new:'New firms', 'owner-added':'New owners', status:'Status changes', renamed:'Renamed', moved:'Office moves', 'web-found':'Websites found'};
+  const counts = Object.entries(kinds).map(([k, l]) => [l, list.filter(m => m[3] === k).length]).filter(x => x[1]).slice(0, 4);
+  const body = `<main class="hp bpg">${phero({kicker:'Market moves', h1:'What\u2019s changing among UK law firms', lede:`New firms, closures, name changes, new owners, office moves and new websites, from the Companies House register and firms\u2019 own sites. ${NAME} compares every pull with the last, so this record grows every night.`, stats:[[gb(n30), 'New firms, last 30 days'], ...counts.map(([l, c]) => [gb(c), l])].slice(0, 4)})}
+<div class="wrap" style="padding-top:var(--s)">${Object.entries(byDay).slice(0, 60).map(([d, ms]) => `<section class="card mvd"><header><h2 style="font-size:16px">${esc(longD(d))}</h2><span class="mute" style="font-size:13px">${plural(ms.length, 'change')}</span></header><ul class="mvl">${ms.map(([, f, t]) => `<li>${monoSpan(f, 'tok')}<span>${fname(f, L)}<small>${esc(t)}</small></span><em>${esc(f.town || f.nation)}</em></li>`).join('')}</ul></section>`).join('')}</div></main>`;
+  return page({p:'changes/', depth, title:`UK law firm market moves: new firms, owners and changes`, desc:`New law firms, closures, renames, new owners, office moves and new websites across ${gb(LIVE.length)} UK law firms, updated every night from Companies House.`, active:'changes', body, crumbs:[['Market moves']]});
 }
 
 // ---------- firm pages ----------
@@ -612,6 +637,11 @@ function aboutPage() {
 <h2 id="limits">What it doesn\u2019t show</h2>
 <p>Companies House doesn\u2019t say whether a firm is authorised to practise law. A business code is chosen by the firm itself, and \u201Csolicitor\u201D is a protected title, so ${NAME} never describes a firm as regulated. Check the <a href="${REG.England[1]}" rel="noopener">SRA register</a> (England and Wales), the <a href="${REG.Scotland[1]}" rel="noopener">Law Society of Scotland</a> or the <a href="${REG['Northern Ireland'][1]}" rel="noopener">Law Society of Northern Ireland</a> before you instruct a firm.</p>
 <p>Sole practitioners and traditional partnerships aren\u2019t on Companies House, and LLPs whose names don\u2019t mention law are missed. Adding the SRA\u2019s own firm data will fill these gaps.</p>
+<h2 id="accounts">Accounts figures</h2>
+<p>Employee numbers, net assets, turnover, profit and cash come from the accounts each firm files at Companies House, read from the free accounts data Companies House publishes every day. Only accounts filed electronically are in that data, and small firms can file shortened accounts, so some figures are missing for some firms.</p>
+<h2 id="crawler">How we read firms\u2019 websites</h2>
+<p>${NAME} looks for each firm\u2019s own website by trying likely addresses made from its name. An address only counts when the site shows the firm\u2019s Companies House number (every UK company has to show it on its website), or shows its registered office postcode together with its name. We don\u2019t use search engines, social networks or other directories.</p>
+<p>From the firm\u2019s own pages we read its website address, logo, links to its social media accounts, the SRA number it publishes and whether it shows the SRA badge, the practice areas its menus name, the office postcodes it lists and whether it has a careers page. We store facts, not copies of text, and we don\u2019t collect anything about individual staff. Our crawler identifies itself as <b>SolicitorDataBot</b>, reads only a few pages per site, about once a week, and follows robots.txt: to stop it, add <code>User-agent: SolicitorDataBot</code> and <code>Disallow: /</code>.</p>
 <h2 id="checks">How the checks work</h2>
 <p>Each firm gets six yes-or-no checks, worked out the same way for every firm from its Companies House record:</p>
 <ol>${CHECKS.map(([, l]) => `<li><b>${esc(l)}</b>${{active:': the register lists the firm as active, not in liquidation, administration or being struck off.', acc:': the next accounts aren\u2019t past their due date.', cs:': the next confirmation statement isn\u2019t past its due date.', trade:': the last accounts filed weren\u2019t dormant accounts.', age:': incorporated three or more years ago.', own:': at least one person or company with significant control is named, rather than a statement.'}[CHECKS.find(c => c[1] === l)[0]]}</li>`).join('')}</ol>
@@ -638,16 +668,17 @@ put('assets/dir.js', fs.readFileSync('src/dir.js', 'utf8'));
 put('assets/home.js', fs.readFileSync('src/home.js', 'utf8'));
 // directory data: one row per live firm, most useful first
 put('assets/firms.json', JSON.stringify(RANKED.map(f => [hasPage(f) ? f.slug : '', f.nm, f.n, f.town, NAT[f.nation], f.inc || '', f.sc, f.stKey, f.accR, isLLP(f) ? 'L' : 'C', f.pc,
-  [...(f.prev || []).map(x => x.name), ...f.own.map(o => o.name)].join(' ').toLowerCase()])));
+  [...(f.prev || []).map(x => x.name), ...f.own.map(o => o.name), f.web ? f.web.host : ''].join(' ').toLowerCase(), iconOf(f), f.web && f.web.areas ? f.web.areas.join(',') : '', f.emp ?? '', f.web ? f.web.host : ''])));
 put('index.html', home());
 put('directory/index.html', directory());
 put('about/index.html', aboutPage());
 put('solicitors-in/index.html', townsIndex());
+put('changes/index.html', changesPage());
 for (const t of TOWN_PAGED) put(townPath(t) + 'index.html', townPage(t));
 for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', firmPage(f));
 if (MODE === 'prod') {
   for (const f of F) if (hasPage(f) && f.sc >= BADGE_MIN) { const a = {brand:f.nm, sc:f.sc, min:BADGE_MIN, month:BADGE_MONTH}; put('badge/' + f.slug + '.svg', badgeBar(a)); put('badge/' + f.slug + '-seal.svg', badgeSeal(a)); }
-  const urls = ['', 'directory/', 'solicitors-in/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
+  const urls = ['', 'directory/', 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
   put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}/${u}</loc><lastmod>${ISO}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   put('404.html', page({p:'404.html', depth:0, title:'Page not found', desc:'This page does not exist.', active:'', robots:'noindex', site:true, body:`<section class="gh"><div class="wrap"><h1>Page not found</h1><p class="lede">Try the <a href="/directory/">directory</a> or <a href="/solicitors-in/">law firms by town</a>.</p></div></section>`}));
