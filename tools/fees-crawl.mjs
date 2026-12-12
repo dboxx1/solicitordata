@@ -81,7 +81,7 @@ const clean = h => dec(h.replace(/<[^>]+>/g, ' ')).replace(/[ \s]+/g, ' ').trim
 // the services, in the order they are tried
 const SVC = [
   ['lpa', /lasting powers? of attorney|\blpas?\b|powers? of attorney/i],
-  ['wills', /\bwills?\b|will writing|codicil/i],
+  ['wills', /\bwills\b|\b(a|your|single|mirror|simple|basic|standard|complex|joint|new|making a|make a|writing a|draft(ing)? a|living|individual|couples?'?|one|two) wills?\b|will[- ](writing|drafting|package|review)|^\s*wills?\s*$|codicil/i],
   ['prob', /probate|estate administration|administ(er|ering|ration of) (an |the |a )?(deceased|estate)|grant of (probate|representation|letters)|letters of administration|deceased/i],
   ['conv', /conveyanc|re-?mortgag|transfer of equity|freehold|leasehold|(house|home|property|flat|bungalow) (purchase|sale)|(purchas|sale|buy|sell)\w* (of )?(a |an |your )?(new.build |residential )?(house|home|property|flat|freehold|leasehold|apartment)|right to buy|shared ownership|new.build|help to buy|purchase price|sale price|property value|value of (the )?property/i],
   ['motor', /motoring|speeding|drink.?driv|drug.?driv|careless driving|dangerous driving|driving (offen|ban|without|whilst|while)|road traffic offen|totting|exceptional hardship|single justice|magistrates/i],
@@ -91,7 +91,7 @@ const SVC = [
   ['debt', /debt recovery|debt collection|unpaid (invoice|debt)s?|letters? before (action|claim)|money claim|county court (claim|judgment)|statutory demand|recover(ing|y of)? (a )?debts?|undefended claim/i],
   ['lic', /premises licen[cs]e|licensing (application|act|matter)|personal licen[cs]e|alcohol licen|variation of (a |the )?(premises )?licen/i],
 ];
-const BOUNDS = {conv: [250, 6000], prob: [300, 60000], 'prob.g': [300, 9000], wills: [50, 1500], 'wills.m': [80, 2500], lpa: [80, 1500], 'lpa.m': [150, 2600], motor: [100, 25000], settle: [100, 2500], emptrib: [300, 150000], immig: [150, 15000], debt: [20, 20000], lic: [100, 15000], hr: [60, 1000]};
+const BOUNDS = {conv: [350, 6000], 'conv.r': [250, 4000], 'conv.t': [250, 4000], prob: [400, 60000], 'prob.g': [400, 9000], wills: [90, 1500], 'wills.m': [120, 2500], lpa: [150, 1500], 'lpa.m': [250, 2600], motor: [150, 25000], settle: [150, 2500], emptrib: [400, 150000], immig: [250, 15000], debt: [50, 20000], lic: [150, 15000], hr: [80, 1000]};
 const DISB = /search|land registry|\bhm ?lr\b|\blr\b|stamp duty|\bsdlt\b|\blbtt\b|land transaction|\bltt\b|\bid\b|identity|anti.?money|\baml\b|bank (transfer|charge)|telegraphic|\btt\b|\bchaps\b|court fees?|issue fee|hearing fee|registry fee|application fee|home office|disbursement|indemnity|lawyer ?checker|office cop|official cop|bankruptcy|swift|transfer fee|e-?search|local authority|drainage|environmental|chancel|management (pack|company|information|fee)|notice fee|deed of covenant|registration fee|statutory|gazette|advert|valuation|estate agent|insurance|ground rent|service charge|\bvat\b|deposit|postage|courier|archiv|storage|electronic|translation|interpreter|medical report|counsel|barrister|expert|witness|travel|mileage|surveyor|third.party|payable to|paid to|charged by|lender|mortgage (fee|arrangement|broker)|land charges|probate registry|swearing|oath|trustee act|section 27|asset|estate (value|worth)|gross|net estate|legacy|bequest|nhs|immigration health|ihs|biometric|priority|super priority|translation|fine\b|fines\b|penalty|compensation|recovered|award|saved|savings|salary|income|earn|turnover|budget|price of|worth|limit|threshold|cap\b|maximum award/i;
 const LEGAL = /legal (fee|cost|charge|work)|our (fixed |basic |legal |professional |standard )?(fee|charge|cost|price)s?|professional (fee|charge|cost)s?|fixed (fee|price|cost)|basic fee|solicitor'?s? (fee|cost)|conveyancing (fee|cost)|probate fee|we charge|our charges/i;
 const AMT = /£\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?(?![\d,])(\s?(k|m|million)\b)?/gi;
@@ -169,7 +169,7 @@ export function readPrices(html, url = '') {
     for (const it of itemsOf(s, {heads, row: startsWithAmount ? lab : '', col: '', title, path, cap: startsWithAmount ? '' : lab})) raw.push(it);
     if (!startsWithAmount) lab = '';
   }
-  return raw.map(it => classify(it, pageVat)).filter(Boolean);
+  return raw.flatMap(it => classify(it, pageVat) || []);
 }
 const firstSvc = (...texts) => { for (const t of texts) { if (!t) continue; const hits = SVC.filter(([, re]) => re.test(t)).map(([k]) => k);
   if (hits.length === 1) return hits[0];
@@ -180,16 +180,22 @@ const firstSvc = (...texts) => { for (const t of texts) { if (!t) continue; cons
   return null; };
 function classify(it, pageVat) {
   const {v, hi, label, pre, before, tail, s, ctx, colVat} = it;
+  if (process.env.FDEBUG) DBG = `[${label.slice(-45)}|£|${tail.slice(0, 25)}] row=${ctx.row.slice(0, 40)} col=${ctx.col.slice(0, 30)} h=${(ctx.heads[0] || '').slice(0, 40)}`;
   // a claim value or a threshold, not a fee: "claims up to £10,000:"
   if (/(up to|over|under|below|above|between|exceeding|not exceeding|valued? (at|of)|worth|claims? (of|for)|debts? (of|up to)|estates? (of|up to|worth))\s*$/i.test(label) && /^\s*(:|–|-|and|to\b|in value|or (less|more))/i.test(tail + ' ')) return null;
   const near = (label + ' £ ' + tail).replace(/\s+/g, ' ');
-  const hourly = HOURLY.test(tail) || /per hour|hourly/i.test(ctx.col) || (/hourly rates?|per hour/i.test(label) && !/fixed/i.test(label));
+  const hourly = HOURLY.test(tail) || /per hour|hourly/i.test(ctx.col) || (/hourly|per hour/i.test(label) && !/fixed/i.test(label));
   if (/per (month|annum|year|week|day|page|letter|minute|unit|mile)|\/month|\bpcm\b|\bpa\b|a month|monthly|%/i.test(tail)) return null;
   const labels = [label, ctx.row, ctx.col].join(' ');
   if (DISB.test(labels) && !LEGAL.test(labels)) return null;
   if (/\btotal\b|in total|altogether|overall/i.test(label) && !LEGAL.test(label)) return null;
+  // totals, and amounts that are the VAT itself: "(£180 total)", "£260 VAT", "(+ £300 VAT)"
+  if (/total/i.test(ctx.col) || /total/i.test(ctx.row) || /^\W*total/i.test(tail) || /total(l)?ing|total of|totals?\W*$|= ?\W*$/i.test(label)) return null;
+  if (/^\s*\)?\s*vat\b(?!\s*(inc|incl|included|exc|excl|extra|on top|payable|exclusive|inclusive))/i.test(tail) || /(\+|plus|add)\s*$/i.test(label) && /^\s*vat/i.test(tail)) return null;
+  // a value, not a fee: "debts up to £5,000", "if our fee exceeds £1,500"
+  if (/(debts?|claims?|estates?|propert(y|ies)|values?|valued|worth|sums?|amounts?|exceed(ing|s)?|in.excess of|threshold( of)?|limit( of)?|turnover|salary|earnings)\s*(of|is|up to|between|over|under|below|above|exceeding|from|to|at|not exceeding|less than|more than)?\s*$/i.test(label)) return null;
   // add-ons to a base fee aren't the fee
-  if (/supplement|additional|extra\b|add.?on|uplift|surcharge|per (additional|extra)|each additional|further|mortgage lender|acting for (the )?lender|gifted deposit|help to buy (isa|equity)|lifetime isa|new.build supplement|unregistered|express|discount|saving|off\b|reduced|reduction/i.test(label + ' ' + ctx.row)) return null;
+  if (/supplement|additional|extra\b|add.?on|uplift|surcharge|per (additional|extra)|each additional|further|mortgage lender|acting for (the )?lender|gifted deposit|help to buy (isa|equity)|lifetime isa|new.build supplement|unregistered|express|discount|saving|off\b|reduced|reduction/i.test(label + ' ' + ctx.row) || /supplement|additional (fees|charges|costs)|extras|add.?ons|disbursements|third.party/i.test(ctx.heads[0] || '')) return null;
   const vat = VAT_EX.test(tail) || VAT_EX.test(label.slice(-30)) || VAT_EX.test(ctx.col) ? 'ex' : VAT_IN.test(tail) || VAT_IN.test(label.slice(-30)) || VAT_IN.test(ctx.col) ? 'inc' : pageVat || '?';
   const ex = x => vat === 'inc' ? Math.round(x / 1.2) : x;
   if (hourly) {
@@ -209,14 +215,16 @@ function classify(it, pageVat) {
     const lastSub = ((before || '').match(/purchas\w*|buy\w*|sales?\b|sell\w*|re-?mortgag\w*|transfer of equity/gi) || []).pop();
     const t2 = SUBW.test(t) ? t : SUBW.test(pre) ? pre : lastSub || [ctx.cap, ...ctx.heads].find(x => SUBW.test(x || '')) || '';
     const r = /re-?mortgag/i.test(t2), te = /transfer of equity/i.test(t2), p = /purchas|buying|\bbuy\b|acquisition/i.test(t2), sl = /\bsales?\b|selling|\bsell\b/i.test(t2);
-    const sub = r ? 'r' : te ? 't' : p && !sl ? 'p' : sl && !p ? 's' : 'x';
+    const either = p && sl && /(sale|selling|sell)\s*(or|\/)\s*(a\s*)?(purchas|buy)|(purchas\w*|buy\w*)\s*(or|\/)\s*(a\s*)?(sale|sell)/i.test(t2);
+    const sub = r ? 'r' : te ? 't' : p && !sl ? 'p' : sl && !p ? 's' : either ? 'ps' : 'x';
     const lease = /leasehold/i.test(t2) && !/freehold (or|and|\/) leasehold|leasehold (or|and|\/) freehold/i.test(t2);
-    key = 'conv.' + sub + (lease && (sub === 'p' || sub === 's') ? 'l' : '');
+    key = 'conv.' + sub + (lease && /^(p|s|ps)$/.test(sub) ? 'l' : '');
     const bandTxt = ctx.row || ctx.col ? [ctx.row, ctx.col].join(' | ') : pre;
-    const vals = amounts(bandTxt).map(x => x.v).filter(x => x >= 20000).slice(-2);
+    const vals = [...amounts(bandTxt).map(x => x.v), ...[...bandTxt.matchAll(/(?<![£\d,.])(\d{1,3}(?:,\d{3}){1,2})(?![\d,])/g)].map(m => +m[1].replace(/,/g, ''))].filter(x => x >= 20000).filter((x, i, a) => a.indexOf(x) === i).slice(-2);
     let band = null;
     if (vals.length === 2) band = [Math.min(...vals), Math.max(...vals)];
     else if (vals.length === 1) band = /over|above|more than|exceed|greater|\d\s?(k|m|million)?\s?\+|plus\b|and above|from £/i.test(bandTxt) && !/up to|under|below|less than|not exceed|max/i.test(bandTxt) ? [vals[0], 1e9] : [0, vals[0]];
+    if (key.startsWith('conv.ps')) return [chk(key.replace('ps', 'p'), ex(v), ex(hi), vat, band), chk(key.replace('ps', 's'), ex(v), ex(hi), vat, band)].filter(Boolean);
     return chk(key, ex(v), ex(hi), vat, band);
   }
   if (svc === 'prob') {
@@ -227,10 +235,11 @@ function classify(it, pageVat) {
   return chk(svc, ex(v), ex(hi), vat);
 }
 function chk(k, v, hi, vat, band) {
-  const b = BOUNDS[k] || BOUNDS[k.split('.')[0]];
+  const b = BOUNDS[k] || BOUNDS[k.replace(/l$/, '')] || BOUNDS[k.split('.')[0]];
   if (v < b[0] || hi > b[1] || hi < v) return null;
-  return {k, v, hi, vat, ...(band ? {band} : {})};
+  return {k, v, hi, vat, ...(band ? {band} : {}), ...(DBG ? {dbg: DBG} : {})};
 }
+let DBG = '';
 
 // One firm's figures: for each kind of matter, the lowest and highest fee, the VAT basis most used, the page,
 // and, for conveyancing, the fee for a £250,000 property where the firm quotes by price band.
@@ -253,7 +262,7 @@ const MAIN = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(p
 if (!MAIN) { /* imported */ }
 else if (opt('--parse')) {
   const items = readPrices(fs.readFileSync(opt('--parse'), 'utf8'), args[args.indexOf('--parse') + 2] || '');
-  for (const x of items) console.log(x.k.padEnd(9), String(x.v).padStart(7), x.hi !== x.v ? '-' + x.hi : '', x.vat, x.band ? JSON.stringify(x.band) : '');
+  for (const x of items) console.log(x.k.padEnd(9), String(x.v).padStart(7), x.hi !== x.v ? '-' + x.hi : '', x.vat, x.band ? JSON.stringify(x.band) : '', x.dbg || '');
   console.log(JSON.stringify(summarise(items.map(x => ({...x, pg: 0})), ['page']), null, 1));
 } else if (opt('--dumped')) {
   const dir = opt('--dumped'), by = {};
