@@ -455,6 +455,8 @@ function directory() {
 }
 
 // ---------- home ----------
+const HOME_GO = [['solicitors-in/', 'Solicitors by town', 'Every town with law firms'], ['solicitors/', 'Practice areas', 'Conveyancing, family, wills and more'], ['rankings/', 'Rankings', 'Biggest, newest and fastest-growing'], ['charts/', 'Trends dashboard', 'Chart and compare the market'], ['research/', 'Market research', 'Regional scorecard and official figures'], ['index/', 'Market Monitor', 'What changed last month']];
+const homeStats = L => [[gb(LIVE.length), 'Law firms tracked', 'directory/'], [gb((IDX[CURM] || {inc:[]}).inc.length), `New in ${new Date(ISO).toLocaleDateString('en-GB', {month:'long', timeZone:'UTC'})}`, 'rankings/new-law-firms/'], ...(SRA ? [[gb(SRA.sol[SRA.sol.length - 1].prac), 'Practising solicitors', 'research/#regulated']] : []), [gb(PRICED.length), 'Firms publishing prices', 'pricing/']];
 function home() {
   const depth = 0, L = linker(depth);
   const li = (f, i, v) => `<li>${i == null ? '' : `<span class="rn">${i + 1}</span>`}${fname(f, L)}<span class="rv">${v}</span></li>`;
@@ -511,36 +513,20 @@ function home() {
   const cols = [[], [], []]; cards.forEach((c, i) => cols[i % 3].push(c.replace(/^<(article|a) class="mc/, `<$1 style="order:${i}" class="mc`)));
   const tiles = RANKED.slice(0, 320).map((f, i) => `<span${f.accR >= 4 ? ' class="on"' : ''}${i % 23 === 7 ? ' data-p' : ''}>${esc(mono(f))}</span>`).join('');
   const tryQ = [RANKED[0] && RANKED[0].nm.split(' ')[0], 'Manchester', RANKED[3] && RANKED[3].n, 'LS1', 'Cardiff'].filter(Boolean);
-  const body = `<section class="hero2"><div class="h2bg" aria-hidden="true"><div>${tiles}</div></div><div class="wrap"><div class="h2c">
+  const body = `<section class="hero2 hfull"><div class="h2bg" aria-hidden="true"><div>${tiles}</div></div><div class="wrap"><div class="h2c">
 <p class="live"><i></i>Register snapshot ${esc(SYNC)}</p>
-<h1>Every UK law firm, checked against the register</h1>
-<p class="lede">${gb(LIVE.length)} law firms from Companies House, with who owns them, how long they\u2019ve traded, whether their filings are on time and six plain checks for each.</p>
+<h1>Search every UK law firm</h1>
+<p class="lede">${gb(LIVE.length)} firms from Companies House: who owns them, their accounts, prices and borrowing, and how the market around them is moving.</p>
 <form class="hsearch" action="${L('directory/')}" method="get" role="search" id="hs" data-idx="${L('assets/firms.json')}" data-dir="${L('directory/')}" data-firm="${MODE === 'prod' ? '/firms/' : 'firms/'}" data-end="${MODE === 'prod' ? '/' : '/index.html'}" data-dyn="${MODE === 'preview' ? 'firm/index.html?n=' : ''}"><label class="search" for="hq">${SEARCH_ICON}<span hidden>Search</span><input id="hq" name="q" type="search" placeholder="Firm name, company number, town or postcode" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hsug"></label><button class="btn" type="submit">Search</button><ul class="hsug" id="hsug" role="listbox" hidden></ul></form>
 <div class="try"><span>Try</span>${tryQ.map(t => `<button type="button" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 </div>
-<dl class="h2stats"><div><dt>Law firms</dt><dd>${gb(LIVE.length)}</dd></div><div><dt>LLPs</dt><dd>${gb(LIVE.filter(f => f.cat === 'Limited Liability Partnership').length)}</dd></div><div><dt>Owners on record</dt><dd>${gb(LIVE.reduce((s, f) => s + f.own.length, 0))}</dd></div><div><dt>${LIVE.some(f => f.web) ? 'Websites found' : 'Towns'}</dt><dd>${gb(LIVE.some(f => f.web) ? LIVE.filter(f => f.web).length : TOWN_LIST.length)}</dd></div><div><dt>Pass all 6 checks</dt><dd>${gb(all6)}</dd></div></dl>
+<nav class="hgo" aria-label="Explore">${HOME_GO.map(([u, t, d]) => `<a href="${L(u)}"><b>${t}</b><span>${d}</span></a>`).join('')}</nav>
+<dl class="h2stats hst4">${homeStats(L).map(([v, t, u]) => `<div><dt>${t}</dt><dd><a href="${L(u)}">${v}</a></dd></div>`).join('')}</dl>
+<p class="hpop"><span>Popular</span>${TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).slice(0, 6).map(([t]) => `<a href="${L(townPath(t))}">Solicitors in ${esc(t)}</a>`).join('')}${AREA_ON.filter(k => AREA_PAGED.has(k)).slice(0, 4).map(k => `<a href="${L(pracPath(k))}">${esc(AREA[k])}</a>`).join('')}</p>
 </div></section>
-<section class="hpz"><div class="wrap"><div class="hpzg">
-<aside class="hpanel pulse" aria-label="Market pulse"><div class="ph2"><span class="k">Market pulse</span><a href="${L('directory/')}">Open the directory \u2192</a></div>
-<div class="hero-fig"><b>${gb(nNow)}</b><p>new law firms incorporated in ${Y2} so far, against ${gb(nPrev)} in ${Y2 - 1}.</p></div>
-${yrChart}
-${stBar}
-<div class="nums4"><div><b>${gb(LIVE.length)}</b><span>firms</span></div><div><b>${gb(owned.length)}</b><span>with owners named</span></div><div><b>${gb(big)}</b><span>file larger accounts</span></div><div><b>${gb(all6)}</b><span>pass all 6</span></div></div>
-<div class="tip" id="tip" role="status" hidden></div>
-</aside>
-<section class="fresh" aria-labelledby="fresh-h"><div class="frh"><h2 id="fresh-h"><i></i>Newest on the register</h2><a href="${L('directory/?sort=t:-1')}">All newest \u2192</a></div><ol>${newest.slice(0, 5).map(f => `<li><span class="fn">${fname(f, L)}<small>${esc(f.town || f.nation)} \u00B7 ${esc(f.n)}</small></span><time datetime="${f.inc}">${esc(new Date(f.inc + 'T12:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}))}</time></li>`).join('')}</ol></section>
-</div></div></section>
-<section class="fds"><div class="wrap"><div class="fdh"><h2>What the register says</h2><p>Worked out from ${gb(LIVE.length)} law firm records and ${gb(LIVE.reduce((s, f) => s + f.own.length, 0))} owner records. <a href="${L('insights/')}">Market overview \u2192</a></p></div><div class="fdg">${findings.join('')}</div></div></section>
-<section class="mz"><div class="wrap"><div class="mcols">${cols.map(c => `<div class="mcol">${c.join('')}</div>`).join('')}</div></div></section>
-<section class="data" id="data"><div class="wrap"><div>
-<h2>About the data</h2>
-<p>Every firm here comes from the Companies House register (${esc(SYNC)} snapshot). A company is included when it lists its business as solicitors (SIC code 69102) or has \u201Csolicitors\u201D in its name. LLPs can\u2019t file a business code, so an LLP is included when its name says law, lawyers, legal or solicitors.</p>
-<p class="mute">Companies House doesn\u2019t say whether a firm is authorised to practise. Before you instruct a firm, check it on <a href="${REG.England[1]}" rel="noopener">the SRA register</a> in England and Wales, <a href="${REG.Scotland[1]}" rel="noopener">the Law Society of Scotland</a> or <a href="${REG['Northern Ireland'][1]}" rel="noopener">the Law Society of Northern Ireland</a>. Sole practitioners and traditional partnerships aren\u2019t on Companies House, so they aren\u2019t here yet.</p>
-<p class="mute" style="margin-top:18px;font-size:14px">No firm pays to be listed. Nothing here is legal advice. <a href="${L('about/')}">How the data works</a></p>
-</div>
-</div></section>`;
+<section class="hnote"><div class="wrap"><p>Facts from public records, rebuilt every night. No firm pays to be listed, and nothing here is legal advice. Before you instruct a firm, check it with <a href="${REG.England[1]}" rel="noopener">the SRA</a>, <a href="${REG.Scotland[1]}" rel="noopener">the Law Society of Scotland</a> or <a href="${REG['Northern Ireland'][1]}" rel="noopener">the Law Society of Northern Ireland</a>. <a href="${L('about/')}">How the data works</a></p></div></section>`;
   const ld = [{'@context':'https://schema.org', '@type':'WebSite', description:'Directory of UK law firms built from the Companies House register.', potentialAction:{'@type':'SearchAction', target:{'@type':'EntryPoint', urlTemplate:SITE + '/directory/?q={search_term_string}'}, 'query-input':'required name=search_term_string'}}];
-  return page({p:'', depth, site:true, title:`${NAME}: every UK law firm, checked against Companies House`, desc:`${gb(LIVE.length)} UK law firms and solicitors from Companies House: who owns them, how long they\u2019ve traded, whether filings are on time, and six checks for each.`, active:'home', body, ld, scripts:`<script src="${L('assets/home.js')}"></script>`});
+  return page({p:'', depth, site:true, title:`${NAME}: search every UK law firm and the legal market`, desc:`${gb(LIVE.length)} UK law firms and solicitors from Companies House: who owns them, how long they\u2019ve traded, whether filings are on time, and six checks for each.`, active:'home', body, ld, scripts:`<script src="${L('assets/home.js')}"></script>`});
 }
 
 // ---------- market moves ----------
