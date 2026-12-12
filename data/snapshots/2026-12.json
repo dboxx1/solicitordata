@@ -1,36 +1,36 @@
 {
  "month": "2026-12",
  "asOf": "2026-12-12",
- "firms": 11984,
+ "firms": 11986,
  "llp": 795,
  "byRegion": {
   "London": 3629,
   "South East": 1454,
   "East of England": 735,
   "South West": 701,
-  "West Midlands": 914,
+  "West Midlands": 915,
   "East Midlands": 533,
-  "Yorkshire and the Humber": 807,
-  "North West": 1700,
+  "Yorkshire and the Humber": 808,
+  "North West": 1699,
   "North East": 247,
-  "Wales": 353,
+  "Wales": 354,
   "Scotland": 638,
   "Northern Ireland": 265
  },
  "status": {
-  "ok": 11277,
-  "od": 380,
-  "so": 327,
+  "ok": 11290,
+  "od": 372,
+  "so": 324,
   "ins": 309
  },
  "websites": 3166,
  "corpOwned": 850,
- "priced": 1336,
+ "priced": 1339,
  "prices": {
   "conv.p": {
-   "n": 233,
-   "lq": 655,
-   "med": 925,
+   "n": 234,
+   "lq": 660,
+   "med": 935,
    "uq": 1250
   },
   "conv.s": {
@@ -58,9 +58,9 @@
    "uq": 850
   },
   "prob.g": {
-   "n": 162,
-   "lq": 863,
-   "med": 1148,
+   "n": 161,
+   "lq": 850,
+   "med": 1200,
    "uq": 1500
   },
   "prob.f": {
@@ -70,16 +70,16 @@
    "uq": 3998
   },
   "prob.x": {
-   "n": 267,
+   "n": 266,
    "lq": 950,
    "med": 1500,
    "uq": 3000
   },
   "wills.s": {
-   "n": 295,
-   "lq": 178,
+   "n": 296,
+   "lq": 179,
    "med": 250,
-   "uq": 347
+   "uq": 349
   },
   "wills.m": {
    "n": 185,
@@ -88,10 +88,10 @@
    "uq": 515
   },
   "lpa.s": {
-   "n": 210,
+   "n": 211,
    "lq": 300,
    "med": 395,
-   "uq": 486
+   "uq": 495
   },
   "settle": {
    "n": 94,
@@ -106,15 +106,15 @@
    "uq": 10000
   },
   "motor": {
-   "n": 187,
+   "n": 189,
    "lq": 400,
    "med": 600,
    "uq": 1000
   },
   "immig": {
-   "n": 412,
+   "n": 411,
    "lq": 500,
-   "med": 728,
+   "med": 735,
    "uq": 1000
   },
   "debt": {
@@ -136,8 +136,8 @@
    "uq": 350
   },
   "hr.s": {
-   "n": 190,
-   "lq": 191,
+   "n": 191,
+   "lq": 193,
    "med": 225,
    "uq": 275
   },
@@ -151,7 +151,7 @@
    "n": 484,
    "lq": 170,
    "med": 220,
-   "uq": 276
+   "uq": 279
   }
  }
 }
