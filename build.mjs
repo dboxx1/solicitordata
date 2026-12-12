@@ -1568,7 +1568,14 @@ for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', firmPage(f));
 if (MODE === 'prod') {
   for (const f of F) if (hasPage(f) && hasBadge(f)) { const a = {brand:f.nm, sc:f.sc, min:BADGE_MIN, month:BADGE_MONTH}; put('badge/' + f.slug + '.svg', badgeBar(a)); put('badge/' + f.slug + '-seal.svg', badgeSeal(a)); }
   const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'borrowing/', 'pricing/calculator/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
-  put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}/${u}</loc><lastmod>${ISO}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  // sitemaps by type (so Search Console reports each kind of page separately); a firm page's date is the last time its facts changed
+  const firmMod = new Map();
+  for (const f of LIVE) { const ds = [f.inc, f.acc.last, f.cs.last, ...(EV_BY[f.n] || []).map(e => e.d), f.web && f.web.first, ...f.chg.flatMap(c => [c.d, c.s]), ...[...f.own, ...f.exOwn].flatMap(o => [o.since, typeof o.ceased === 'string' ? o.ceased : null])].filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d)).map(d => d.slice(0, 10)).filter(d => d <= ISO).sort(); firmMod.set(firmPath(f), ds.pop() || ISO); }
+  const isFirm = u => firmMod.has(u), isTown = u => /^solicitors-in\/./.test(u);
+  const smap = list => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${list.map(u => `<url><loc>${SITE}/${u}</loc><lastmod>${firmMod.get(u) || ISO}</lastmod></url>`).join('\n')}\n</urlset>\n`;
+  const parts = [['pages', urls.filter(u => !isFirm(u) && !isTown(u))], ['towns', urls.filter(isTown)], ['firms', urls.filter(isFirm)]];
+  for (const [k, list] of parts) put(`sitemap-${k}.xml`, smap(list));
+  put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${parts.map(([k, list]) => `<sitemap><loc>${SITE}/sitemap-${k}.xml</loc><lastmod>${list.map(u => firmMod.get(u) || ISO).sort().pop()}</lastmod></sitemap>`).join('\n')}\n</sitemapindex>\n`);
   put('_headers', `https://solicitordata.optix-a9c.workers.dev/*\n  X-Robots-Tag: noindex\n`);
   put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   put('404.html', page({p:'404.html', depth:0, title:'Page not found', desc:'This page does not exist.', active:'', robots:'noindex', site:true, body:`<section class="gh"><div class="wrap"><h1>Page not found</h1><p class="lede">Try the <a href="/directory/">directory</a> or <a href="/solicitors-in/">law firms by town</a>.</p></div></section>`}));
