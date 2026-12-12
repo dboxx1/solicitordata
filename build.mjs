@@ -293,7 +293,7 @@ const gtop = (L, p, lab) => { const [cur] = p === '' ? [null] : secOf(p);
 <button type="button" class="gbtn gmenu" data-open="navd" aria-controls="navd" aria-expanded="false" aria-label="Menu">${BURGER}</button>
 <a class="gbrand" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><b>${NAME}</b><small>Intelligence</small></a>
 <nav class="gnav" aria-label="Sections">${SECTIONS.map(([s, subs], i) => `<a href="${L(subs[0][0])}" data-sec aria-controls="sb${i}" aria-expanded="${s === cur}"${s === cur ? ' class="on" aria-current="true"' : ''}>${s}</a>`).join('')}</nav>
-<form class="gsearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="tq">Search law firms</label><input id="tq" name="q" type="search" placeholder="Search firms, numbers, towns or postcodes" autocomplete="off"></form>
+<form class="gsearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="tq">Search law firms</label><input id="tq" name="q" type="search" placeholder="Search" autocomplete="off"></form>
 ${lab ? `<button type="button" class="gbtn gctl" data-open="side" aria-controls="side" aria-expanded="false">${esc(lab)}</button>` : ''}${MODEBTN}
 </header>`; };
 const subnav = (L, p) => { const [cur] = p === '' ? [null] : secOf(p); return `<div class="ssubw">${SECTIONS.map(([s, subs], i) => `<nav class="ssub" id="sb${i}" aria-label="${s}"${s === cur ? '' : ' hidden'}>${subLinks(L, p, subs)}</nav>`).join('')}</div>`; };
