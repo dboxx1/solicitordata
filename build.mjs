@@ -544,7 +544,6 @@ function home() {
 <div class="try"><span>Try</span>${tryQ.map(t => `<button type="button" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 </div>
 <dl class="h2stats hst4">${homeStats(L).map(([v, t, u]) => `<div><dt>${t}</dt><dd><a href="${L(u)}">${v}</a></dd></div>`).join('')}</dl>
-<p class="hpop"><span>Popular</span>${TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).slice(0, 6).map(([t]) => `<a href="${L(townPath(t))}">Solicitors in ${esc(t)}</a>`).join('')}${AREA_ON.filter(k => AREA_PAGED.has(k)).slice(0, 4).map(k => `<a href="${L(pracPath(k))}">${esc(AREA[k])}</a>`).join('')}</p>
 </div></section>
 ${homeCards(L)}`;
   const ld = [{'@context':'https://schema.org', '@type':'WebSite', description:'Directory of UK law firms built from the Companies House register.', potentialAction:{'@type':'SearchAction', target:{'@type':'EntryPoint', urlTemplate:SITE + '/directory/?q={search_term_string}'}, 'query-input':'required name=search_term_string'}}];
