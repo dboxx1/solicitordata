@@ -224,3 +224,6 @@
 .hcard .mk-ax{margin-top:-8px;padding:2px 12px 8px;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px}
 .hcard .mk-t{margin-bottom:-8px;padding:10px 12px 0;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0}
 .hcard .mk-t+.mk-bars{border-top:0;border-radius:0 0 8px 8px}
+/* the dark hero is exactly one screen tall, under the header */
+.hero2.hfull{box-sizing:border-box;height:calc(100svh - var(--hdr,56px));min-height:0;overflow:hidden}
+@media (max-height:640px),(max-width:600px){.hero2.hfull{height:auto;min-height:calc(100svh - var(--hdr,56px))}}
