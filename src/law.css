@@ -750,7 +750,7 @@
 /* research */
 .rsc td,.rsc th{white-space:nowrap;font-variant-numeric:tabular-nums}
 .rsc td{text-align:right}
-.rmix td.rmx{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rmix td.rmx{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rmix th{white-space:nowrap}
 .rmx.rhi{background:color-mix(in srgb,var(--blue) 16%,transparent);font-weight:600}
 .rmx.rlo{color:var(--mute)}
@@ -787,3 +787,6 @@ tr.rtot th,tr.rtot td{font-weight:600;background:color-mix(in srgb,var(--mute) 8
 .tcm input{accent-color:var(--ink);width:16px;height:16px;margin:0}
 .tcm .tca{display:block;width:100%;margin-top:4px;padding:7px 8px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:600 13px Inter,sans-serif;color:var(--ink);cursor:pointer}
 .rdl~.tcol{margin-left:0}
+
+@media (max-width:700px){.tcol{margin-left:0}.rdl~.tcol{margin-left:0}}
+.tcm.tcl{right:auto;left:0}

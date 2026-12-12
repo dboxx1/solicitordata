@@ -33,6 +33,8 @@
     menu.append(all);
     const card = t.closest('.card,.ic,.panel'), bar = card && (card.querySelector(':scope>header') || card.querySelector('.tbc'));
     if (bar) bar.append(box); else { const w = t.closest('.tblw') || t; w.parentNode.insertBefore(box, w); box.classList.add('tcol-free'); }
+    // keep the menu on screen: open it to the right of the button when there's no room to the left
+    box.addEventListener('toggle', () => { if (!box.open) return; menu.classList.remove('tcl'); const r = menu.getBoundingClientRect(); if (r.left < 8) menu.classList.add('tcl'); const r2 = menu.getBoundingClientRect(); if (r2.right > innerWidth - 8) menu.style.maxWidth = (innerWidth - 16 - Math.max(8, r2.left)) + 'px'; });
     document.addEventListener('click', e => { if (box.open && !box.contains(e.target)) box.open = false; });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.open) { box.open = false; box.querySelector('summary').focus(); } });
     apply();

@@ -1784,7 +1784,9 @@ const extLinks = html => html.replace(/<a\b([^>]*?)\bhref="(https?:\/\/[^"]+)"([
   else rest += ' rel="noopener"';
   return `<a${a}href="${h}"${rest} target="_blank">`;
 });
-const put = (p, s) => { if (p.endsWith('.html')) s = extLinks(s); const f = path.join(OUT, p); fs.mkdirSync(path.dirname(f), {recursive:true}); fs.writeFileSync(f, s); };
+// arrows that iOS draws as emoji get the text-style selector
+const noEmoji = s => s.replace(/([\u2197\u2198\u2196\u2199\u2194\u2195\u21A9\u21AA\u2B06\u2B07\u27A1\u2B05])(?![\uFE0E\uFE0F])/g, '$1\uFE0E');
+const put = (p, s) => { if (p.endsWith('.html')) s = noEmoji(extLinks(s)); else if (/\.(js)$/.test(p)) s = noEmoji(s); const f = path.join(OUT, p); fs.mkdirSync(path.dirname(f), {recursive:true}); fs.writeFileSync(f, s); };
 put('assets/site.css', CSS);
 put('assets/icon.svg', monogram());
 put('assets/dir.js', fs.readFileSync('src/dir.js', 'utf8'));
