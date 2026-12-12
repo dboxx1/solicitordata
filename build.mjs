@@ -305,7 +305,7 @@ const SIDE_ICO = {Regions:'map', Editions:'pulse', Services:'tag', Towns:'home',
 const sideList = (L, p, head, items) => acc(SIDE_ICO[head] || 'list', esc(head), `<nav class="slist" aria-label="${esc(head)}">${items.map(([u, l, em, at = '']) => `<a href="${/^[#?]/.test(u) ? u : L(u)}"${u === p ? ' aria-current="page"' : ''}${at}>${esc(l)}${em != null ? `<em>${em}</em>` : ''}</a>`).join('')}</nav>`);
 const SIDE_REG = (L, p) => ['Regions', sideList(L, p, 'Regions', [['regions/', 'All regions', null], ...REG_ON.map(r => [regPath(r), r, gb(REGF[r].length)])])];
 const SIDE_IDX = (L, p) => ['Editions', sideList(L, p, 'Editions', EDITIONS.map(m => [idxPath(m), mLabel(m), idxOf(m)]))];
-const SIDE_PRICE = (L, p) => ['Services', sideList(L, p, 'Services', [['pricing/', 'All services', gb(PRICED.length)], ...PSEC_ON.map(sec => [pricePath(sec.s), sec.short, gb(PRICED.filter(f => sec.keys.some(k => pv(f, k) != null)).length)])])];
+const SIDE_PRICE = (L, p) => ['Services', sideList(L, p, 'Services', [['pricing/', 'All services', gb(PRICED.length)], ['pricing/calculator/', 'Fee calculator', null], ...PSEC_ON.map(sec => [pricePath(sec.s), sec.short, gb(PRICED.filter(f => sec.keys.some(k => pv(f, k) != null)).length)])])];
 const SIDE_TOWN = (L, p) => ['Towns', sideList(L, p, 'Towns', [['solicitors-in/', 'All towns', null], ...TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).map(([t, l]) => [townPath(t), t, gb(l.length)])])];
 const SIDE_DATA = (L, p) => ['Datasets', sideList(L, p, 'Datasets', [['data/', 'All datasets', String(DATASETS.length)], ...DATASETS.map(x => [dataPath(x.s), x.h, null])])];
 const shell = (L, active, p, body, crumbs, dash, side = '') => { const lab = side ? (Array.isArray(side) ? side[0] : 'Filters') : '';
@@ -871,6 +871,34 @@ const compactRows = (keys, list) => `<div class="tblw"><table class="tbl lawt pt
 const priceRows = (keys, list, L) => `<div class="tblw"><table class="tbl lawt ptab"><thead><tr><th scope="col">Work</th><th scope="col">Firms</th><th scope="col">Lower quarter</th><th scope="col">Median</th><th scope="col">Upper quarter</th><th scope="col" class="c-rng">Spread</th></tr></thead><tbody>${keys.map(k => [k, pstat(list, k)]).filter(([, s]) => s.n >= MINR).map(([k, s]) => `<tr><td>${L && PSEC_ON.some(x => x.s === PK[k][1]) ? `<a href="${L(pricePath(PK[k][1]))}">${esc(PK[k][0])}</a>` : esc(PK[k][0])}</td><td>${gb(s.n)}</td><td>${gbp(s.lq)}</td><td><b>${gbp(s.med)}</b></td><td>${gbp(s.uq)}</td><td class="c-rng">${rangeBar(s, s.p95 * 1.15 || 1)}</td></tr>`).join('')}</tbody></table></div>`;
 const PRICE_NOTE = `Each firm’s figure is the lowest fee it publishes on its own website for that work, before VAT (prices quoted with VAT are converted) and without third-party costs such as searches, Land Registry, court or Home Office fees. Firms describe their services differently, so use these figures to compare the market, not as a quote.`;
 
+// ---------- conveyancing fee calculator ----------
+// What firms publish for a move at a given price: each firm's fee for the band that covers the price (from its own
+// price table), or its quote for a £250,000 home when the price is close. Other firms are listed with their range.
+function calculatorPage() {
+  const depth = 2, L = linker(depth), p = 'pricing/calculator/';
+  const KS = ['conv.p', 'conv.s', 'conv.pl', 'conv.sl', 'conv.r'].filter(k => pstat(PRICED, k).n >= MINP);
+  const firms = PRICED.filter(f => KS.some(k => f.fee.p[k])).map(f => [f.nm, firmHref(f, L) || '', f.town || '', f.region ? REGIONS.indexOf(f.region) : -1, Object.fromEntries(KS.filter(k => f.fee.p[k]).map(k => { const x = f.fee.p[k]; return [k, [x.lo, x.hi, x.vat, x.b250 ?? null, x.bands || null]]; }))]);
+  const cfg = {firms, regions:REGIONS, keys:Object.fromEntries(KS.map(k => [k, PK[k][0]]))};
+  const form = `<div class="xf xfs cfm" id="cf">
+<label class="xl">What are you doing?<select id="ck">${KS.map(k => `<option value="${k}">${esc(PK[k][0])}</option>`).join('')}</select></label>
+<label class="xl">Property price<input id="cp" type="number" inputmode="numeric" min="10000" step="5000" value="250000" aria-describedby="cph"></label>
+<span class="fgl" id="cph">The price you\u2019re buying or selling at, or the value for a remortgage.</span>
+<label class="xl">Region<select id="crg"><option value="">All of the UK</option>${REG_ON.map(r => `<option value="${REGIONS.indexOf(r)}">${esc(r)}</option>`).join('')}</select></label>
+<div class="xfoot"><button type="button" class="xapply" id="capply">Show fees</button></div></div>`;
+  const side = ['Calculator', acc('tag', 'Your move', form) + SIDE_PRICE(L, p)[1]];
+  const s = pstat(PRICED, 'conv.p');
+  const body = `<main class="hp bpg">${phero({dash:1, kicker:'Pricing', h1:'Conveyancing fee calculator', lede:`See what law firms publish for buying, selling or remortgaging a home at your price, across the UK or in your region. These are each firm\u2019s own published legal fees, before searches, Land Registry fees and Stamp Duty.`, stats:[[gb(firms.length), 'Firms publishing conveyancing fees'], [gbp(s.med), 'UK median, buying a home', 'Lowest fee each firm publishes'], [gbp(pstat(PRICED, 'conv.s').med), 'UK median, selling a home'], [gbp(pstat(PRICED, 'conv.r').med), 'UK median, remortgage']]})}
+<div class="wrap ins-w">
+<div class="csum" id="csum"><span id="cline">Buying a freehold home \u00B7 \u00A3250,000 \u00B7 All of the UK</span><button type="button" class="gbtn cchg" data-open="side" aria-controls="side">Change</button></div>
+<dl class="kpis" id="ckp"></dl>
+<section class="card" id="cfirms"><header><h2 id="cft">Fees at your price</h2><span class="mute" id="cfn"></span></header><div class="tblw"><table class="tbl lawt ctbl"><thead><tr><th scope="col">Law firm</th><th scope="col">Town</th><th scope="col">Legal fee</th><th scope="col">Basis</th></tr></thead><tbody id="crows"><tr><td colspan="4">Loading\u2026</td></tr></tbody></table></div><p class="cmore"><button type="button" id="call" hidden>Show all firms</button></p></section>
+<section class="card" id="crange"><header><h2>Other firms publishing fees for this</h2><span class="mute">Price not matched</span></header><p>These firms publish fees for this work without saying which property prices they apply to, so they can’t be matched to your price. The range runs from their lowest to highest published figure.</p><div class="tblw"><table class="tbl lawt ctbl"><thead><tr><th scope="col">Law firm</th><th scope="col">Town</th><th scope="col">Published range</th></tr></thead><tbody id="cr2"></tbody></table></div></section>
+<p class="mute">Fees are read from each firm\u2019s own website: the price pages the SRA Transparency Rules require, and fees pages. They are the firm\u2019s legal fee only. Most firms add disbursements (searches, Land Registry fees, bank transfer fees) and Stamp Duty is paid separately. VAT is shown as each firm states it. Always ask a firm for a written quote. ${NAME} isn\u2019t paid by any firm listed.</p>
+</div></main>`;
+  return page({dash:true, side, p, depth, title:'Conveyancing fee calculator: what UK law firms charge at your price', desc:`Compare the conveyancing fees ${gb(firms.length)} UK law firms publish for buying, selling or remortgaging a home at your price, with the median for your region.`, active:'pricing', body, crumbs:[['Pricing', 'pricing/'], ['Fee calculator']],
+    scripts:`<script>window.FC=${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script><script src="${L('assets/calc.js')}"></script>`});
+}
+
 function pricingHub() {
   const depth = 1, L = linker(depth);
   const ew = LIVE.filter(f => f.web && EW(f)), ewP = ew.filter(f => f.fee), pdfOnly = ew.filter(f => !f.fee && FEESD[f.n] && FEESD[f.n].pdf).length;
@@ -908,7 +936,7 @@ function pricingPage(sec) {
   const h = histo(S0.v, hourly);
   const cols = keys.slice(0, 5);
   const body = `<main class="hp bpg">${phero({dash:1, kicker:`Pricing · ${sec.short}`, h1:esc(sec.h), lede:`What ${gb(list.length)} UK law firms publish on their own websites for ${esc(sec.what)}.${sec.sra ? ' Firms in England and Wales have to publish these prices under the SRA’s transparency rules.' : ''} Before VAT.`, tiles:list, stats:[[gb(S0.n), 'Firms'], [gbp(S0.med) + unit, 'Median fee'], [gbp(S0.lq) + unit, 'Lower quarter'], [gbp(S0.uq) + unit, 'Upper quarter']]})}
-<div class="wrap ins-w"><div class="insg">
+<div class="wrap ins-w">${sec.s === 'conveyancing' ? `<a class="ccta" href="${L('pricing/calculator/')}"><span><b>Conveyancing fee calculator</b>See what firms charge at your price, in your region</span><span aria-hidden="true">\u2192</span></a>` : ''}<div class="insg">
 ${ins('spread', 'Spread', `${esc(PK[k0][0].replace(/, per hour$/, ''))}: what firms publish`, `Half of firms publish a fee between ${gbp(S0.lq)} and ${gbp(S0.uq)}${hourly ? ' an hour' : ''}; the median is ${gbp(S0.med)}.${b250.length >= MINP ? ` ${gb(b250.length)} firms quote by property value: their median fee to buy a £250,000 home is ${gbp(quant(b250, .5))}.` : ''}`, h.length ? colChart(`Firms by published fee: ${PK[k0][0].toLowerCase()}`, h, {hiLast:false, every:h.length > 8 ? 2 : 1}) : '', 'Each firm counted once, at the lowest fee it publishes, before VAT.')}
 ${keys.length > 1 ? ins('kinds', 'Compare', 'By type of work', '', compactRows(keys, PRICED), 'Medians across firms that publish each fee, before VAT.') : ''}
 ${regs.length >= 2 ? ins('regions', 'Regions', 'Where it costs more', `The median ${esc(PK[k0][0].replace(/, per hour$/, '').toLowerCase())} fee is highest in ${esc(regs[0][0])} (${gbp(regs[0][1].med)}) and lowest in ${esc(regs[regs.length - 1][0])} (${gbp(regs[regs.length - 1][1].med)}).`, barRows(regs.map(([r, s]) => [r, s.med, L(regPath(r)), gbp(s.med) + unit])), `Median by region of the firm’s registered office, where ${MINR} or more firms publish a fee.`) : ''}
@@ -1348,6 +1376,7 @@ put('assets/site.css', CSS);
 put('assets/icon.svg', monogram());
 put('assets/dir.js', fs.readFileSync('src/dir.js', 'utf8'));
 put('assets/home.js', fs.readFileSync('src/home.js', 'utf8'));
+put('assets/calc.js', fs.readFileSync('src/calc.js', 'utf8'));
 // directory data: one row per live firm, most useful first
 put('assets/firms.json', JSON.stringify(RANKED.map(f => [hasPage(f) ? f.slug : '', f.nm, f.n, f.town, NAT[f.nation], f.inc || '', f.sc, f.stKey, f.accR, isLLP(f) ? 'L' : 'C', f.pc,
   [...(f.prev || []).map(x => x.name), ...f.own.map(o => o.name), f.web ? f.web.host : ''].join(' ').toLowerCase(), iconOf(f), f.web && f.web.areas ? f.web.areas.join(',') : '', f.emp ?? '', f.web ? f.web.host : '', f.fee ? 1 : 0, f.region ? REGIONS.indexOf(f.region) : -1])));
@@ -1365,6 +1394,7 @@ put('regions/index.html', regionsHub());
 for (const r of REG_ON) put(regPath(r) + 'index.html', regionPage(r));
 put('rankings/index.html', rankingsPage());
 put('consolidation/index.html', ownershipPage());
+put('pricing/calculator/index.html', calculatorPage());
 put('api/index.html', apiPage());
 for (const m of EDITIONS) put(idxPath(m) + 'index.html', indexPage(m));
 put('data/index.html', dataHub());
@@ -1383,7 +1413,7 @@ for (const t of TOWN_PAGED) put(townPath(t) + 'index.html', townPage(t));
 for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', firmPage(f));
 if (MODE === 'prod') {
   for (const f of F) if (hasPage(f) && hasBadge(f)) { const a = {brand:f.nm, sc:f.sc, min:BADGE_MIN, month:BADGE_MONTH}; put('badge/' + f.slug + '.svg', badgeBar(a)); put('badge/' + f.slug + '-seal.svg', badgeSeal(a)); }
-  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
+  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'pricing/calculator/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
   put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}/${u}</loc><lastmod>${ISO}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   put('404.html', page({p:'404.html', depth:0, title:'Page not found', desc:'This page does not exist.', active:'', robots:'noindex', site:true, body:`<section class="gh"><div class="wrap"><h1>Page not found</h1><p class="lede">Try the <a href="/directory/">directory</a> or <a href="/solicitors-in/">law firms by town</a>.</p></div></section>`}));
