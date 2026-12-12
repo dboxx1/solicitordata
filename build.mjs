@@ -257,6 +257,8 @@ const graphLD = ({canon, title, desc, main, crumbs}) => ld => {
   return {'@context':'https://schema.org', '@graph':JSON.parse(JSON.stringify([org, site, web, ...out]))};
 };
 const crumbLD = items => ({'@context':'https://schema.org', '@type':'BreadcrumbList', itemListElement:items.map(([n, u], i) => ({'@type':'ListItem', position:i + 1, name:n, item:SITE + '/' + u}))});
+// detail pages: Back (to wherever you came from on the site, filters and scroll kept; else the parent page) and the trail
+const backBar = (L, crumbs) => { const up = [...crumbs].reverse().find(c => c[1]); return `<div class="bcb"><a class="bcback" id="bcback" href="${L(up ? up[1] : '')}"><span aria-hidden="true">\u2039</span> Back</a>${crumbBar(L, crumbs)}</div>`; };
 const crumbBar = (L, crumbs) => `<nav class="crumbs" aria-label="Breadcrumb"><ol>${[['Home', ''], ...crumbs].map(([n, u], i, a) => i === a.length - 1 ? `<li aria-current="page"><span>${esc(n)}</span></li>` : `<li><a href="${L(u)}">${esc(n)}</a></li>`).join('')}</ol></nav>`;
 const cur = (on, exact) => on ? ` aria-current="${exact ? 'page' : 'true'}"` : '';
 const sideNav = (L, active, p) => `<nav class="anav" aria-label="Main"><a href="${L('')}"${cur(active === 'home', true)}>${ico('home')}Home</a>${MENU.map(([u, k, ic, l]) => `<a href="${L(u)}"${cur(active === k, p === u)}>${ico(ic)}${esc(l)}${k === 'dir' ? `<em>${gb(LIVE.length)}</em>` : k === 'pricing' && PRICED.length ? `<em>${gb(PRICED.length)}</em>` : ''}</a>`).join('')}<a href="${L('about/')}"${cur(active === 'about', true)}>${ico('info')}About the data</a></nav>`;
@@ -317,6 +319,7 @@ ${subnav(L, p)}
 ${side ? sidePanel(side) : ''}
 <div class="amain">
 <div class="pgc" id="content">
+${crumbs && crumbs.length >= 2 ? backBar(L, crumbs) : ''}
 ${/<main[\s>]/.test(body) ? body : `<main>${body}</main>`}
 ${footer(L, true)}
 </div></div></div>
@@ -326,6 +329,7 @@ const SHELL_JS = `<script>{const $=i=>document.getElementById(i),k=$('scrim');le
 const hide=()=>{if(!cur)return;cur.classList.remove('open');ex(cur,false);k.hidden=true;document.body.style.overflow='';const f=from;cur=from=null;if(f)f.focus()};
 const show=(el,b)=>{if(!el)return;if(cur)hide();cur=el;from=b||null;el.classList.add('open');ex(el,true);k.hidden=false;document.body.style.overflow='hidden';const c=el.querySelector('[data-close]');if(c)c.focus()};
 window.sdFilters=v=>v?show($('side')):hide();
+{const b=$('bcback');if(b){let same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin&&document.referrer!==location.href}catch(e){}if(same){b.title='Back to the page you came from';b.addEventListener('click',e=>{if(history.length>1){e.preventDefault();history.back()}})}}}
 const accOn=()=>document.querySelectorAll('#side details.sacc:not([open])').forEach(d=>{if(d.querySelector('[aria-current],input[type=checkbox]:checked,input[type=radio]:checked:not([value=""]),[role=tab][aria-selected=true]:not(:first-child)')||[...d.querySelectorAll('input[type=number]')].some(i=>i.value)||[...d.querySelectorAll('select')].some(s=>s.selectedIndex>0))d.open=true});
 window.sdAcc=accOn;addEventListener('load',accOn);addEventListener('pageshow',accOn);
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){show($(o.dataset.open),o);return}if(e.target.closest('[data-close]')||e.target===k)hide()});

@@ -703,3 +703,13 @@
 #tchart .yc .ycp{height:220px}
 .rke{padding:0 var(--s);font-size:14px}.ic[hidden]{display:none!important}
 .rk li[hidden],.rke[hidden]{display:none!important}
+/* detail pages: Back and the breadcrumb trail, above the page */
+.dsh .pgc>.bcb{display:flex;align-items:center;gap:16px;min-height:44px;padding:0 var(--s);background:var(--bg);box-shadow:0 1px 0 var(--tl);position:relative;z-index:2}
+.bcb .bcback{display:inline-flex;align-items:center;gap:6px;flex:none;height:30px;padding:0 12px 0 10px;border:1px solid var(--line2);border-radius:8px;color:var(--ink);font:500 13.5px Inter,sans-serif;text-decoration:none}
+.bcb .bcback:hover{background:light-dark(#f4f4f5,#1c1c20)}
+.bcb .bcback span{font-size:18px;line-height:1;margin-top:-2px}
+.bcb .crumbs{min-width:0;overflow:hidden}
+.bcb .crumbs ol{height:44px;white-space:nowrap}
+.bcb .crumbs li:last-child{min-width:0;flex:1 1 auto;overflow:hidden}
+.bcb .crumbs li:last-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+@media(max-width:640px){.bcb .crumbs li:not(:last-child){display:none}.bcb .crumbs li:last-child::before{display:none}}
