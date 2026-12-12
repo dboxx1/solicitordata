@@ -127,7 +127,7 @@ const rank = f => f.accR * 100 + f.sc * 10 + Math.min(9, Math.floor((f.yrs || 0)
 const LIVE = F.filter(f => f.stKey !== 'ins' && !f.out);
 const RANKED = [...LIVE].sort((a, z) => rank(z) - rank(a) || (a.inc || '9').localeCompare(z.inc || '9') || a.nm.localeCompare(z.nm));
 // The claude.ai preview holds at most 512 files, so it builds pages for the best-documented firms only. Production builds every firm.
-const PREVIEW_FIRMS = 338, PREVIEW_TOWNS = 48;
+const PREVIEW_FIRMS = 336, PREVIEW_TOWNS = 48;
 const PAGED = new Set(MODE === 'prod' ? LIVE : RANKED.filter(f => f.stKey === 'ok').map(f => [f, rank(f) + (f.web ? 150 : 0) + (f.fin.length ? 40 : 0)]).sort((a, z) => z[1] - a[1]).slice(0, PREVIEW_FIRMS).map(x => x[0]));
 const hasPage = f => PAGED.has(f);
 // towns: by registered office post town; spelling variants (Stoke-on-Trent, Stoke on Trent) share the commonest spelling
@@ -401,6 +401,27 @@ const firmTable = (list, L) => `<div class="tblw"><table class="tbl lawt twt"><t
 
 // ---------- directory ----------
 const DIR_ICO = {Nation:'flag', Region:'pin', Status:'check', checks:'shield', Type:'building', 'Accounts filed':'doc', 'Practice area':'case', 'Firm age':'cal'};
+// ---------- pagination: 100 firms a page, every page at its own crawlable address (base/page/N/), linked with plain <a href> ----------
+const PER = 100;
+const pages = n => Math.max(1, Math.ceil(n / PER));
+const pgPath = (base, i) => i <= 1 ? base : `${base}page/${i}/`;
+function pager(base, cur, total, L) {
+  if (total <= 1) return '';
+  const nums = [...new Set([1, total, cur - 2, cur - 1, cur, cur + 1, cur + 2].filter(i => i >= 1 && i <= total))].sort((a, z) => a - z);
+  const out = []; let prev = 0;
+  for (const i of nums) { if (i - prev > 1) out.push('<span class="pgg" aria-hidden="true">…</span>'); out.push(i === cur ? `<span class="pgn" aria-current="page">${i}</span>` : `<a class="pgn" href="${L(pgPath(base, i))}">${i}</a>`); prev = i; }
+  return `<nav class="pgr" aria-label="Pages">${cur > 1 ? `<a class="pgs" rel="prev" href="${L(pgPath(base, cur - 1))}">← Previous</a>` : ''}${out.join('')}${cur < total ? `<a class="pgs" rel="next" href="${L(pgPath(base, cur + 1))}">Next →</a>` : ''}</nav>`;
+}
+const pgRange = (i, n) => `${gb((i - 1) * PER + 1)}–${gb(Math.min(i * PER, n))} of ${gb(n)}`;
+// page 2 onwards of a list: the same firms table, the pager and a way back to the full page
+function listPage({base, baseDepth, i, list, h1, title, desc, crumbs, side, robots = '', kicker = '', back}) {
+  const depth = baseDepth + 2, L = linker(depth), total = pages(list.length), p = pgPath(base, i);
+  const body = `<main class="hp bpg">${dhead({kicker, h1:`${esc(h1)}: page ${i} of ${total}`, lede:`Firms ${pgRange(i, list.length)}, biggest first. <a href="${L(base)}">${esc(back)} →</a>`})}
+<div class="wrap"><div class="tfull"><section class="card" id="firms"><header><h2 style="font-size:16px">${esc(h1)}</h2><span class="mute" style="font-size:13px">${pgRange(i, list.length)}</span></header>${firmTable(list.slice((i - 1) * PER, i * PER), L)}${pager(base, i, total, L)}</section></div></div></main>`;
+  const ld = [{'@context':'https://schema.org', '@type':'CollectionPage', mainEntity:{'@type':'ItemList', name:h1, numberOfItems:list.length, itemListElement:list.slice((i - 1) * PER, i * PER).filter(hasPage).slice(0, 50).map((f, j) => ({'@type':'ListItem', position:(i - 1) * PER + j + 1, url:SITE + '/' + firmPath(f)}))}}];
+  return page({dash:true, side:side(L, p), p, depth, robots, title:`${title}: page ${i} of ${total}`, desc:`${desc} Page ${i} of ${total}: firms ${pgRange(i, list.length)}.`.slice(0, 158), active:'dir', body, ld, crumbs:[...crumbs, [`Page ${i}`]]});
+}
+const PG_ALL = []; // [path, html] for every page 2+, filled by the builders below
 function directory() {
   const depth = 1, L = linker(depth);
   const n = fn => gb(LIVE.filter(fn).length);
@@ -424,7 +445,8 @@ function directory() {
 <table class="dt lawd"><thead><tr><th class="c-b" scope="col">Firm</th><th class="c-rg" scope="col">Town</th><th class="c-yr" scope="col">Founded</th><th class="c-sz" scope="col">Accounts</th><th class="c-ck" scope="col">Checks</th><th class="c-st" scope="col">Status</th></tr></thead>
 <tbody id="rows"><tr><td colspan="6" class="ld">Loading ${gb(LIVE.length)} firms\u2026</td></tr></tbody></table>
 <div class="pf"><span id="showing"></span><div class="pager" id="pager"></div><a href="${L('solicitors-in/')}">Law firms by town \u2192</a></div>
-</section></div></main>`;
+</section>
+<section class="card dbrowse" aria-label="Browse every firm"><header><h2 style="font-size:16px">Browse every firm, biggest first</h2><span class="mute" style="font-size:13px">${gb(pages(RANKED.length))} pages of ${PER}</span></header>${pager('directory/', 1, pages(RANKED.length), L)}</section></div></main>`;
   const ld = [{'@context':'https://schema.org', '@type':'CollectionPage', mainEntity:{'@type':'ItemList', '@id':SITE + '/directory/#list', name:'UK law firms', numberOfItems:LIVE.length, itemListElement:RANKED.filter(hasPage).slice(0, 50).map((f, i) => ({'@type':'ListItem', position:i + 1, url:SITE + '/' + firmPath(f), name:f.nm}))}},
     {'@context':'https://schema.org', '@type':'Dataset', license:'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/', creator:{'@id':ORG_ID}, '@id':SITE + '/directory/#dataset', name:'UK law firms on the Companies House register', description:`${LIVE.length} UK law firms from the Companies House register: company number, type, status, incorporation date, registered office town and postcode, accounts type and filing dates, and people with significant control.`, url:SITE + '/directory/', creator:{'@id':ORG_ID}, publisher:{'@id':ORG_ID}, isAccessibleForFree:true, inLanguage:'en-GB', dateModified:ISO, spatialCoverage:{'@type':'Place', name:'United Kingdom'}, license:'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/', isBasedOn:['https://download.companieshouse.gov.uk/en_output.html']}];
   return page({dash:true, side, p:'directory/', depth, crumbs:[['Law firms']], title:`UK law firm directory: ${gb(LIVE.length)} firms with Companies House records`, desc:`Search ${gb(LIVE.length)} UK law firms and solicitors by name, town, postcode or company number. Status, owners, accounts and six checks for each, from Companies House.`, active:'dir', body, ld,
@@ -880,7 +902,7 @@ function townPage(t) {
   const others = TOWN_LIST.filter(([x]) => x !== t && TOWN_PAGED.has(x) && TOWNS[x][0].nation === nation).slice(0, 12);
   const body = `<main class="hp bpg">${phero({dash:1, kicker:`Law firms \u00B7 ${nation}`, h1:`Solicitors in ${esc(t)}`, lede:esc(intro), tiles:list, stats:[[gb(list.length), 'Law firms'], [gb(llp), 'LLPs'], [dated[0] ? dated[0].inc.slice(0, 4) : '\u2014', 'Earliest record'], [gb(all6), 'Pass all 6 checks']]})}
 <div class="wrap"><div class="tfull">
-<section class="card" id="firms"><header><h2 style="font-size:16px">Law firms in ${esc(t)}</h2><span class="mute" style="font-size:13px">${list.length > TOWN_ROWS ? `Biggest ${TOWN_ROWS} of ${gb(list.length)}` : 'Biggest first'}</span></header>${firmTable(list.slice(0, TOWN_ROWS), L)}<p class="note">Biggest first, by the type of accounts each firm files, then checks passed. <a href="${L('directory/?q=' + encodeURIComponent(t))}">${list.length > TOWN_ROWS ? `All ${gb(list.length)} in the directory` : 'Filter these in the directory'}</a></p></section></div>
+<section class="card" id="firms"><header><h2 style="font-size:16px">Law firms in ${esc(t)}</h2><span class="mute" style="font-size:13px">${list.length > PER ? `Biggest first \u00B7 ${pgRange(1, list.length)}` : 'Biggest first'}</span></header>${firmTable(list.slice(0, PER), L)}${pager(townPath(t), 1, pages(list.length), L)}<p class="note">Biggest first, by the type of accounts each firm files, then checks passed. <a href="${L('directory/?q=' + encodeURIComponent(t))}">${list.length > TOWN_ROWS ? `All ${gb(list.length)} in the directory` : 'Filter these in the directory'}</a></p></section></div>
 <div class="pb"><div class="main">
 <section class="card" id="faq"><header><h2 style="font-size:16px">Quick answers: solicitors in ${esc(t)}</h2></header><div class="qa">${qa.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
 </div><div class="side">
@@ -1301,7 +1323,7 @@ function practiceHub(k) {
 <div class="wrap ins-w">
 ${towns.length ? `<section class="card" id="towns"><header><h2 style="font-size:16px">${esc(name)} by town</h2><span class="mute" style="font-size:13px">Towns with ${PRAC_MIN} or more</span></header><div class="chips" style="padding-top:0">${towns.map(([t, l]) => { const h = pracHref(k, t, L); return h ? `<a class="chip" href="${h}">${esc(t)} <span class="mute">${gb(l.length)}</span></a>` : `<span class="chip">${esc(t)} <span class="mute">${gb(l.length)}</span></span>`; }).join('')}</div></section>` : ''}
 ${cards.length ? `<div class="insg">${cards.join('')}</div>` : ''}
-<section class="card" id="firms"><header><h2 style="font-size:16px">${esc(name)}: biggest firms</h2><span class="mute" style="font-size:13px">${list.length > 100 ? `Top 100 of ${gb(list.length)}` : 'Biggest first'}</span></header>${firmTable(list.slice(0, 100), L)}<p class="note">Biggest first, by the type of accounts each firm files. A firm is listed if its own website names ${esc(AREA[k].toLowerCase())}; ${NAME} doesn’t check the quality of its work or whether it’s regulated for it.</p></section>
+<section class="card" id="firms"><header><h2 style="font-size:16px">${esc(name)}: biggest firms</h2><span class="mute" style="font-size:13px">${list.length > PER ? `Biggest first \u00B7 ${pgRange(1, list.length)}` : 'Biggest first'}</span></header>${firmTable(list.slice(0, PER), L)}${pager(p, 1, pages(list.length), L)}<p class="note">Biggest first, by the type of accounts each firm files. A firm is listed if its own website names ${esc(AREA[k].toLowerCase())}; ${NAME} doesn’t check the quality of its work or whether it’s regulated for it.</p></section>
 <div class="tip" id="tip" role="status" hidden></div></div></main>`;
   const ld = [{'@context':'https://schema.org', '@type':'CollectionPage', mainEntity:{'@type':'ItemList', name, numberOfItems:list.length, itemListElement:list.filter(hasPage).slice(0, 50).map((f, i) => ({'@type':'ListItem', position:i + 1, url:SITE + '/' + firmPath(f), name:f.nm}))}}];
   return page({dash:true, side:SIDE_PRAC(L, p, k), p, depth, title:`${name}: ${gb(list.length)} UK law firms and where they are`, desc:`${gb(list.length)} UK law firms that offer ${AREA[k].toLowerCase()}, by region and town, with company details, owners and published fees from Companies House and firms’ own websites.`.slice(0, 158), active:'dir', body, ld, crumbs:[['Practice areas', 'solicitors/'], [name]], scripts:`<script src="${L('assets/home.js')}"></script>`});
@@ -1323,7 +1345,7 @@ function practiceTown(k, t) {
   qa.push([`How do I check a solicitor in ${t}?`, `Search for the firm on ${reg[2]}. It shows whether the firm is authorised and any action taken against it. Each firm’s page here shows who owns it and whether its filings are on time.`]);
   const body = `<main class="hp bpg">${phero({dash:1, kicker:`${AREA[k]} · ${t}`, h1:`${esc(name)} in ${esc(t)}`, lede:esc(lede), tiles:list, stats:[[gb(list.length), 'Firms'], [ym != null ? `${ym} yrs` : '—', 'Typical age'], [gb(co), 'Company-owned'], [gb(list.filter(f => f.fee).length), 'Publish fees']]})}
 <div class="wrap"><div class="tfull">
-<section class="card" id="firms"><header><h2 style="font-size:16px">${esc(name)} in ${esc(t)}</h2><span class="mute" style="font-size:13px">Biggest first</span></header>${firmTable(list.slice(0, 150), L)}<p class="note">Firms whose own websites name ${esc(AREA[k].toLowerCase())} and which have their registered office in ${esc(t)} or list an office here. Biggest first, by the type of accounts each firm files. ${NAME} doesn’t rate the quality of a firm’s work.</p></section></div>
+<section class="card" id="firms"><header><h2 style="font-size:16px">${esc(name)} in ${esc(t)}</h2><span class="mute" style="font-size:13px">${list.length > PER ? `Biggest first \u00B7 ${pgRange(1, list.length)}` : 'Biggest first'}</span></header>${firmTable(list.slice(0, PER), L)}${pager(p, 1, pages(list.length), L)}<p class="note">Firms whose own websites name ${esc(AREA[k].toLowerCase())} and which have their registered office in ${esc(t)} or list an office here. Biggest first, by the type of accounts each firm files. ${NAME} doesn’t rate the quality of a firm’s work.</p></section></div>
 <div class="pb"><div class="main">
 ${fees.length ? `<section class="card" id="fees"><header><h2 style="font-size:16px">Published fees in ${esc(t)}</h2></header>${kv(fees.map(([x, s, u]) => [PK[x][0].replace(/, per hour$/, ''), `${gbp(s.med)} <span class="mute">median of ${gb(s.n)} · UK ${gbp(u.med)}</span>`]))}<p class="note">Before VAT, the lowest fee each firm publishes on its own website.${AREA_PSEC[k] ? ` <a href="${L(pricePath(AREA_PSEC[k]))}">Compare across the UK</a>` : ''}</p></section>` : ''}
 <section class="card" id="faq"><header><h2 style="font-size:16px">Quick answers: ${esc(AREA[k].toLowerCase())} solicitors in ${esc(t)}</h2></header><div class="qa">${qa.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
@@ -1813,6 +1835,21 @@ if (MODE === 'preview') {
   put('assets/firm.js', fs.readFileSync('src/firm.js', 'utf8'));
 }
 for (const t of TOWN_PAGED) put(townPath(t) + 'index.html', townPage(t));
+// page 2 onwards of every long list (in the preview, just one of each kind)
+{
+  const PV = MODE === 'preview', one = (lst, n) => PV ? (lst.length > PER ? [2] : []) : Array.from({length:Math.max(0, n - 1)}, (_, j) => j + 2);
+  const DSIDE = (L, p) => ['Law firms', sideList(L, p, 'Law firms', [['directory/', 'Search all firms'], ['solicitors-in/', 'By town'], ['solicitors/', 'By practice area'], ['explorer/', 'Data Explorer']])];
+  for (const i of one(RANKED, pages(RANKED.length))) put(pgPath('directory/', i) + 'index.html', listPage({base:'directory/', baseDepth:1, i, list:RANKED, h1:'UK law firms', title:'UK law firm directory', desc:`Every UK law firm on Companies House, biggest first.`, crumbs:[['Law firms', 'directory/']], side:DSIDE, back:'Search and filter all firms'}));
+  const towns = [...TOWN_PAGED].filter(t => TOWNS[t].length > PER).sort((a, z) => TOWNS[z].length - TOWNS[a].length);
+  for (const t of PV ? towns.slice(0, 1) : towns) { const list = [...TOWNS[t]].sort((a, z) => rank(z) - rank(a) || a.nm.localeCompare(z.nm));
+    for (const i of one(list, pages(list.length))) put(pgPath(townPath(t), i) + 'index.html', listPage({base:townPath(t), baseDepth:2, i, list, h1:`Law firms in ${t}`, title:`Solicitors in ${t}`, desc:`${gb(list.length)} law firms in ${t} from Companies House, biggest first.`, crumbs:[['By town', 'solicitors-in/'], [`Solicitors in ${t}`, townPath(t)]], side:L => SIDE_TOWN(L, townPath(t)), robots:list.length < TOWN_INDEX_MIN ? 'noindex,follow' : '', back:`Solicitors in ${t}`})); }
+  if (!PV) {
+    for (const k of AREA_PAGED) { const list = AREA_FIRMS[k], name = areaNoun(k);
+      for (const i of one(list, pages(list.length))) put(pgPath(pracPath(k), i) + 'index.html', listPage({base:pracPath(k), baseDepth:2, i, list, h1:name, title:name, desc:`${gb(list.length)} UK law firms that offer ${AREA[k].toLowerCase()}, biggest first.`, crumbs:[['Practice areas', 'solicitors/'], [name, pracPath(k)]], side:(L, p) => SIDE_PRAC(L, p, k), back:`${name}: overview`})); }
+    for (const [k, t] of PRAC_ALL) if (PRAC_PAGED.has(k + '|' + t)) { const list = PRAC[k][t], name = areaNoun(k);
+      for (const i of one(list, pages(list.length))) put(pgPath(pracPath(k, t), i) + 'index.html', listPage({base:pracPath(k, t), baseDepth:3, i, list, h1:`${name} in ${t}`, title:`${name} in ${t}`, desc:`${gb(list.length)} law firms in ${t} offering ${AREA[k].toLowerCase()}, biggest first.`, crumbs:[['Practice areas', 'solicitors/'], [name, pracPath(k)], [t, pracPath(k, t)]], side:(L, p) => SIDE_PRAC(L, p, k), back:`${name} in ${t}`})); }
+  }
+}
 put('solicitors/index.html', practiceIndex());
 for (const [sec, r] of PREG_ALL) if (PREG_ON.has(sec.s + '|' + r)) put(pregPath(sec, r) + 'index.html', pricingRegion(sec, r));
 for (const k of AREA_PAGED) put(pracPath(k) + 'index.html', practiceHub(k));

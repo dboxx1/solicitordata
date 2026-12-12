@@ -764,3 +764,10 @@ tr.rtot th,tr.rtot td{font-weight:600;background:color-mix(in srgb,var(--mute) 8
 .ocg{display:grid;grid-template-columns:1fr;gap:18px}
 .rsub{margin:-6px 0 14px;font-size:14px}
 .ocl{margin:0 0 -8px;font:600 13px Inter,sans-serif;color:var(--mute)}
+/* numbered pages */
+.pgr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:14px 16px;border-top:1px solid var(--line)}
+.pgr .pgn,.pgr .pgs{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font:600 14px Inter,sans-serif;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
+.pgr a:hover{background:color-mix(in srgb,var(--mute) 10%,transparent)}
+.pgr .pgn[aria-current]{background:var(--ink);color:var(--card,#fff);border-color:var(--ink)}
+.pgr .pgg{color:var(--mute);padding:0 2px}
+.dbrowse .pgr{border-top:0}
