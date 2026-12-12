@@ -719,3 +719,5 @@
 .gtop.ghome .gcta:hover{background:none;color:#fff;text-decoration:underline;text-underline-offset:4px}
 .gtop.ghome .gbrand{display:flex}
 .gtop.ghome .gbrand{width:auto;min-width:0}
+/* the canvas frames every card: the same --sep gutter on all four sides as between cards */
+.dsh .pgc>main{padding:var(--sep)!important}
