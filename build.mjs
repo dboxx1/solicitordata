@@ -188,6 +188,21 @@ const ICO = {
   code:'<path d="M8.3 5.9 2.2 12l6.1 6.1 1.6-1.6L5.4 12l4.5-4.5zm7.4 0-1.6 1.6 4.5 4.5-4.5 4.5 1.6 1.6 6.1-6.1z"/>',
   scale:'<path d="M11 3h2v2.1l5.5 1.4 2.4 6.3A3.5 3.5 0 0 1 18 15a3.5 3.5 0 0 1-2.9-2.2l2.1-5.4L13 6.3V19h4v2H7v-2h4V6.3L6.8 7.4l2.1 5.4A3.5 3.5 0 0 1 6 15a3.5 3.5 0 0 1-2.9-2.2l2.4-6.3L11 5.1zM6 8.6l-1.4 3.7h2.8zm12 0-1.4 3.7h2.8z"/>',
 };
+Object.assign(ICO, {
+  list:'<path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h1A1.5 1.5 0 0 1 7 5.5v1A1.5 1.5 0 0 1 5.5 8h-1A1.5 1.5 0 0 1 3 6.5zm6 0A1.5 1.5 0 0 1 10.5 4h9A1.5 1.5 0 0 1 21 5.5v1A1.5 1.5 0 0 1 19.5 8h-9A1.5 1.5 0 0 1 9 6.5zm-6 6A1.5 1.5 0 0 1 4.5 10h1A1.5 1.5 0 0 1 7 11.5v1A1.5 1.5 0 0 1 5.5 14h-1A1.5 1.5 0 0 1 3 12.5zm6 0a1.5 1.5 0 0 1 1.5-1.5h9a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 9 12.5zm-6 6A1.5 1.5 0 0 1 4.5 16h1A1.5 1.5 0 0 1 7 17.5v1A1.5 1.5 0 0 1 5.5 20h-1A1.5 1.5 0 0 1 3 18.5zm6 0a1.5 1.5 0 0 1 1.5-1.5h9a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 9 18.5z"/>',
+  flag:'<path d="M5 2.5a1 1 0 0 1 1 1V4h12.6a1 1 0 0 1 .8 1.6L16.6 9.5l2.8 3.9a1 1 0 0 1-.8 1.6H6v6.5a1 1 0 1 1-2 0v-18a1 1 0 0 1 1-1z"/>',
+  check:'<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm4.7 6.3a1 1 0 0 0-1.4 0L10.5 13l-1.8-1.8a1 1 0 1 0-1.4 1.4l2.5 2.5a1 1 0 0 0 1.4 0l5.5-5.4a1 1 0 0 0 0-1.4z"/>',
+  shield:'<path fill-rule="evenodd" d="M11.6 2.1a1 1 0 0 1 .8 0l7.5 3a1 1 0 0 1 .6.9v5.2c0 4.8-3.2 8.9-8.2 10.7a1 1 0 0 1-.6 0C6.7 20.1 3.5 16 3.5 11.2V6a1 1 0 0 1 .6-.9zm4.1 7.2a1 1 0 0 0-1.4 0L11 12.6l-1.3-1.3a1 1 0 1 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4a1 1 0 0 0 0-1.4z"/>',
+  building:'<path fill-rule="evenodd" d="M4.5 2h9A1.5 1.5 0 0 1 15 3.5V8h4.5A1.5 1.5 0 0 1 21 9.5V20h1v2H2v-2h1V3.5A1.5 1.5 0 0 1 4.5 2zM6 5v2h2V5zm4 0v2h2V5zM6 9v2h2V9zm4 0v2h2V9zm-4 4v2h2v-2zm4 0v2h2v-2zm6-1v2h2v-2zm0 4v2h2v-2zm-8 1v3h4v-3z"/>',
+  case:'<path fill-rule="evenodd" d="M9 3h6a1.5 1.5 0 0 1 1.5 1.5V6h3A1.5 1.5 0 0 1 21 7.5V11H3V7.5A1.5 1.5 0 0 1 4.5 6h3V4.5A1.5 1.5 0 0 1 9 3zm.5 2v1h5V5zM3 12.5h7.5V14h3v-1.5H21v6a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',
+  cal:'<path d="M4.5 4H7V3a1 1 0 0 1 2 0v1h6V3a1 1 0 1 1 2 0v1h2.5A1.5 1.5 0 0 1 21 5.5V8H3V5.5A1.5 1.5 0 0 1 4.5 4zM3 9.5h18v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/>',
+  people:'<path d="M9 3.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM2 19c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5v1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1zm14.5-15a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm1.3 9.6c2.5.5 4.2 2.3 4.2 4.9V20a1 1 0 0 1-1 1h-3.2c.1-.3.2-.6.2-1v-1c0-2.1-.9-3.9-2.4-5.2.7-.2 1.4-.2 2.2-.2z"/>',
+  key:'<path fill-rule="evenodd" d="M15 2a7 7 0 1 1-2.4 13.6L11 17.2V19H9v2H6.5A1.5 1.5 0 0 1 5 19.5v-2.4a1.5 1.5 0 0 1 .44-1.06l3-3A7 7 0 0 1 15 2zm1.5 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>',
+  web:'<path fill-rule="evenodd" d="M4.5 3h15A1.5 1.5 0 0 1 21 4.5V7H3V4.5A1.5 1.5 0 0 1 4.5 3zm1.5 1.3a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zm3 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8z"/><path d="M3 8.5h18v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/>'
+});
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.3 9.3a1 1 0 0 1 1.4 0L12 13.6l4.3-4.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 0 1 0-1.4z"/></svg>';
+// a sidebar section: a filled icon, its name and a chevron; collapses. The panel opens the first one.
+const acc = (icon, head, inner) => `<details class="sacc"><summary>${ico(icon)}<span>${head}</span>${CHEV}</summary><div class="sab">${inner}</div></details>`;
 const ico = k => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICO[k]}</svg>`;
 const MODEBTN = `<button class="mode" id="mode" title="Light or dark mode" type="button" aria-label="Switch to dark mode"><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.3a.9.9 0 0 0-1.2-1A7.5 7.5 0 0 1 10.7 4.6a.9.9 0 0 0-1-1.2A9 9 0 1 0 20.6 14.3z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>`;
 const ICON_ATTR = `alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth<24){this.remove()}else{this.parentNode.classList.add('hf')}" onerror="this.remove()"`;
@@ -283,8 +298,9 @@ ${SECTIONS.map(([s, subs]) => `<nav class="slist" aria-label="${s}"><div class="
 <div class="nfoot"><button type="button" class="mode mode2" aria-label="Switch to dark mode">Light or dark mode</button></div></div>`;
 // a page's own controls: [label, html] (a bare string is a filter panel)
 const sidePanel = side => { const [lab, html] = Array.isArray(side) ? side : ['Filters', side];
-  return `<aside class="aside" id="side" aria-label="${esc(lab)}"><div class="ah"><b>${esc(lab)}</b><button type="button" class="sclose" data-close aria-label="Close ${esc(lab.toLowerCase())}">×</button></div><div class="sbody">${html}</div></aside>`; };
-const sideList = (L, p, head, items) => `<nav class="slist" aria-label="${esc(head)}"><div class="sgh">${esc(head)}</div>${items.map(([u, l, em, at = '']) => `<a href="${/^[#?]/.test(u) ? u : L(u)}"${u === p ? ' aria-current="page"' : ''}${at}>${esc(l)}${em != null ? `<em>${em}</em>` : ''}</a>`).join('')}</nav>`;
+  return `<aside class="aside" id="side" aria-label="${esc(lab)}"><div class="ah"><b>${esc(lab)}</b><button type="button" class="sclose" data-close aria-label="Close ${esc(lab.toLowerCase())}">×</button></div><div class="sbody">${html.replace('<details class="sacc">', '<details class="sacc" open>')}</div></aside>`; };
+const SIDE_ICO = {Regions:'map', Editions:'pulse', Services:'tag', Towns:'home', Datasets:'db', Rankings:'podium', 'Market analysis, UK':'chart'};
+const sideList = (L, p, head, items) => acc(SIDE_ICO[head] || 'list', esc(head), `<nav class="slist" aria-label="${esc(head)}">${items.map(([u, l, em, at = '']) => `<a href="${/^[#?]/.test(u) ? u : L(u)}"${u === p ? ' aria-current="page"' : ''}${at}>${esc(l)}${em != null ? `<em>${em}</em>` : ''}</a>`).join('')}</nav>`);
 const SIDE_REG = (L, p) => ['Regions', sideList(L, p, 'Regions', [['regions/', 'All regions', null], ...REG_ON.map(r => [regPath(r), r, gb(REGF[r].length)])])];
 const SIDE_IDX = (L, p) => ['Editions', sideList(L, p, 'Editions', EDITIONS.map(m => [idxPath(m), mLabel(m), idxOf(m)]))];
 const SIDE_PRICE = (L, p) => ['Services', sideList(L, p, 'Services', [['pricing/', 'All services', gb(PRICED.length)], ...PSEC_ON.map(sec => [pricePath(sec.s), sec.short, gb(PRICED.filter(f => sec.keys.some(k => pv(f, k) != null)).length)])])];
@@ -307,6 +323,8 @@ const SHELL_JS = `<script>{const $=i=>document.getElementById(i),k=$('scrim');le
 const hide=()=>{if(!cur)return;cur.classList.remove('open');ex(cur,false);k.hidden=true;document.body.style.overflow='';const f=from;cur=from=null;if(f)f.focus()};
 const show=(el,b)=>{if(!el)return;if(cur)hide();cur=el;from=b||null;el.classList.add('open');ex(el,true);k.hidden=false;document.body.style.overflow='hidden';const c=el.querySelector('[data-close]');if(c)c.focus()};
 window.sdFilters=v=>v?show($('side')):hide();
+const accOn=()=>document.querySelectorAll('#side details.sacc:not([open])').forEach(d=>{if(d.querySelector('[aria-current],input[type=checkbox]:checked,input[type=radio]:checked:not([value=""]),[role=tab][aria-selected=true]:not(:first-child)')||[...d.querySelectorAll('input[type=number]')].some(i=>i.value)||[...d.querySelectorAll('select')].some(s=>s.selectedIndex>0))d.open=true});
+window.sdAcc=accOn;addEventListener('load',accOn);addEventListener('pageshow',accOn);
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){show($(o.dataset.open),o);return}if(e.target.closest('[data-close]')||e.target===k)hide()});
 const T=[...document.querySelectorAll('.gnav [data-sec]')];T.forEach(t=>t.addEventListener('click',e=>{const b=$(t.getAttribute('aria-controls'));if(!b||!b.hidden)return;e.preventDefault();T.forEach(x=>{const on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-expanded',on);$(x.getAttribute('aria-controls')).hidden=!on})}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});matchMedia('(min-width:981px)').addEventListener('change',e=>{if(e.matches)hide()})}</script>`;
@@ -361,6 +379,7 @@ const fname = (f, L, cls = 'nm') => firmHref(f, L) ? `<a class="${cls}" href="${
 const firmTable = (list, L) => `<div class="tblw"><table class="tbl lawt twt"><thead><tr><th scope="col">Firm</th><th scope="col">Type</th><th scope="col">Founded</th><th scope="col">Checks</th><th scope="col">Status</th></tr></thead><tbody>${list.map(f => `<tr><td>${fname(f, L, 'bn')}<small>${esc(f.n)}${f.pc ? ' \u00B7 ' + esc(f.pc) : ''}</small></td><td>${esc(f.cat === 'Limited Liability Partnership' ? 'LLP' : 'Company')}</td><td>${f.inc ? esc(f.inc.slice(0, 4)) : '\u2014'}</td><td>${scPill(f.sc)}</td><td>${statusPill(f)}</td></tr>`).join('')}</tbody></table></div>`;
 
 // ---------- directory ----------
+const DIR_ICO = {Nation:'flag', Region:'pin', Status:'check', checks:'shield', Type:'building', 'Accounts filed':'doc', 'Practice area':'case', 'Firm age':'cal'};
 function directory() {
   const depth = 1, L = linker(depth);
   const n = fn => gb(LIVE.filter(fn).length);
@@ -376,7 +395,7 @@ function directory() {
 <div class="fg"><p class="nh">Practice area</p><select id="fpa" data-f="pa" aria-label="Practice area"><option value="">Any practice area</option>${Object.entries(AREA).map(([k, l]) => [k, l, LIVE.filter(f => f.web && f.web.areas && f.web.areas.includes(k)).length]).filter(x => x[2]).sort((a, z) => z[2] - a[2]).map(([k, l, c]) => `<option value="${k}">${esc(l)} (${gb(c)})</option>`).join('')}</select>${opt('web', '1', 'Website found', n(f => !!f.web))}${opt('fee', '1', 'Publishes prices', n(f => !!f.fee))}<span class="fgl" style="display:block">From each firm\u2019s own website</span></div>
 <div class="fg"><p class="nh">Firm age</p>${[['', 'Any'], ['a3', 'Under 3 years'], ['a10', '3 to 10 years'], ['a25', '10 to 25 years'], ['a99', '25 years or more']].map(([k, l]) => opt('age', k, l, k ? n(f => { const y = f.yrs ?? 0; return k === 'a3' ? y < 3 : k === 'a10' ? y >= 3 && y < 10 : k === 'a25' ? y >= 10 && y < 25 : y >= 25; }) : gb(LIVE.length), 'radio', !k)).join('')}</div>
 <div class="xfoot"><button type="button" class="xapply" id="sapply">Show results</button><button type="button" class="xrst" id="reset">Reset filters</button></div>
-</div>`;
+</div>`.replace(/<div class="fg"><p class="nh">(.*?)<\/p>([\s\S]*?)<\/div>/g, (m, h, inner) => acc(DIR_ICO[h.replace(NAME + ' ', '')] || 'filter', h, `<div class="fg">${inner}</div>`));
   const body = `<main class="hp bpg">${dhead({h1:'Every UK law firm on Companies House', lede:`${gb(LIVE.length)} law firms on the register: companies that list their business as solicitors, firms with \u201Csolicitors\u201D in their name, and LLPs whose names say law or legal. Search by name, company number, town, postcode or owner.`, stats:[[gb(LIVE.length), 'Law firms'], [gb(llp), 'LLPs'], [gb(TOWN_LIST.length), 'Towns'], [n(f => f.sc === 6), 'Pass all 6 checks']]})}
 <div class="wrap xp xp1">
 <section class="panel xres dirp" id="register" aria-label="Directory">
@@ -586,7 +605,7 @@ function insightsPage() {
     ins('moves', 'Live', 'Latest market moves', '', `<ol class="rk mvh">${mv.map(([d, f, t]) => `<li><span class="mvt">${fname(f, L)}<small>${esc(t)}</small></span><span class="rv">${esc(shortD(d).replace(/ \d{4}$/, ''))}</span></li>`).join('')}</ol><a class="more" href="${L('changes/')}">All market moves →</a>`, ''),
   ];
   const jump = cards.map(c => { const m = c.match(/id="([a-z]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>/); return ['#' + m[1], m[2].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, '\u2019')]; });
-  const side = ['Region', `<nav class="slist" id="drl" aria-label="Region"><div class="sgh">Region</div><a href="?rg=uk" data-rg="uk" aria-current="true">United Kingdom<em>${gb(T)}</em></a>${REG_ON.map(r => `<a href="?rg=${REGIONS.indexOf(r)}" data-rg="${REGIONS.indexOf(r)}">${esc(r)}<em>${gb(REGF[r].length)}</em></a>`).join('')}</nav>${sideList(L, 'insights/', 'Market analysis, UK', jump)}`];
+  const side = ['Region', acc('pin', 'Region', `<nav class="slist" id="drl" aria-label="Region"><a href="?rg=uk" data-rg="uk" aria-current="true">United Kingdom<em>${gb(T)}</em></a>${REG_ON.map(r => `<a href="?rg=${REGIONS.indexOf(r)}" data-rg="${REGIONS.indexOf(r)}">${esc(r)}<em>${gb(REGF[r].length)}</em></a>`).join('')}</nav>`) + sideList(L, 'insights/', 'Market analysis, UK', jump)];
   const body = `<main class="hp bpg dsb">${dhead({kicker:'Overview \u00B7 Legal market intelligence', h1:'<span id="dname">UK</span> legal market', lede:`<span id="dlede">${gb(T)} law firms across the UK: who owns them, how they file, what they publish online and what they charge, with every change logged nightly. Pick a region to redraw every panel.</span>`})}
 <div class="wrap"><div id="dash" class="dash" aria-live="polite"><p class="dload">Loading the dashboard…</p></div></div>
 <div class="wrap ins-w"><h2 class="dsec">Market analysis, UK</h2>
@@ -615,7 +634,7 @@ function dynFirmPage() {
   const depth = 1, L = linker(depth);
   const body = `<main class="pg hp bpg" id="fdyn"><div class="wrap"><p class="ld" style="padding:60px 0;color:var(--mute)">Loading firm\u2026</p></div></main>`;
   const cfg = {pk:Object.fromEntries(Object.entries(PK).map(([k, v]) => [k, v[0]])), pmed:Object.fromEntries(Object.keys(PK).map(k => [k, pstat(PRICED, k)]).filter(([, x]) => x.n >= MINP).map(([k, x]) => [k, Math.round(x.med)])), pricing:L('pricing/'), fd:L('assets/firm.js').replace('firm.js', 'fd/'), shards:SHARDS, checks:CHECKS.map(c => c[1]), areas:AREA, soc:Object.fromEntries(Object.entries(SOCN).map(([k, v]) => [k, v[0]])), reg:REG, ch:'https://find-and-update.company-information.service.gov.uk/company/', town:Object.fromEntries([...TOWN_PAGED].map(t => [t, L(townPath(t))])), name:NAME, email:EMAIL, about:L('about/'), dir:L('directory/'), badgeMin:BADGE_MIN};
-  return page({dash:true, side:['On this page', '<div class="slist"><div class="sgh">On this page</div><nav class="secnav" id="secnav" aria-label="On this page"></nav></div>'], p:'firm/', depth, title:`Law firm details | ${NAME}`, desc:'Company details, owners, filings and checks for a UK law firm, from Companies House.', active:'dir', body, robots:'noindex', crumbs:[['Directory', 'directory/'], ['Firm']],
+  return page({dash:true, side:['On this page', acc('list', 'On this page', '<div class="slist"><nav class="secnav" id="secnav" aria-label="On this page"></nav></div>')], p:'firm/', depth, title:`Law firm details | ${NAME}`, desc:'Company details, owners, filings and checks for a UK law firm, from Companies House.', active:'dir', body, robots:'noindex', crumbs:[['Directory', 'directory/'], ['Firm']],
     scripts:`<script>window.FD=${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script><script src="${L('assets/firm.js')}"></script><script>document.addEventListener('fd:ready',()=>${SECNAV_JS.replace(/^<script>/, '').replace(/<\/script>$/, '')})</script>`});
 }
 
@@ -771,7 +790,7 @@ function firmPage(f) {
   const p1 = `${f.nm} is ${isLLP(f) ? 'an LLP' : 'a law firm'}${f.town ? ' in ' + f.town : ''}${f.inc ? `, set up in ${monYr(f.inc)}` : ''}.`;
   const d = [`Owners, filings, company number ${f.n} and ${f.sc}/6 ${NAME} checks.`, `Owners, filings and ${f.sc}/6 checks.`, 'Owners and checks.'].map(x => p1 + ' ' + x).find(x => x.length <= 158) || p1;
   const thin = f.stKey === 'ins' || f.sc < 3;
-  return page({dash:true, side:['On this page', `<div class="slist"><div class="sgh">On this page</div>${secnav(main)}</div>`], p:firmPath(f), depth, title:t, desc:d, active:'dir', body, scripts:SECNAV_JS + COPY_JS, robots:thin ? 'noindex,follow' : '', ld:[org, faqLD], main:canon + '#org',
+  return page({dash:true, side:['On this page', acc('list', 'On this page', `<div class="slist">${secnav(main)}</div>`)], p:firmPath(f), depth, title:t, desc:d, active:'dir', body, scripts:SECNAV_JS + COPY_JS, robots:thin ? 'noindex,follow' : '', ld:[org, faqLD], main:canon + '#org',
     crumbs:[['Directory', 'directory/'], ...(f.town && TOWN_PAGED.has(f.town) ? [[`Solicitors in ${f.town}`, townPath(f.town)]] : []), [f.nm]]});
 }
 
@@ -1193,20 +1212,21 @@ function explorerPage() {
   const depth = 1, L = linker(depth);
   const opt = (v, l) => `<option value="${v}">${esc(l)}</option>`;
   const ck = (f, v, l) => `<label class="xo"><input type="checkbox" data-f="${f}" value="${v}"><span>${esc(l)}</span></label>`;
+  const sr = s => `<span class="sr">${s}</span>`;
   const side = `<div class="xf xfs" id="xf" role="search" aria-label="Filters">
-<label class="xl">Dataset<select id="xds">${opt('firms', 'Law firms')}${opt('prices', 'Published prices')}</select></label>
-<div class="xl xvl"><span>View</span><div class="xviews" role="tablist" aria-label="View"><button type="button" role="tab" data-v="table" aria-selected="true">Table</button><button type="button" role="tab" data-v="chart" aria-selected="false">Chart</button><button type="button" role="tab" data-v="compare" aria-selected="false">Compare <span id="xcn"></span></button></div></div>
-<label class="xl">Geography<select data-f="rg">${opt('', 'All United Kingdom')}${REG_ON.map(r => opt(REGIONS.indexOf(r), r)).join('')}</select></label>
-<fieldset class="xg"><legend>Firm status</legend>${ck('st', 'ok', 'Active, filings on time')}${ck('st', 'od', 'Filings overdue')}${ck('st', 'so', 'Strike-off proposed')}</fieldset>
-<fieldset class="xg"><legend>Type</legend>${ck('ty', 'C', 'Limited company')}${ck('ty', 'L', 'LLP')}</fieldset>
-<fieldset class="xg"><legend>Business size (accounts filed)</legend>${ck('sz', '4', 'Medium, full or group')}${ck('sz', '2', 'Small')}${ck('sz', '1', 'Micro-entity')}${ck('sz', '0', 'None filed yet')}</fieldset>
-<label class="xl">Practice area<select data-f="pa">${opt('', 'Any')}${Object.entries(AREA).map(([k, l]) => opt(k, l)).join('')}</select></label>
-<label class="xl">Firm age<select data-f="age">${opt('', 'Any')}${opt('a3', 'Under 3 years')}${opt('a10', '3 to 10 years')}${opt('a25', '10 to 25 years')}${opt('a99', '25 years or more')}</select></label>
-<div class="xl">Employees<div class="xr2"><input data-f="emin" type="number" min="0" inputmode="numeric" placeholder="Min" aria-label="Fewest employees"><input data-f="emax" type="number" min="0" inputmode="numeric" placeholder="Max" aria-label="Most employees"></div></div>
-<label class="xl">Ownership<select data-f="own">${opt('', 'Any')}${opt('p', 'Only people')}${opt('c', 'Owned by a company')}${opt('n', 'No owners named')}</select></label>
-<label class="xl">Checks passed<select data-f="sc">${opt('', 'Any')}${opt('4', '4 or more')}${opt('5', '5 or more')}${opt('6', 'All 6')}</select></label>
-<fieldset class="xg"><legend>Online</legend>${ck('web', '1', 'Website found')}${ck('fee', '1', 'Publishes prices')}</fieldset>
-<div class="xl">Published fee<select data-f="pk">${EXK.map(k => opt(k, PK[k][0].replace(/, per hour$/, ' (hourly)'))).join('')}</select><div class="xr2"><input data-f="pmin" type="number" min="0" inputmode="numeric" placeholder="\u00A3 min" aria-label="Lowest fee"><input data-f="pmax" type="number" min="0" inputmode="numeric" placeholder="\u00A3 max" aria-label="Highest fee"></div></div>
+${acc('db', 'Dataset', `<label class="xl">${sr('Dataset')}<select id="xds">${opt('firms', 'Law firms')}${opt('prices', 'Published prices')}</select></label>`)}
+${acc('grid', 'View', `<div class="xl xvl">${sr('View')}<div class="xviews" role="tablist" aria-label="View"><button type="button" role="tab" data-v="table" aria-selected="true">Table</button><button type="button" role="tab" data-v="chart" aria-selected="false">Chart</button><button type="button" role="tab" data-v="compare" aria-selected="false">Compare <span id="xcn"></span></button></div></div>`)}
+${acc('pin', 'Geography', `<label class="xl">${sr('Geography')}<select data-f="rg">${opt('', 'All United Kingdom')}${REG_ON.map(r => opt(REGIONS.indexOf(r), r)).join('')}</select></label>`)}
+${acc('check', 'Firm status', `<fieldset class="xg"><legend class="sr">Firm status</legend>${ck('st', 'ok', 'Active, filings on time')}${ck('st', 'od', 'Filings overdue')}${ck('st', 'so', 'Strike-off proposed')}</fieldset>`)}
+${acc('building', 'Type', `<fieldset class="xg"><legend class="sr">Type</legend>${ck('ty', 'C', 'Limited company')}${ck('ty', 'L', 'LLP')}</fieldset>`)}
+${acc('doc', 'Business size', `<fieldset class="xg"><legend class="sr">Business size (accounts filed)</legend>${ck('sz', '4', 'Medium, full or group')}${ck('sz', '2', 'Small')}${ck('sz', '1', 'Micro-entity')}${ck('sz', '0', 'None filed yet')}</fieldset>`)}
+${acc('case', 'Practice area', `<label class="xl">${sr('Practice area')}<select data-f="pa">${opt('', 'Any')}${Object.entries(AREA).map(([k, l]) => opt(k, l)).join('')}</select></label>`)}
+${acc('cal', 'Firm age', `<label class="xl">${sr('Firm age')}<select data-f="age">${opt('', 'Any')}${opt('a3', 'Under 3 years')}${opt('a10', '3 to 10 years')}${opt('a25', '10 to 25 years')}${opt('a99', '25 years or more')}</select></label>`)}
+${acc('people', 'Employees', `<div class="xl"><div class="xr2"><input data-f="emin" type="number" min="0" inputmode="numeric" placeholder="Min" aria-label="Fewest employees"><input data-f="emax" type="number" min="0" inputmode="numeric" placeholder="Max" aria-label="Most employees"></div></div>`)}
+${acc('key', 'Ownership', `<label class="xl">${sr('Ownership')}<select data-f="own">${opt('', 'Any')}${opt('p', 'Only people')}${opt('c', 'Owned by a company')}${opt('n', 'No owners named')}</select></label>`)}
+${acc('shield', 'Checks passed', `<label class="xl">${sr('Checks passed')}<select data-f="sc">${opt('', 'Any')}${opt('4', '4 or more')}${opt('5', '5 or more')}${opt('6', 'All 6')}</select></label>`)}
+${acc('web', 'Online', `<fieldset class="xg"><legend class="sr">Online</legend>${ck('web', '1', 'Website found')}${ck('fee', '1', 'Publishes prices')}</fieldset>`)}
+${acc('tag', 'Published fee', `<div class="xl"><select data-f="pk" aria-label="Published fee">${EXK.map(k => opt(k, PK[k][0].replace(/, per hour$/, ' (hourly)'))).join('')}</select><div class="xr2"><input data-f="pmin" type="number" min="0" inputmode="numeric" placeholder="\u00A3 min" aria-label="Lowest fee"><input data-f="pmax" type="number" min="0" inputmode="numeric" placeholder="\u00A3 max" aria-label="Highest fee"></div></div>`)}
 <div class="xfoot"><button type="button" class="xapply" id="xapply">Show results</button><button type="button" class="xrst" id="xreset">Reset filters</button></div>
 </div>`;
   const body = `<main class="hp bpg">${dhead({kicker:'Directory \u00B7 Advanced search', h1:'Data Explorer', lede:`Build your own dataset from ${gb(LIVE.length)} UK law firms: filter, then view as a table or chart, compare firms side by side, save the search or download it as CSV.`})}

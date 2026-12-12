@@ -75,6 +75,7 @@
   if (P.get('sort')) { const [a, b] = P.get('sort').split(':'); if (cmp[a]) { k = a; d = +b || 1; } }
   pg = +P.get('p') || 1;
   sync();
+  if (window.sdAcc) sdAcc();
   fetch(S.data).then(r => r.json()).then(list => {
     D = list.map((r, i) => { const nm = norm(r[1]), h = ' ' + [nm, norm(r[2]), norm(r[3]), norm(r[10]), norm(NATN[r[4]]), norm(r[11])].join(' ') + ' ';
       return {r, i, h, s:tok => tok.reduce((n, t) => n + (nm.startsWith(t) ? 4 : (' ' + nm).includes(' ' + t) ? 3 : nm.includes(t) ? 2 : norm(r[2]) === t ? 5 : norm(r[3]).startsWith(t) ? 1 : 0), 0)}; });

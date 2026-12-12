@@ -160,12 +160,12 @@
     if (e.target.id === 'xg') { grp = e.target.value; draw(); save(); } if (e.target.id === 'xm') { met = e.target.value; draw(); save(); }
   });
   $('xsave').addEventListener('click', () => { const l = store.get(), q = qs(); if (!l.some(s => s.q === q)) l.unshift({n: label(), q}); const ok = store.set(l.slice(0, 12)); const b = $('xsave'); b.textContent = ok ? 'Saved' : 'Can’t save here'; setTimeout(() => { b.textContent = 'Save search'; }, 1800); savedChips(); });
-  $('xsaved').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { const l = store.get(); l.splice(+d.dataset.del, 1); store.set(l); savedChips(); return; } const a = e.target.closest('[data-load]'); if (a) { e.preventDefault(); history.replaceState(null, '', location.pathname + '?' + store.get()[+a.dataset.load].q); load(); run(); } });
+  $('xsaved').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { const l = store.get(); l.splice(+d.dataset.del, 1); store.set(l); savedChips(); return; } const a = e.target.closest('[data-load]'); if (a) { e.preventDefault(); history.replaceState(null, '', location.pathname + '?' + store.get()[+a.dataset.load].q); load(); run(); if (window.sdAcc) sdAcc(); } });
   $('xcsv').addEventListener('click', csv);
   // the top bar searches the explorer; on small screens the sidebar's Filters tab slides in
   if (tq) { tq.addEventListener('input', () => { F.q = tq.value; clearTimeout(tm); tm = setTimeout(run, 250); }); tq.form && tq.form.addEventListener('submit', e => { e.preventDefault(); tq.blur(); }); }
   $('xapply').addEventListener('click', () => { if (window.sdFilters) sdFilters(false); $('xbody').scrollIntoView({block: 'start'}); });
 
-  fetch(C.data).then(r => r.json()).then(rows => { rows.forEach((r, i) => { r._i = i; }); D = rows; load(); run(true); })
+  fetch(C.data).then(r => r.json()).then(rows => { rows.forEach((r, i) => { r._i = i; }); D = rows; load(); run(true); if (window.sdAcc) sdAcc(); })
     .catch(() => { body.innerHTML = '<p class="xempty">The firm data didn’t load. Refresh to try again.</p>'; });
 })();
