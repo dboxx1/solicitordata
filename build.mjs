@@ -290,7 +290,7 @@ const gtop = (L, p, lab) => { const [cur] = secOf(p); const claim = /^(directory
 <nav class="gnav" aria-label="Sections">${SECTIONS.map(([s, subs], i) => `<a href="${L(subs[0][0])}" data-sec aria-controls="sb${i}" aria-expanded="${s === cur}"${s === cur ? ' class="on" aria-current="true"' : ''}>${s}</a>`).join('')}</nav>
 <form class="gsearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="tq">Search law firms</label><input id="tq" name="q" type="search" placeholder="Search firms, numbers, towns or postcodes" autocomplete="off"></form>
 ${lab ? `<button type="button" class="gbtn gctl" data-open="side" aria-controls="side" aria-expanded="false">${esc(lab)}</button>` : ''}${MODEBTN}
-${claim ? `<a class="gcta" href="mailto:${EMAIL}?subject=Claim%20a%20listing">Claim your firm</a>` : `<a class="gcta" href="${L('api/')}">Get the data</a>`}</header>`; };
+${claim ? `<a class="gcta" href="mailto:${EMAIL}?subject=Claim%20a%20listing">Claim your firm</a>` : ''}</header>`; };
 const subnav = (L, p) => { const [cur] = secOf(p); return `<div class="ssubw">${SECTIONS.map(([s, subs], i) => `<nav class="ssub" id="sb${i}" aria-label="${s}"${s === cur ? '' : ' hidden'}>${subLinks(L, p, subs)}</nav>`).join('')}</div>`; };
 const navDrawer = (L, p) => `<div class="navd" id="navd" aria-label="Menu"><div class="ah"><a class="sdmark" href="${L('insights/')}"><span>${NAME}<small>Intelligence</small></span></a><button type="button" class="sclose" data-close aria-label="Close menu">×</button></div>
 <a class="dback" href="${L('')}"><span aria-hidden="true">‹</span> Home</a>
@@ -610,7 +610,7 @@ function insightsPage() {
 <div class="wrap"><div id="dash" class="dash" aria-live="polite"><p class="dload">Loading the dashboard…</p></div></div>
 <div class="wrap ins-w"><h2 class="dsec">Market analysis, UK</h2>
 <div class="insg">${cards.join('')}</div>
-<section class="api" id="data-access"><div><span class="k">Data access</span><h2>Use this data in your own tools</h2><p>${NAME}’s dataset, including the change log, owners, websites and accounts figures, will be available by API and as an MCP server for AI assistants. Ask a question like “which family law firms in Leeds changed owner this year?” and get an answer from live data.</p></div><a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent('Data access: API and MCP')}">Register interest</a></section>
+
 <div class="tip" id="tip" role="status" hidden></div>
 </div></main>`;
   const ld = [{'@context':'https://schema.org', '@type':'Dataset', '@id':SITE + '/insights/#dataset', name:'UK law firm market insights', description:`Market statistics on ${T} UK law firms: formation, ownership and consolidation, size, filing health, websites and social media, practice areas and geography.`, url:SITE + '/insights/', creator:{'@id':ORG_ID}, publisher:{'@id':ORG_ID}, isAccessibleForFree:true, inLanguage:'en-GB', dateModified:ISO, spatialCoverage:{'@type':'Place', name:'United Kingdom'}}];
