@@ -1,0 +1,11 @@
+// Cloudflare Worker that serves the built static site (dist/).
+// Workers Builds: build command `node build.mjs`, deploy command `npx wrangler deploy`.
+{
+  "name": "solicitordata",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

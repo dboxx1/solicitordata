@@ -8,8 +8,8 @@ import { badgeBar, badgeSeal, monogram, BAR, SEAL } from './badge.mjs';
 
 const MODE = process.argv.includes('--preview') ? 'preview' : 'prod';
 const OUT = MODE === 'prod' ? 'dist' : 'preview';
-const SITE = (process.env.SITE_URL || 'https://solicitordata.co.uk').replace(/\/$/, '');
-const NAME = 'SolicitorData', EMAIL = 'hello@solicitordata.co.uk';
+const SITE = (process.env.SITE_URL || 'https://solicitordata.com').replace(/\/$/, '');
+const NAME = 'SolicitorData', EMAIL = 'hello@solicitordata.com';
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const SRC = read('data/source.json');
 const RAW = read('data/firms.json');
@@ -165,6 +165,8 @@ const CHECKS = [
   ['own', 'Owners on record', f => f.own.length ? `${plural(f.own.length, 'person or company', 'people or companies')} with significant control named.` : f.stmt ? 'A statement is filed instead of naming owners.' : 'No people with significant control on record.'],
 ];
 const BADGE_MIN = 5;
+// badges are made for firms whose website we've found: they're the ones that can show one (and it keeps the site under 20,000 files)
+const hasBadge = f => f.sc >= BADGE_MIN && !!f.web;
 const scPill = (sc, long = false) => sc == null ? '<span class="na">\u2014</span>' : `<span class="scp s${sc}" title="${NAME} checks: ${sc} of 6 passed">${long ? `${sc} of 6 passed` : `${sc}/6`}</span>`;
 const BADGE_MONTH = NOW.toLocaleDateString('en-GB', {month:'short', year:'numeric', timeZone:'UTC'});
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -691,10 +693,10 @@ function firmPage(f) {
     main += `<section class="card" id="score"><header><h2 style="font-size:16px">${NAME} checks for ${esc(f.nm)}</h2>${scPill(f.sc, true)}</header>`
       + `<ul class="ckl">${CHECKS.map(([k, label, fact]) => `<li class="${f.ck[k] ? 'cy' : 'cn'}"><i>${f.ck[k] ? TICK : CROSS}</i><div><b>${esc(label)}</b><small>${esc(fact(f))}</small></div><span class="vh">${f.ck[k] ? 'Passed' : 'Not passed'}</span></li>`).join('')}</ul>`
       + `<p class="ckn">Six facts from the Companies House register, checked the same way for every firm. They don\u2019t show whether a firm is authorised to practise. <a href="${L('about/#checks')}">How the checks work</a></p>`
-      + (f.sc >= BADGE_MIN ? `<details class="bdg" id="badge"><summary>Run ${esc(f.nm)}? Get the ${NAME} badge for your site</summary><div class="bdb"><p>Pick a style. The badge links to this page and updates by itself if the checks change.</p>`
+      + (hasBadge(f) ? `<details class="bdg" id="badge"><summary>Run ${esc(f.nm)}? Get the ${NAME} badge for your site</summary><div class="bdb"><p>Pick a style. The badge links to this page and updates by itself if the checks change.</p>`
         + `<div class="bdo" role="radiogroup" aria-label="Badge style"><label class="bdo-bar"><input type="radio" name="bstyle" checked data-code="${esc(cBar)}">${pic(badgeBar(args), '', BAR, 'Bar')}<span>Bar</span></label><label><input type="radio" name="bstyle" data-code="${esc(cSeal)}">${pic(badgeSeal(args), '-seal', SEAL, 'Seal')}<span>Seal</span></label></div>`
         + `<textarea readonly rows="3" aria-label="Badge code" spellcheck="false">${esc(cBar)}</textarea><button type="button" data-copy>Copy code</button></div></details>`
-        : `<p class="ckn">Firms that pass ${BADGE_MIN} or more checks can add the ${NAME} badge to their website.</p>`) + `</section>`; }
+        : f.sc >= BADGE_MIN ? `<p class="ckn">${esc(f.nm)} passes enough checks for the ${NAME} badge. <a href="mailto:${EMAIL}?subject=${encodeURIComponent('Badge: ' + f.nm + ' (' + f.n + ')')}">Tell us its website</a> and we’ll make one.</p>` : `<p class="ckn">Firms that pass ${BADGE_MIN} or more checks can add the ${NAME} badge to their website.</p>`) + `</section>`; }
   // website
   if (W) {
     const soc = Object.entries(W.soc || {}).filter(([k]) => SOCN[k]).sort((a, z) => Object.keys(SOCN).indexOf(a[0]) - Object.keys(SOCN).indexOf(z[0]));
@@ -1329,7 +1331,7 @@ if (MODE === 'preview') {
 for (const t of TOWN_PAGED) put(townPath(t) + 'index.html', townPage(t));
 for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', firmPage(f));
 if (MODE === 'prod') {
-  for (const f of F) if (hasPage(f) && f.sc >= BADGE_MIN) { const a = {brand:f.nm, sc:f.sc, min:BADGE_MIN, month:BADGE_MONTH}; put('badge/' + f.slug + '.svg', badgeBar(a)); put('badge/' + f.slug + '-seal.svg', badgeSeal(a)); }
+  for (const f of F) if (hasPage(f) && hasBadge(f)) { const a = {brand:f.nm, sc:f.sc, min:BADGE_MIN, month:BADGE_MONTH}; put('badge/' + f.slug + '.svg', badgeBar(a)); put('badge/' + f.slug + '-seal.svg', badgeSeal(a)); }
   const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
   put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}/${u}</loc><lastmod>${ISO}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);

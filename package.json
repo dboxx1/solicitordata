@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node build.mjs",
+    "preview": "node build.mjs --preview",
     "pull": "node tools/ch-pull.mjs"
   },
   "dependencies": {
