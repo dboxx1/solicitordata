@@ -80,9 +80,16 @@ const LAWNAME = /\b(SOLICITORS?|LAW|LAWYERS|LEGAL|LLP|ADVOCATES|NOTARIES|ATTORNE
 const NOT_LAW_BODY = /\b(REGULATION AUTHORITY|LAW SOCIETY|LEGAL OMBUDSMAN|BAR COUNCIL|DISCIPLINARY TRIBUNAL)\b/i;
 const ownerName = o => o.kind === 'individual' ? o.name.replace(/\s+/g, ' ') : tc(o.name);
 // charges: lender names tidied for display, and a key that joins spellings of the same lender
-const ORG_HOLDER = /\b(bank|banking|plc|p\.l\.c|limited|ltd|llp|l\.l\.p|lp|finance|financial|capital|funding|lending|lender|credit|council|building society|society|group|holdings?|partners|partnership|securities|leasing|investments?|fund|corporation|company|co\b|n\.?a\.?|ag|s\.?a\.?|gmbh|inc|b\.?v\.?|association|authority|university|college|church|hmrc|commissioners|secretary of state|lloyds|barclays|natwest|hsbc|santander|investec|allica|nucleus|coutts|handelsbanken|oaknorth|shawbrook|aldermore|cynergy|metro|tsb|clydesdale|yorkshire|virgin|close brothers|ultimate|iwoca|funding circle|svb|rbs|royal bank|ulster|danske|aib|bank of ireland|bank of scotland)\b/i; // organisations only: anyone else is a private person and isn't named
-const lenderName = x => tc(String(x).replace(/\s*\((?:as )?(?:security )?(?:agent|trustee)[^)]*\)|,?\s+as\s+(?:security\s+)?(?:agent|trustee)\b.*$/i, '').replace(/\s+/g, ' ').trim()).replace(/\bPlc\b/g, 'plc').replace(/\bLlp\b/g, 'LLP').replace(/\bUk\b/g, 'UK');
-const lenderKey = x => x.toUpperCase().replace(/&/g, ' AND ').replace(/\b(THE|PLC|LIMITED|LTD|LLP|UK|U K|CO|COMPANY)\b/g, '').replace(/[^A-Z0-9]/g, '');
+const ORG_HOLDER = /\b(bank|banking|plc|p\.l\.c|limited|ltd|llp|l\.l\.p|lp|finance|financial|capital|funding|lending|lender|credit|council|building society|society|group|holdings?|partners|securities|leasing|investments?|fund|corporation|company|co\b|n\.?a\.?|ag|s\.?a\.?|gmbh|inc|b\.?v\.?|association|authority|university|college|church|hmrc|commissioners|secretary of state|lloyds|barclays|natwest|hsbc|santander|investec|allica|nucleus|coutts|handelsbanken|oaknorth|shawbrook|aldermore|cynergy|metro|tsb|clydesdale|yorkshire|virgin|close brothers|ultimate|iwoca|funding circle|svb|rbs|royal bank|ulster|danske|aib|bank of ireland|bank of scotland)\b/i; // organisations only: anyone else is a private person and isn't named
+const HOLDER_ROLE = /\b(administrators?|receivers?|liquidators?|executors?|personal representatives?)\b/i;
+const LENDER_FIX = [[/\bHsbc\b/g, 'HSBC'], [/\bTsb\b/g, 'TSB'], [/\bAib\b/g, 'AIB'], [/\bAb\b/g, 'AB'], [/\bPubl\b/g, 'publ'], [/\bLlc\b/g, 'LLC'], [/\bDac\b/g, 'DAC'], [/\bSpv\b/g, 'SPV'], [/\bLp\b/g, 'LP'], [/\bSpg\b/g, 'SPG'], [/\bVfs\b/g, 'VFS'], [/\bSps\b/g, 'SPS'], [/\bScrp\b/g, 'SCRP'], [/\bNpif\b/g, 'NPIF'], [/\bMeif\b/g, 'MEIF'], [/\bBz\b/g, 'BZ'], [/\bPlc\b/g, 'plc'], [/\bLlp\b/g, 'LLP'], [/\bUk\b/g, 'UK'], [/\bLtd\b/g, 'Ltd'], [/\bComapny\b/g, 'Company']];
+const lenderName = x => { let n = String(x).replace(/\s+/g, ' ').trim()
+    .replace(/\s*\((?:trading as|t\/a|company number|crn|registered|as |the funder|on behalf|acting)[^()]*(?:\([^()]*\)[^()]*)*\)?/gi, '')
+    .replace(/,?\s+(?:as|acting)\s+(?:security\s+)?(?:agent|trustee|on behalf|by|for)\b.*$/i, '').replace(/\s+t\/a\s+.*$/i, '')
+    .replace(/\bp\.?\s?l\.?\s?c\.?(?=\s|$)|\bpublic limited company\b/gi, 'plc').replace(/[.,;:\s]+$/, '');
+  n = n.replace(/^the governor and company of the (bank of (?:scotland|ireland))$/i, '$1');
+  n = tc(n); for (const [r, t] of LENDER_FIX) n = n.replace(r, t); return n; };
+const lenderKey = x => x.toUpperCase().replace(/&/g, ' AND ').replace(/\b(THE|PLC|LIMITED|LTD|LLP|UK|CO|COMPANY|COMAPNY|AND)\b/g, '').replace(/[^A-Z0-9]/g, '');
 const CHK = {deb:['Debenture', 'a debenture over the firm\u2019s assets'], prop:['Property', 'a mortgage or legal charge over property'], rent:['Rent deposit', 'a rent deposit for its offices'], debts:['Fees and work in progress', 'a charge over fees owed or work in progress'], cash:['Bank account or deposit', 'a charge over a bank account or deposit'], other:['Other', 'another kind of charge']};
 const chStatus = st => st === 's' ? 'Satisfied' : st === 'p' ? 'Part satisfied' : 'Outstanding';
 const holderTxt = h => { const n = h.filter(Boolean); return n.length ? n.join(', ') : h.length ? 'A private lender (not named)' : 'Not stated'; };
@@ -96,7 +103,7 @@ const F = RAW.map(r => {
   const fee = web && FEESD[r.n] && FEESD[r.n].p ? FEESD[r.n] : null;
   const stmt = (PSC[r.n] || []).find(o => o.statement);
   // registered charges, newest first: {d created, s satisfied, st o/s/p, k kind, h holders (organisations; null = a person, not named)}
-  const chg = ((CHGD[r.n] || {}).c || []).map(([d, s, st, k, h]) => ({d, s, st, k, h:(h || []).map(x => x && ORG_HOLDER.test(x) ? lenderName(x) : null)}));
+  const chg = ((CHGD[r.n] || {}).c || []).map(([d, s, st, k, h]) => ({d, s, st, k, h:(h || []).map(x => x && ORG_HOLDER.test(x) && !HOLDER_ROLE.test(x) ? lenderName(x) : null)}));
   const st = r.st === 'Active' ? (past(r.acc.due) || past(r.cs.due) ? 'od' : 'ok') : /strike off/i.test(r.st) ? 'so' : 'ins';
   const [accL, accR] = accOf(r);
   const ck = {

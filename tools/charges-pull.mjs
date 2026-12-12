@@ -27,8 +27,10 @@ const firms = JSON.parse(fs.readFileSync(path.join(OUT, 'firms.json'), 'utf8'));
 const have = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {};
 
 // organisations only: a holder without one of these words is treated as a private person and not named
-const ORG = /\b(bank|banking|plc|p\.l\.c|limited|ltd|llp|l\.l\.p|lp|finance|financial|capital|funding|lending|lender|credit|council|building society|society|group|holdings?|partners|partnership|securities|leasing|investments?|fund|corporation|company|co\b|n\.?a\.?|ag|s\.?a\.?|gmbh|inc|b\.?v\.?|association|authority|university|college|church|hmrc|commissioners|secretary of state|lloyds|barclays|natwest|hsbc|santander|investec|allica|nucleus|coutts|handelsbanken|oaknorth|shawbrook|aldermore|cynergy|metro|tsb|clydesdale|yorkshire|virgin|close brothers|ultimate|iwoca|funding circle|svb|rbs|royal bank|ulster|danske|aib|bank of ireland|bank of scotland)\b/i;
-const holder = s => { const n = String(s || '').replace(/\s+/g, ' ').trim(); return n && ORG.test(n) ? n : null; };
+const ORG = /\b(bank|banking|plc|p\.l\.c|limited|ltd|llp|l\.l\.p|lp|finance|financial|capital|funding|lending|lender|credit|council|building society|society|group|holdings?|partners|securities|leasing|investments?|fund|corporation|company|co\b|n\.?a\.?|ag|s\.?a\.?|gmbh|inc|b\.?v\.?|association|authority|university|college|church|hmrc|commissioners|secretary of state|lloyds|barclays|natwest|hsbc|santander|investec|allica|nucleus|coutts|handelsbanken|oaknorth|shawbrook|aldermore|cynergy|metro|tsb|clydesdale|yorkshire|virgin|close brothers|ultimate|iwoca|funding circle|svb|rbs|royal bank|ulster|danske|aib|bank of ireland|bank of scotland)\b/i;
+// administrators, receivers, liquidators and executors are named people acting in a role: not named either
+const ROLE = /\b(administrators?|receivers?|liquidators?|executors?|personal representatives?)\b/i;
+const holder = s => { const n = String(s || '').replace(/\s+/g, ' ').trim(); return n && ORG.test(n) && !ROLE.test(n) ? n : null; };
 // kind of charge, from the particulars and the classification
 function kindOf(c) {
   const t = `${c.classification?.description || ''} ${c.particulars?.description || ''} ${c.secured_details?.description || ''}`.toLowerCase();
