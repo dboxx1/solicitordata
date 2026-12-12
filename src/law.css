@@ -761,3 +761,6 @@ tr.rtot th,tr.rtot td{font-weight:600;background:color-mix(in srgb,var(--mute) 8
 .rdl{margin-left:auto}
 .card>header:has(.rdl){display:flex;align-items:center;gap:12px}
 .rsc td:first-child,.rmix td:first-child{text-align:left;white-space:nowrap}
+.ocg{display:grid;grid-template-columns:1fr;gap:18px}
+.rsub{margin:-6px 0 14px;font-size:14px}
+.ocl{margin:0 0 -8px;font:600 13px Inter,sans-serif;color:var(--mute)}

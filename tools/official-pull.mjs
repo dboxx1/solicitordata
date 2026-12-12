@@ -37,7 +37,10 @@ async function sra() {
       if (!res.ok) { log('SRA', k, res.status); continue; }
       const html = await res.text();
       const title = cellText((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || '');
-      pages[k] = {url, title, tables: tables(html)};
+      const t = tables(html), old = prev.sra?.pages?.[k]?.tables || [];
+      // keep months that have dropped off the page: rows are keyed by their first cell, the newest reading wins
+      t.forEach((x, i) => { const o = old[i]; if (o && o.head.join('|') === x.head.join('|')) { const seen = new Set(x.rows.map(r => r[0])); x.rows.push(...o.rows.filter(r => !seen.has(r[0]))); } });
+      pages[k] = {url, title, tables: t};
       log('SRA', k, pages[k].tables.map(t => t.rows.length + ' rows').join(', ') || 'no tables');
     } catch (e) { log('SRA', k, e.message); }
     await new Promise(r => setTimeout(r, 2000));
