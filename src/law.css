@@ -639,3 +639,16 @@
 .dsh .pgc .xbody>:is(.xtw,.tblw,.dp)::before{display:none!important}
 .dsh .pgc .xbody{position:relative;margin-top:calc(var(--s) * 2)}
 .dsh .pgc .xbody::before{content:"";position:absolute;left:calc(-1 * var(--s));right:calc(-1 * var(--s));bottom:100%;height:var(--s);box-sizing:border-box;border-top:1px solid var(--tl);border-bottom:1px solid var(--tl);background:var(--hatch);pointer-events:none;z-index:1}
+/* ---------- portrait strips: between sections that sit side by side ---------- */
+@media(min-width:901px){
+  .dsh .pgc .pb{grid-template-columns:minmax(0,1.45fr) var(--s) minmax(0,1fr)!important}
+  .dsh .pgc .pb>.main{grid-column:1;grid-row:1;box-shadow:none}
+  .dsh .pgc .pb>.side{grid-column:3;grid-row:1;align-self:start}
+  .dsh .pgc .pb::before{content:"";grid-column:2;grid-row:1;align-self:stretch;box-sizing:border-box;border-left:1px solid var(--tl);border-right:1px solid var(--tl);background:var(--hatch)}
+}
+@media(max-width:900px){
+  .dsh .pgc .pb>.side{position:relative;margin-top:var(--s)}
+  .dsh .pgc .pb>.side::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--s);box-sizing:border-box;border-top:1px solid var(--tl);border-bottom:1px solid var(--tl);background:var(--hatch);pointer-events:none;z-index:1}
+}
+.dsh .pgc .ins-w>.dsd{column-gap:var(--s)!important}
+@media(max-width:900px){.dsh .pgc .pb>.side{top:auto}}
