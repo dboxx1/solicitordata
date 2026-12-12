@@ -1,0 +1,133 @@
+/* Theme: neutral greys (white and light grey in light mode, dark greys in dark mode), one typeface,
+   one spacing scale (4 / 8 / 12 / 16 / 20 / 24 / 32 / 48 / 64) and one corner radius (10px, 14px for large panels).
+   Colour is kept for meaning only: status dots and warnings. */
+body{font-size:15px;line-height:1.6;letter-spacing:-.006em}
+h1,h2,h3,.disp{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.025em;line-height:1.12}
+.wrap{max-width:1200px;padding:0 clamp(20px,4vw,40px)}
+::selection{background:var(--soft2)}
+
+/* top bar */
+.nav{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+.nav .wrap{min-height:64px;gap:32px}
+.brand{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:18px;letter-spacing:-.015em;gap:10px}
+.stub{width:26px;height:19px}
+.links{gap:28px;font-size:14px}
+.links a[aria-current=page]{color:var(--ink);font-weight:500}
+.spons{font-size:12.5px;padding:6px 12px;border-radius:var(--r)}
+
+/* controls */
+.btn{height:42px;padding:0 18px;border-radius:var(--r);font-weight:500;font-size:14.5px}
+.search input{border-width:1px;border-radius:var(--r);font-size:15px}
+.search input:focus{border-color:var(--line2);box-shadow:0 0 0 3px var(--soft2)}
+.b1,.b2{min-height:40px;padding:0 14px;border-radius:var(--r);font-weight:500;font-size:14px}
+.b2:hover,.gcard:hover,.mini:hover,.og:hover,.qlinks a:hover,.pager button:hover:not(:disabled),.fchip:hover{border-color:var(--line2)}
+.chip,.bchip{border-radius:var(--r);font-weight:500}
+.mt{border-radius:var(--r);font-weight:500;font-size:11.5px}
+.mt.v{color:var(--ink);border-color:var(--line2)}
+.mt.n,.mt.g,.mt.o{color:var(--mute);border-color:var(--line)}
+.pill{font-size:13px;color:var(--ink2)}
+
+/* brand tiles: neutral, the brand's own icon on top when it loads */
+.mono,.tok{background:var(--soft);color:var(--mute);border:1px solid var(--line);font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em}
+.mono{border-radius:var(--r)}
+.tok{border-radius:var(--r)}
+.mono img,.tok img{background:#fff}
+
+/* cards and panels */
+.card,.glance,.panel,.kpi,.mc,.gcard,.mini,.hpanel{border-radius:var(--r)}
+.card>header,.glance h2{padding:14px 20px}
+.card>p,.kv dt,.kv dd{padding-left:20px;padding-right:20px}
+.kv dt,.kv dd{padding-top:12px;padding-bottom:12px}
+.card>header{background:var(--bg)}
+.glance{background:var(--bg)}
+.kv .yes{color:var(--ink);font-weight:500}
+.tpv i,.rk .rv i{color:var(--ink)}
+.stars{color:var(--line2)}
+.stars i{color:var(--ink)}
+.ck{background:var(--soft);color:var(--ink2);border-color:var(--line);font-weight:500}
+.note{color:var(--mute)}
+
+/* page heads */
+.gh{padding:clamp(40px,5vw,64px) 0 16px}
+.gh h1,.ph h1{font-size:clamp(30px,3.8vw,44px)}
+.ph .mono{width:72px;height:72px;border-radius:var(--r);font-size:22px}
+.ph{padding-bottom:40px}
+.rel{margin-top:48px}
+.rel h2{font-size:20px}
+.mini{padding:14px}
+
+/* home */
+.hhero{padding:clamp(48px,6vw,80px) 0 clamp(40px,5vw,64px)}
+.hhero h1{font-size:clamp(32px,4.4vw,52px);letter-spacing:-.035em;max-width:16ch}
+.hhero .lede{font-size:17px;color:var(--mute);margin-top:18px}
+.hsearch{margin-top:28px}
+.hsearch .btn{height:52px}
+.hsearch .search input{height:52px}
+.qlinks{gap:8px;margin-top:16px}
+.qlinks a{border-radius:var(--r);height:34px;font-size:13.5px}
+.hpanel{padding:24px;background:var(--soft);border-color:var(--line)}
+.hpanel .k,.mc .k{color:var(--mute);font-weight:500;letter-spacing:.08em}
+.hpanel .nums b,.nums b,.kpi b{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.03em}
+.hpanel .nums b{font-size:30px}
+.mz{padding:clamp(40px,5vw,56px) 0 clamp(48px,6vw,72px)}
+.mcols,.mcol{gap:20px}
+.mc{padding:24px 24px 20px}
+.mc header{margin-bottom:14px}
+.mc h2{font-size:18px;letter-spacing:-.02em}
+.rk li{padding:10px 0;font-size:14px}
+.rk .nm{font-weight:500}
+.mc .more{margin-top:14px;font-weight:500;color:var(--ink2)}
+.og{padding:12px 14px;border-radius:var(--r)}
+.og b{font-weight:500}
+.bar{background:var(--soft2)}
+.bar i{background:var(--ink2)}
+.mc.sp,.sad{background:var(--soft);border-color:var(--line)}
+.mc.sp .more,.sad span{color:var(--ink)}
+.data .wrap{padding-block:clamp(48px,6vw,80px)}
+.foot2{padding:48px 0 16px}
+.foot2 .wrap{gap:32px}
+
+/* directory app */
+.appx>.aside{background:var(--bg)}
+.ah{padding:20px 20px 14px}
+.anav{padding:4px 12px 16px;gap:2px}
+.anav a{padding:8px 10px;font-size:14px}
+.anav a[aria-current=page]{background:var(--soft2);font-weight:500}
+.sh{padding:18px 20px 8px}
+.fg{padding:14px 20px 16px}
+.fg .nh{font-weight:500;letter-spacing:.07em;font-size:11px}
+.opt{font-size:13.5px;padding:5px 8px;margin:0 -8px}
+.sad{margin:16px 20px}
+.afoot{padding:14px 20px}
+.atop{padding:12px clamp(16px,2.4vw,32px);min-height:66px}
+.acontent{padding:28px clamp(16px,2.4vw,32px) 48px}
+.ahead h1{font-size:26px}
+.ahead p{margin:6px 0 20px}
+.kpis{gap:16px;margin-bottom:20px}
+.kpi{padding:18px 20px}
+.kpi b{font-size:26px}
+.tb{padding:14px 20px;min-height:62px}
+.dt th{font-weight:500;font-size:11px;letter-spacing:.06em;background:var(--soft)}
+.dt th button{padding:12px 16px}
+.dt th:not(:has(button)){padding:12px 16px}
+.dt td{padding:13px 16px}
+.dt tbody tr:hover{background:var(--soft)}
+.dt .mono{width:34px;height:34px;border-radius:var(--r);font-size:12px}
+.bn{font-weight:500;font-size:14.5px}
+.app .dt th{top:66px}
+.pf{padding:14px 20px}
+.pager button{border-radius:var(--r)}
+.fchip{border-radius:var(--r)}
+.tsel select,.fg select{border-radius:var(--r)}
+.afooter{padding-top:24px}
+
+/* dark mode: page canvas darkest, surfaces a step lighter */
+:root[data-mode=dark] .mono img,:root[data-mode=dark] .tok img{background:#f4f4f5}
+
+@media(max-width:980px){.acontent{padding:20px 16px 40px}.atop{padding:10px 16px}}
+@media(max-width:720px){.dt tr{padding:14px 16px}.mc{padding:20px 20px 16px}}
+.kv{grid-template-columns:11.5em minmax(0,1fr)}
+.c-co .co{font-size:14px;color:var(--ink2)}
+.spon,.ad{background:var(--soft);border-color:var(--line)}
+.spon a,.ad .go{color:var(--ink)}
+@media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr)}}
