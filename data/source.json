@@ -14,5 +14,7 @@
     "Accounts_Bulk_Data-2026-12-11.zip",
     "Accounts_Bulk_Data-2026-12-12.zip"
   ],
-  "firmsWithAccounts": 370
+  "firmsWithAccounts": 370,
+  "webCrawled": "2026-12-12T10:16:37.772Z",
+  "firmsWithWebsite": 3171
 }
