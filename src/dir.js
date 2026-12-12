@@ -30,7 +30,7 @@
   };
   const cmp = {rank:(a, b) => a.i - b.i, name:(a, b) => a.r[1].localeCompare(b.r[1]), t:(a, b) => (a.r[5] || '9').localeCompare(b.r[5] || '9'), sc:(a, b) => a.r[6] - b.r[6] || b.i - a.i, town:(a, b) => (a.r[3] || '~').localeCompare(b.r[3] || '~') || a.i - b.i};
   const pill = sc => `<span class="scp s${sc}" title="SolicitorData checks: ${sc} of 6 passed">${sc}/6</span>`;
-  const tr = ({r}) => { const link = r[0] ? url(r[0]) : '', y = r[5] ? r[5].slice(0, 4) : '', a = Math.floor(years(r[5])), s = STL[r[7]] || STL.ok;
+  const tr = ({r}) => { const link = r[0] ? url(r[0]) : S.dyn ? S.dyn + r[2] : '', y = r[5] ? r[5].slice(0, 4) : '', a = Math.floor(years(r[5])), s = STL[r[7]] || STL.ok;
     return `<tr${link ? ` data-href="${link}"` : ''}><td class="c-b"><div class="bc"><span class="mono${mono(r[1]).length > 3 ? ' m4' : ''}">${esc(mono(r[1]))}${r[12] ? `<img src="${esc(r[12])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth<24){this.remove()}else{this.parentNode.classList.add('hf')}" onerror="this.remove()">` : ''}</span><div>${link ? `<a class="bn" href="${link}">${esc(r[1])}</a>` : `<span class="bn">${esc(r[1])}</span>`}<span class="dom">${r[15] ? esc(r[15]) + ' \u00B7 ' : ''}${esc(r[2])}${r[15] ? '' : ' \u00B7 ' + (r[9] === 'L' ? 'LLP' : 'Company')}</span></div></div></td>`
       + `<td class="c-rg">${r[3] ? esc(r[3]) : '<span class="na">—</span>'}<small>${esc(r[10] || NATN[r[4]])}</small></td>`
       + `<td class="c-yr">${y ? y + `<small>${a < 1 ? 'Under a year' : a + (a === 1 ? ' year' : ' years')}</small>` : '<span class="na">—</span>'}</td>`

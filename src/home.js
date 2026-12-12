@@ -22,7 +22,7 @@
         + '<li id="hs-' + items.length + '" role="option" class="all" data-i="' + items.length + '">' + (items.length ? 'See all results for' : 'No firm found. Search the directory for') + ' <b>“' + esc(q.value.trim()) + '”</b> →</li>';
       sel = -1; paint(); ul.hidden = false; q.setAttribute('aria-expanded', 'true');
     };
-    const pick = i => { const r = items[i]; if (r && r[0]) location.href = f.dataset.firm + r[0] + f.dataset.end; else go(r ? r[1] : q.value.trim()); };
+    const pick = i => { const r = items[i]; if (r && r[0]) location.href = f.dataset.firm + r[0] + f.dataset.end; else if (r && f.dataset.dyn) location.href = f.dataset.dyn + r[2]; else go(r ? r[1] : q.value.trim()); };
     q.addEventListener('focus', load); q.addEventListener('input', run);
     q.addEventListener('keydown', e => { if (ul.hidden) return; const n = ul.children.length; if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % n; paint(); } else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + n) % n; paint(); } else if (e.key === 'Enter' && sel >= 0) { e.preventDefault(); pick(sel); } else if (e.key === 'Escape') close(); });
     ul.addEventListener('mousedown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); pick(+li.dataset.i); } });
