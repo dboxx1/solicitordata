@@ -1,0 +1,8 @@
+{
+  "companies": "BasicCompanyDataAsOneFile-2026-12-11.zip",
+  "companiesPulled": "2026-12-12T09:21:31.892Z",
+  "firms": 13785,
+  "psc": "persons-with-significant-control-snapshot-2026-12-12.zip",
+  "pscPulled": "2026-12-12T09:23:54.127Z",
+  "firmsWithOwners": 13709
+}
