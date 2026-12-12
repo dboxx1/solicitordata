@@ -40,7 +40,7 @@
         ['Offices listed', W.pcs && W.pcs.length ? `${plural(W.pcs.length, 'postcode')}: ${W.pcs.slice(0, 8).map(esc).join(', ')}` : ''],
         ['Careers page', W.careers ? `<a href="${esc(W.careers)}" rel="nofollow noopener" target="_blank">Open ↗</a>` : ''],
       ]) + (W.areas && W.areas.length ? `<div class="chips"><span class="mute" style="font-size:13px;width:100%">Practice areas named on the site</span>${W.areas.map(a => `<span class="chip">${esc(C.areas[a] || a)}</span>`).join('')}</div>` : '')
-        + (soc.length ? `<ul class="socl">${soc.map(([k, u]) => `<li><span class="tok si">${k === 'li' ? '<b class="lin">in</b>' : `<i class="bi bi-${({fb:'facebook', x:'x', ig:'instagram', yt:'youtube', tt:'tiktok'})[k]}"></i>`}</span><div><a href="${esc(u)}" rel="nofollow noopener" target="_blank">${esc(C.soc[k])}</a></div></li>`).join('')}</ul>` : '')
+        + (soc.length ? `<ul class="socl">${soc.map(([k, u]) => `<li><div><a href="${esc(u)}" rel="nofollow noopener" target="_blank">${esc(C.soc[k])}</a></div></li>`).join('')}</ul>` : '')
         + `<p class="note">Found because the site shows company number ${esc(f.n)}, or its registered office with its name.</p>`);
     }
     if (f.fee && f.fee.p && W) {

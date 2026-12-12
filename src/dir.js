@@ -2,7 +2,7 @@
 // Row: [slug, name, number, town, nation, incorporated, checks, status, accounts rank, type, postcode, extra search text, icon, practice areas, employees, website, publishes prices (1), region]
 (() => {
   const S = window.SD || {}, $ = id => document.getElementById(id);
-  const rows = $('rows'), cnt = $('cnt'), showing = $('showing'), pager = $('pager'), q = $('q'), fs = $('fs'), chips = $('chips'), fcount = $('fcount'), side = $('side');
+  const rows = $('rows'), cnt = $('cnt'), showing = $('showing'), pager = $('pager'), q = $('q'), fs = $('fs'), chips = $('chips'), fcount = $('fcount'), side = $('dfilt') || $('side');
   const NATN = {E:'England', S:'Scotland', W:'Wales', N:'Northern Ireland'};
   const STL = {ok:['', 'Active'], od:[' warn', 'Filings overdue'], so:[' warn', 'Strike-off proposed']};
   const ACC = ['Dormant or none', 'Micro-entity', 'Small', 'Small', 'Medium', 'Full', 'Group'];

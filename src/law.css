@@ -334,3 +334,58 @@
 .xcmp th[scope=col] .xrm{display:inline}
 .dsh>.aside{border-right:1px solid rgba(255,255,255,.06)}
 .dtop{padding-top:calc(var(--s) + 6px)}
+/* directory inside the dashboard shell */
+.dirf{padding:0;gap:0}
+.dirf .xfh{padding:14px 16px;border-bottom:1px solid var(--line)}
+.dirf .fg:last-of-type{border-bottom:0}
+.dirf .xapply{margin:12px 16px 16px}
+.dirp{background:var(--bg);border:1px solid light-dark(#e4e4e7,#2b2b30);border-radius:calc(var(--r) * 2);overflow:visible}
+.dsrch{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dsrch .search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:var(--r);padding:0 12px;height:42px;background:var(--bg)}
+.dsrch .search svg{width:18px;height:18px;color:var(--mute);flex:none}
+.dsrch .search input{flex:1;min-width:0;border:0;outline:0;background:none;font:400 15px Inter,sans-serif;color:var(--ink)}
+.dsrch .xfb{flex:none}
+.dsrch .xfb b{margin-left:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:11px;display:inline-grid;place-items:center}
+.dirp .dt th{top:61px}
+@media(max-width:1024px){.dsrch .xfb{display:inline-flex;align-items:center;height:42px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);font:500 14px Inter,sans-serif;color:var(--ink)}}
+@media(max-width:1024px){.dirf .xfh{padding-top:18px}}
+/* ---------- one spacing system: --s is the gutter, the gap and the card padding everywhere ---------- */
+.bpg>.dtop{padding-top:var(--s)}
+.bpg>.ins-w,.bpg>.xp{padding-top:var(--s)}
+.dhd{gap:12px var(--s)}
+.kpis{gap:var(--s);margin-top:var(--s)}
+.kpi{padding:18px var(--s)}
+.xtiles{gap:var(--s)}
+.xtile{display:flex;flex-direction:column;gap:4px;padding:18px var(--s)}
+.dgrid,.dsgrid,.pcols,.dsd{gap:var(--s)}
+.dgrid{margin-top:var(--s)}
+/* cards: one look, white header, 16px titles, --s padding */
+.card>header{background:var(--bg)}
+.card>header h2{font-size:16px!important}
+.dp,.ic,.dscard,.mc{padding:var(--s)}
+.dp h2,.ic h2,.dscard h2{font-size:16px;font-weight:600;margin:0 0 14px}
+.ic h2{margin:0}
+.ic .lead{margin:12px 0 var(--s)}
+.dp .src,.ic .src{margin-top:var(--s);padding-top:14px}
+.ins-w>.card>p,.idxnow p,.dsp{padding-left:var(--s);padding-right:var(--s)}
+.confs{padding:var(--s)}
+/* tables sit edge to edge in their card, with the first and last columns lined up with the card's text */
+.dp .tblw,.ic .tblw{margin-left:calc(-1 * var(--s));margin-right:calc(-1 * var(--s))}
+.card .tbl.lawt th:first-child,.card .tbl.lawt td:first-child,.dp .tbl.lawt th:first-child,.dp .tbl.lawt td:first-child,.ic .tbl.lawt th:first-child,.ic .tbl.lawt td:first-child,.xtw .tbl th:first-child,.xtw .tbl td:first-child,.dirp .dt th:first-child,.dirp .dt td:first-child{padding-left:var(--s)}
+.card .tbl.lawt th:last-child,.card .tbl.lawt td:last-child,.dp .tbl.lawt th:last-child,.dp .tbl.lawt td:last-child,.ic .tbl.lawt th:last-child,.ic .tbl.lawt td:last-child,.xtw .tbl th:last-child,.xtw .tbl td:last-child,.dirp .dt th:last-child,.dirp .dt td:last-child{padding-right:var(--s)}
+/* filter panels */
+.xf{padding:var(--s);gap:16px}
+.dirf{padding:0;gap:0}
+.dirf .xfh{padding:16px var(--s)}
+.dirf .fg{padding:14px var(--s)}
+.dirf .xapply{margin:16px var(--s) var(--s)}
+.dsrch,.dirp .tb,.dirp .pf{padding-left:var(--s);padding-right:var(--s)}
+.xbar{margin-bottom:var(--s)}
+.xsaved{margin-bottom:var(--s)}
+/* lists without badges */
+.rk li{gap:12px}
+.dsh .sgrp a{gap:0}
+.socl li{padding-left:var(--s)}
+.dp .yc figcaption,.ic .yc figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dsrch .xfb{width:auto;min-width:0;gap:6px}
+.dsrch .xfb b[hidden]{display:none}
