@@ -622,3 +622,20 @@
 .dsh .pgc .pn{padding:var(--s) 0;border-top:0}
 .dsh .pgc :is(.wrap:not(.dtop),.tfull)>.dsec+*:not(:first-child){margin-top:0!important}
 .dsh .pgc :is(.wrap:not(.dtop),.tfull)>.dsec+*:not(:first-child)::before{display:none!important}
+/* ---------- the hatched strip separates every section ---------- */
+/* page header -> first data; explorer controls -> results; each section on a profile page */
+.dsh .pgc :is(.dtop>.kpis,.dash>.kpis:first-child,.xbody>:is(.xtw,.tblw,.dp),.pb>:is(.main,.side)>.card:not(:first-child)){position:relative;margin-top:var(--s)!important}
+.dsh .pgc :is(.dtop>.kpis,.dash>.kpis:first-child,.xbody>:is(.xtw,.tblw,.dp),.pb>:is(.main,.side)>.card:not(:first-child))::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--s);box-sizing:border-box;border-top:1px solid var(--tl);border-bottom:1px solid var(--tl);background:var(--hatch);pointer-events:none;z-index:1}
+.dsh .pgc .xbody>.dp{margin-left:calc(-1 * var(--s))!important;margin-right:calc(-1 * var(--s))!important}
+.dsh .pgc .xbar{margin-bottom:0!important}
+.dsh .pgc .xsaved:not([hidden]){margin:var(--s) 0 0!important}
+/* dataset pages: each block is its own section, so the rows sit on strips */
+.dsh .pgc .ins-w>.dsd{row-gap:var(--s)!important;border-top:1px solid var(--tl)}
+.dsh .pgc .ins-w>.dsd>*{box-shadow:0 0 0 1px var(--tl)!important}
+/* header text keeps a full unit of space before the strip that opens the data */
+.dsh .pgc :is(.dtop>.kpis,.dash>.kpis:first-child){margin-top:calc(var(--s) * 2)!important}
+/* explorer: the strip sits on the results wrapper (the table scrolls sideways, so it can't carry it) */
+.dsh .pgc .xbody>:is(.xtw,.tblw,.dp){margin-top:0!important}
+.dsh .pgc .xbody>:is(.xtw,.tblw,.dp)::before{display:none!important}
+.dsh .pgc .xbody{position:relative;margin-top:calc(var(--s) * 2)}
+.dsh .pgc .xbody::before{content:"";position:absolute;left:calc(-1 * var(--s));right:calc(-1 * var(--s));bottom:100%;height:var(--s);box-sizing:border-box;border-top:1px solid var(--tl);border-bottom:1px solid var(--tl);background:var(--hatch);pointer-events:none;z-index:1}
