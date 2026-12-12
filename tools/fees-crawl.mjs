@@ -179,6 +179,14 @@ const firstSvc = (...texts) => { for (const t of texts) { if (!t) continue; cons
     if (hits.length === 2 && hits.includes('prob') && hits.includes('wills')) return null;
     return pos[0][0]; } }
   return null; };
+// A value band from the row or column label (or the words before the fee): "£250,001 to £500,000", "Up to £10,000",
+// "Estates over £1m". Only amounts at or above min count, so the fee itself is never read as a band.
+function bandOf(bandTxt, min, v, hi) {
+  const vals = [...amounts(bandTxt).map(x => x.v), ...[...bandTxt.matchAll(/(?<![£\d,.])(\d{1,3}(?:,\d{3}){1,2})(?![\d,])/g)].map(m => +m[1].replace(/,/g, ''))].filter(x => x >= min && x !== v && x !== hi).filter((x, i, a) => a.indexOf(x) === i).slice(-2);
+  if (vals.length === 2) return [Math.min(...vals), Math.max(...vals)];
+  if (vals.length === 1) return /over|above|more than|exceed|greater|\d\s?(k|m|million)?\s?\+|plus\b|and above|from £/i.test(bandTxt) && !/up to|under|below|less than|not exceed|max/i.test(bandTxt) ? [vals[0], 1e9] : [0, vals[0]];
+  return null;
+}
 function classify(it, pageVat) {
   const {v, hi, label, pre, before, tail, s, ctx, colVat} = it;
   if (process.env.FDEBUG) DBG = `[${label.slice(-45)}|£|${tail.slice(0, 25)}] row=${ctx.row.slice(0, 40)} col=${ctx.col.slice(0, 30)} h=${(ctx.heads[0] || '').slice(0, 40)}`;
@@ -221,16 +229,18 @@ function classify(it, pageVat) {
     const lease = /leasehold/i.test(t2) && !/freehold (or|and|\/) leasehold|leasehold (or|and|\/) freehold/i.test(t2);
     key = 'conv.' + sub + (lease && /^(p|s|ps)$/.test(sub) ? 'l' : '');
     const bandTxt = ctx.row || ctx.col ? [ctx.row, ctx.col].join(' | ') : pre;
-    const vals = [...amounts(bandTxt).map(x => x.v), ...[...bandTxt.matchAll(/(?<![£\d,.])(\d{1,3}(?:,\d{3}){1,2})(?![\d,])/g)].map(m => +m[1].replace(/,/g, ''))].filter(x => x >= 20000).filter((x, i, a) => a.indexOf(x) === i).slice(-2);
-    let band = null;
-    if (vals.length === 2) band = [Math.min(...vals), Math.max(...vals)];
-    else if (vals.length === 1) band = /over|above|more than|exceed|greater|\d\s?(k|m|million)?\s?\+|plus\b|and above|from £/i.test(bandTxt) && !/up to|under|below|less than|not exceed|max/i.test(bandTxt) ? [vals[0], 1e9] : [0, vals[0]];
+    const band = bandOf(bandTxt, 20000, v, hi);
     if (key.startsWith('conv.ps')) return [chk(key.replace('ps', 'p'), ex(v), ex(hi), vat, band), chk(key.replace('ps', 's'), ex(v), ex(hi), vat, band)].filter(Boolean);
     return chk(key, ex(v), ex(hi), vat, band);
   }
   if (svc === 'prob') {
     const g = /grant only|grant of probate only|obtain(ing)? (the |a )?grant|grant (of probate )?(application|only)|application for (the |a )?grant|apply(ing)? for (the |a )?(grant|probate)|probate application/i.test(all), f = /full (estate |probate )?(administration|service)|complete (estate )?administration|full probate|whole estate|entire estate|administration of the (whole |entire )?estate|estate administration service/i.test(all);
-    return chk(g && !f ? 'prob.g' : f && !g ? 'prob.f' : 'prob.x', ex(v), ex(hi), vat);
+    const bt = ctx.row || ctx.col ? [ctx.row, ctx.col].join(' | ') : /estate/i.test(pre) ? pre : '';
+    return chk(g && !f ? 'prob.g' : f && !g ? 'prob.f' : 'prob.x', ex(v), ex(hi), vat, bt ? bandOf(bt, 10000, v, hi) : null);
+  }
+  if (svc === 'debt') { // fees by the size of the debt: "Debts up to £5,000", "Claims of £10,001 to £25,000"
+    const bt = ctx.row || ctx.col ? [ctx.row, ctx.col].join(' | ') : /(debts?|claims?|sums?|invoices?|owed)\b/i.test(pre) ? pre : '';
+    return chk('debt', ex(v), ex(hi), vat, bt && /£|\d,\d{3}/.test(bt) ? bandOf(bt, 100, v, hi) : null);
   }
   if (svc === 'wills' || svc === 'lpa') return chk(svc + (/mirror|joint|couple|pair|two (wills|lpas|lasting)|both|each of you|per couple/i.test([label, ctx.row, ctx.col, ctx.cap, pre, ctx.heads[0]].join(' ')) ? '.m' : '.s'), ex(v), ex(hi), vat);
   return chk(svc, ex(v), ex(hi), vat);
@@ -253,10 +263,11 @@ export function summarise(items, urls) {
     if (l.length >= 3) { const v = l.map(x => x.v).sort((a, z) => a - z), m = v[v.length >> 1]; l = l.filter(x => x.v >= m * 0.4 && x.hi <= m * 4); if (!l.length) continue; }
     const vats = l.map(x => x.vat).filter(x => x !== '?'), vat = vats.length ? (vats.filter(x => x === 'ex').length >= vats.length / 2 ? 'ex' : 'inc') : '?';
     const r = {lo: Math.min(...l.map(x => x.v)), hi: Math.max(...l.map(x => x.hi)), n: l.length, vat, pg: l[0].pg ?? 0};
-    const banded = l.filter(x => x.band && x.band[0] <= 250000 && x.band[1] >= 250000);
+    const banded = k.startsWith('conv.') ? l.filter(x => x.band && x.band[0] <= 250000 && x.band[1] >= 250000) : [];
     if (banded.length) r.b250 = Math.min(...banded.map(x => x.v));
-    // conveyancing: keep the firm's fee table by property price, so a fee can be looked up for any price
-    if (k.startsWith('conv.')) { const tb = {}; for (const x of l) if (x.band) { const id = x.band[0] + '-' + x.band[1]; tb[id] = Math.min(tb[id] ?? 1e9, x.v); }
+    // conveyancing, probate and debt recovery: keep the firm's fee table by property price, estate value or debt
+    // size, so a fee can be looked up for any value
+    if (/^(conv\.|prob\.|debt$)/.test(k)) { const tb = {}; for (const x of l) if (x.band) { const id = x.band[0] + '-' + x.band[1]; tb[id] = Math.min(tb[id] ?? 1e9, x.v); }
       const rows = Object.entries(tb).map(([id, v]) => [...id.split('-').map(Number), v]).sort((a, z) => a[0] - z[0] || a[1] - z[1]);
       if (rows.length >= 2 && rows.length <= 30) r.bands = rows.map(([a, b, v]) => [a, b >= 1e9 ? null : b, Math.round(v)]); }
     p[k] = r;
