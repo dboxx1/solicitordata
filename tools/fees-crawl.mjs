@@ -291,13 +291,15 @@ else if (opt('--parse')) {
   const fees = fs.existsSync(FEES) ? JSON.parse(fs.readFileSync(FEES, 'utf8')) : {};
   const events = [], ev = (n, t, a, b) => events.push(Object.fromEntries(Object.entries({d: TODAY, n, t, a, b}).filter(([, v]) => v !== undefined && v !== '')));
   const WATCH = ['conv.p', 'conv.s', 'prob.g', 'prob.f', 'wills.s', 'hr.p'];
+  // the first run is a baseline, not news; RESET=1 re-reads without logging changes (after the reader itself changes)
+  const quiet = !Object.values(fees).some(x => x.p) || process.env.RESET === '1';
   for (const f of fs.readdirSync(opt('--merge'), {recursive: true})) {
     if (!/fees-\d+\.json$/.test(String(f))) continue;
     for (const [n, r] of Object.entries(JSON.parse(fs.readFileSync(path.join(opt('--merge'), String(f)), 'utf8')))) {
       const o = fees[n];
       if (r.err && o) { fees[n] = {...o, err: r.err, errAt: TODAY}; continue; }
-      if (r.p && !(o && o.p)) ev(n, 'prices-found', undefined, Object.keys(r.p).length);
-      if (r.p && o && o.p) for (const k of WATCH) {
+      if (!quiet && r.p && !(o && o.p)) ev(n, 'prices-found', undefined, Object.keys(r.p).length);
+      if (!quiet && r.p && o && o.p) for (const k of WATCH) {
         const a = o.p[k] && (o.p[k].b250 ?? o.p[k].lo), b = r.p[k] && (r.p[k].b250 ?? r.p[k].lo);
         if (a && b && Math.abs(b - a) / a >= 0.03 && (o.p[k].b250 != null) === (r.p[k].b250 != null)) ev(n, 'price-changed', k + ' ' + a, String(b));
       }

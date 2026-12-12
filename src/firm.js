@@ -9,6 +9,8 @@
   const shortD = d => D(d).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
   const today = new Date().toISOString().slice(0, 10), past = d => d && d < today;
   const plural = (v, a, b = a + 's') => `${gb(v)} ${v === 1 ? a : b}`;
+  const gbp = v => '£' + gb(Math.round(v));
+  const pageName = u => { try { const p = decodeURIComponent(new URL(u).pathname).replace(/\/$/, '').split('/').pop().replace(/\.(html?|php|aspx?)$/i, '').replace(/[-_]+/g, ' ').trim(); return p ? p.charAt(0).toUpperCase() + p.slice(1, 40) : 'Price page'; } catch { return 'Price page'; } };
   const money = v => { if (v == null) return ''; const a = Math.abs(v), s = v < 0 ? '−' : ''; return s + '£' + (a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'm' : a >= 1e3 ? Math.round(a / 1e3) + 'k' : gb(a)); };
   const kv = rows => '<dl class="kv">' + rows.filter(r => r[1]).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('') + '</dl>';
   const STL = {ok:['', 'Active'], od:[' warn', 'Filings overdue'], so:[' warn', 'Strike-off proposed']};
@@ -41,6 +43,12 @@
         + (soc.length ? `<ul class="socl">${soc.map(([k, u]) => `<li><span class="tok si">${k === 'li' ? '<b class="lin">in</b>' : `<i class="bi bi-${({fb:'facebook', x:'x', ig:'instagram', yt:'youtube', tt:'tiktok'})[k]}"></i>`}</span><div><a href="${esc(u)}" rel="nofollow noopener" target="_blank">${esc(C.soc[k])}</a></div></li>`).join('')}</ul>` : '')
         + `<p class="note">Found because the site shows company number ${esc(f.n)}, or its registered office with its name.</p>`);
     }
+    if (f.fee && f.fee.p && W) {
+      const keys = Object.keys(C.pk).filter(k => f.fee.p[k]), pgs = [...new Set(keys.map(k => f.fee.p[k][2]))];
+      main += card('prices', `${esc(f.nm)}’s published prices`, `<span class="mute" style="font-size:13px">Read ${esc(shortD(f.fee.at))}</span>`, kv(keys.map(k => { const [lo, hi, , b250] = f.fee.p[k];
+        return [C.pk[k], `${lo === hi ? '' : 'From '}${gbp(lo)}${k.startsWith('hr.') ? ' an hour' : ''} <span class="mute">+ VAT</span>${b250 != null ? ` <span class="mute">· ${gbp(b250)} for a £250,000 home</span>` : ''}${C.pmed[k] ? ` <a class="cmp" href="${C.pricing}">UK median ${gbp(C.pmed[k])}</a>` : ''}`]; }))
+        + `<p class="note">As published on ${esc(W.host)}: ${pgs.map(i => f.fee.pages[i] ? `<a href="${esc(f.fee.pages[i])}" rel="nofollow noopener" target="_blank">${esc(pageName(f.fee.pages[i]))} ↗</a>` : '').filter(Boolean).join(', ')}. Shown before VAT and without third-party costs such as searches, Land Registry or court fees. What’s included varies, so check the firm’s own page.</p>`);
+    }
     if (f.fin && f.fin.length) {
       const cols = [['emp', 'Employees', gb], ['turn', 'Turnover', money], ['profit', 'Profit', money], ['net', 'Net assets', money], ['cash', 'Cash', money]].filter(([k]) => f.fin.some(r => r[k] != null));
       main += card('money', `${esc(f.nm)} accounts`, '<span class="mute" style="font-size:13px">From filed accounts</span>', `<div class="tblw"><table class="tbl lawt fin"><thead><tr><th>Year to</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${[...f.fin].reverse().map(r => `<tr><td>${esc(shortD(r.d))}</td>${cols.map(([k, , fm]) => `<td>${r[k] != null ? fm(r[k]) : '<span class="na">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Read from the accounts filed at Companies House.</p>`);
@@ -60,8 +68,8 @@
     const glance = [...(W ? [['Website', `<a href="${esc(W.url)}" rel="nofollow noopener" target="_blank">${esc(W.host)}</a>`]] : []), ['Company number', `<a href="${ch}" rel="nofollow noopener" target="_blank">${esc(f.n)}</a>`], ['Type', esc(f.t)], ['Town', f.town && C.town[f.town] ? `<a href="${C.town[f.town]}">${esc(f.town)}</a>` : esc(f.town || '—')], W && W.sra ? ['SRA number', esc(W.sra)] : ['Nation', esc(f.nat)], ['Accounts', esc(f.acc[0])]];
     const stats = [f.inc && [f.inc.slice(0, 4), 'Founded'], [`${f.sc}/6`, 'Checks passed'], f.emp != null ? [gb(f.emp), 'Employees'] : [String((f.own || []).length), 'Owners named'], f.yrs != null && [String(f.yrs), f.yrs === 1 ? 'Year trading' : 'Years trading']].filter(Boolean);
     const sk = {ok:'Active on Companies House', od:'Active, filings overdue', so:'Proposal to strike off'}[f.sk] || f.st;
-    const nav = ['overview', 'score', 'web', 'money', 'company', 'owners', 'regulator'].filter(id => main.includes(`id="${id}"`));
-    const LBL = {overview:'Overview', score:'Checks', web:'Website', money:'Accounts', company:'Company', owners:'Owners', regulator:'Regulator'};
+    const nav = ['overview', 'score', 'web', 'prices', 'money', 'company', 'owners', 'regulator'].filter(id => main.includes(`id="${id}"`));
+    const LBL = {overview:'Overview', score:'Checks', web:'Website', prices:'Prices', money:'Accounts', company:'Company', owners:'Owners', regulator:'Regulator'};
     root.innerHTML = `<header class="phero bhero hb" id="top"><div class="bgrid" aria-hidden="true"></div><div class="wrap"><div class="bh"><div class="bhl"><p class="pk"><i class="k-${f.sk === 'ok' ? 'ok' : f.sk}"></i>${esc(sk)}</p><div class="idb">${mono}<div><h1>${esc(f.nm)}</h1><div class="sub">${[f.llp ? 'LLP' : 'Law firm', f.town, f.inc && 'since ' + f.inc.slice(0, 4)].filter(Boolean).map(esc).join(' · ')}</div></div></div>`
       + `<p class="abt">${esc(f.llp ? `Limited liability partnership registered in ${f.nat}.` : `Law firm at Companies House, based in ${f.town || f.nat}.`)}</p><div class="acts">${W ? `<a class="b1" href="${esc(W.url)}" rel="nofollow noopener" target="_blank">Visit ${esc(W.host)} ↗</a>` : `<a class="b1" href="${ch}" rel="nofollow noopener" target="_blank">View on Companies House ↗</a>`}<a class="b2" href="${reg[1]}" rel="noopener" target="_blank">Check the regulator ↗</a></div></div>`
       + `<aside class="glance"><h2>At a glance</h2>${glance.map(([k, v]) => `<div><span>${esc(k)}</span><b style="font-weight:500">${v}</b></div>`).join('')}</aside></div></div><div class="pbar"><dl class="pstats wrap">${stats.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></header>`

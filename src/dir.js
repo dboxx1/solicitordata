@@ -1,5 +1,5 @@
 // SolicitorData directory: loads every live firm from assets/firms.json, then filters, sorts and pages in the browser.
-// Row: [slug, name, number, town, nation, incorporated, checks, status, accounts rank, type, postcode, extra search text, icon, practice areas, employees, website]
+// Row: [slug, name, number, town, nation, incorporated, checks, status, accounts rank, type, postcode, extra search text, icon, practice areas, employees, website, publishes prices (1), region]
 (() => {
   const S = window.SD || {}, $ = id => document.getElementById(id);
   const rows = $('rows'), cnt = $('cnt'), showing = $('showing'), pager = $('pager'), q = $('q'), fs = $('fs'), chips = $('chips'), fcount = $('fcount'), side = $('side');
@@ -13,9 +13,9 @@
   const SKIP = /^(ltd|limited|llp|plc|solicitors?|and|co|law|legal|lawyers|the)$/i;
   const mono = n => n.replace(/^The /i, '').split(/[\s&]+/).filter(w => /^[A-Za-z0-9]/.test(w) && !SKIP.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || n[0];
   let D = [], V = [], pg = 1, k = 'rank', d = 1;
-  const F = {nat:'', st:[], sc:'', ty:[], sz:[], age:'', pa:'', web:[]};
+  const F = {nat:'', rg:'', st:[], sc:'', ty:[], sz:[], age:'', pa:'', web:[], fee:[]};
   const AREA = S.areas || {};
-  const LABEL = {nat:v => NATN[v], st:v => STL[v][1], sc:v => v === '6' ? 'All 6 checks' : v + '+ checks', ty:v => v === 'L' ? 'LLP' : 'Limited company', sz:v => ({4:'Medium, full or group', 2:'Small', 1:'Micro-entity', 0:'Dormant or none'})[v], age:v => ({a3:'Under 3 years', a10:'3–10 years', a25:'10–25 years', a99:'25+ years'})[v], pa:v => AREA[v] || v, web:() => 'Website found'};
+  const LABEL = {nat:v => NATN[v], st:v => STL[v][1], sc:v => v === '6' ? 'All 6 checks' : v + '+ checks', ty:v => v === 'L' ? 'LLP' : 'Limited company', sz:v => ({4:'Medium, full or group', 2:'Small', 1:'Micro-entity', 0:'Dormant or none'})[v], age:v => ({a3:'Under 3 years', a10:'3–10 years', a25:'10–25 years', a99:'25+ years'})[v], pa:v => AREA[v] || v, web:() => 'Website found', fee:() => 'Publishes prices', rg:v => (S.regions || [])[+v] || v};
   const years = inc => inc ? (NOW - Date.parse(inc)) / 31557600000 : 0;
   const pass = r => {
     if (F.nat && r[4] !== F.nat) return false;
@@ -25,6 +25,8 @@
     if (F.sz.length && !F.sz.some(v => v === '4' ? r[8] >= 4 : v === '2' ? r[8] >= 2 && r[8] < 4 : v === '1' ? r[8] === 1 : r[8] === 0)) return false;
     if (F.pa && !(',' + (r[13] || '') + ',').includes(',' + F.pa + ',')) return false;
     if (F.web.length && !r[15]) return false;
+    if (F.fee.length && !r[16]) return false;
+    if (F.rg !== '' && String(r[17]) !== F.rg) return false;
     if (F.age) { const y = years(r[5]); if (F.age === 'a3' ? y >= 3 : F.age === 'a10' ? y < 3 || y >= 10 : F.age === 'a25' ? y < 10 || y >= 25 : y < 25) return false; }
     return true;
   };
@@ -64,7 +66,7 @@
     if (pg > 1) P.set('p', pg);
     const s = P.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
   };
-  const sync = () => { side.querySelectorAll('input[data-f]').forEach(i => { const v = F[i.dataset.f]; i.checked = Array.isArray(v) ? v.includes(i.value) : v === i.value; }); const pa = $('fpa'); if (pa) pa.value = F.pa; fs.value = [...fs.options].some(o => o.value === k + ':' + d) ? k + ':' + d : 'rank:1'; };
+  const sync = () => { side.querySelectorAll('input[data-f]').forEach(i => { const v = F[i.dataset.f]; i.checked = Array.isArray(v) ? v.includes(i.value) : v === i.value; }); const pa = $('fpa'); if (pa) pa.value = F.pa; const rg = $('frg'); if (rg) rg.value = F.rg; fs.value = [...fs.options].some(o => o.value === k + ':' + d) ? k + ':' + d : 'rank:1'; };
   const toTable = () => { const t = document.getElementById('register'); if (!t) return; const r = t.getBoundingClientRect(); if (r.top > innerHeight * .6 || r.top < 0) scrollTo({top:r.top + scrollY - 72, behavior:'smooth'}); };
   // load
   const P = new URLSearchParams(location.search);

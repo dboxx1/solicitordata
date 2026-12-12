@@ -12,6 +12,19 @@ A directory of UK law firms built from public registers, run the same way as Com
 
 The GitHub Action in `.github/workflows/companies-house.yml` runs nightly. The company file changes monthly; owners refresh weekly. Run it by hand from the Actions tab (tick "force" to re-download both files).
 
+Other jobs:
+
+- `tools/accounts-pull.mjs` (nightly, after the register pull): reads newly filed iXBRL accounts into `data/accounts.json`.
+- `tools/web-crawl.mjs` (weekly, `web-crawl.yml`): finds each firm's own website (verified by its company number or registered postcode and name) and reads facts from it into `data/web.json`.
+- `tools/fees-crawl.mjs` (weekly, `fees-crawl.yml`): reads the prices firms publish on their own sites (SRA Transparency Rules services, wills, LPAs, hourly rates) into `data/fees.json`. Figures and source URLs only, never copied text. `--parse page.html` and `--dumped dir` test the reader on saved pages; the workflow's `dump` input saves sample pages to the `fee-samples` branch. Set `RESET=1` on a merge after changing the reader so the re-read isn't logged as price changes.
+- `node build.mjs --snapshot` (nightly): saves this month's headline figures to `data/snapshots/YYYY-MM.json` for the UK Legal Market Index.
+
+Every job logs what changed to `data/events.json`, which feeds Market moves, firm timelines and the Index.
+
+## Site
+
+`node build.mjs` builds `dist/` (clean URLs, every firm and town). `node build.mjs --preview` builds `preview/` for the claude.ai artifact (relative links, under 512 files: the best-documented firms get static pages, the rest open in one data-driven page). Sections: market overview (`/insights/`), directory, pricing, regions, rankings, market moves, UK Legal Market Index (`/index/`), API & MCP.
+
 ## Limits
 
 - Companies House does not say whether a firm is regulated. A SIC code is chosen by the firm itself, and "solicitor" is a protected title, so the site describes firms as "registered as solicitors on Companies House", never as SRA-regulated. SRA authorisation becomes a check once the SRA firm data API key is added.
