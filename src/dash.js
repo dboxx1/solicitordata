@@ -66,8 +66,11 @@
   };
   const pick = () => { const v = new URLSearchParams(location.search).get('rg'); return v != null && D[v] ? v : 'uk'; };
   fetch(C.data).then(r => r.json()).then(data => {
-    D = data; const k = pick(); if (sel) sel.value = k; draw(k);
+    const rl = document.getElementById('drl'), mark = v => { if (rl) rl.querySelectorAll('[data-rg]').forEach(x => { if (x.dataset.rg === v) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); }); };
+    const go = (v, top) => { if (sel) sel.value = v; history.replaceState(null, '', location.pathname + (v === 'uk' ? '' : '?rg=' + v)); draw(v); mark(v); if (top) scrollTo({top: 0, behavior: 'smooth'}); };
+    D = data; const k = pick(); if (sel) sel.value = k; draw(k); mark(k);
+    if (rl) rl.addEventListener('click', e => { const a = e.target.closest('[data-rg]'); if (!a) return; e.preventDefault(); if (window.sdFilters) sdFilters(false); go(a.dataset.rg, true); });
     if (sel) sel.addEventListener('change', () => { const v = sel.value; history.replaceState(null, '', location.pathname + (v === 'uk' ? '' : '?rg=' + v) + location.hash); draw(v); });
-    root.addEventListener('click', e => { const a = e.target.closest('a[href^="?rg="]'); if (!a) return; e.preventDefault(); const v = a.getAttribute('href').slice(4); if (sel) sel.value = v; history.replaceState(null, '', location.pathname + '?rg=' + v); draw(v); scrollTo({top: 0, behavior: 'smooth'}); });
+    root.addEventListener('click', e => { const a = e.target.closest('a[href^="?rg="]'); if (!a) return; e.preventDefault(); go(a.getAttribute('href').slice(4), true); });
   }).catch(() => { root.innerHTML = '<p class="dload">The dashboard data didn’t load. Refresh to try again.</p>'; });
 })();

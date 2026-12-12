@@ -255,32 +255,60 @@ const dashSide = (L, p) => {
 <div class="dsoon"><div class="sgh">Coming soon</div><span>Ask SolicitorData AI</span><span>Regulatory data</span><span>Saved research and alerts</span></div>`;
 };
 const CLAIM = `<a class="sad" href="mailto:${EMAIL}?subject=Claim%20a%20listing"><small>For firms</small><b>Claim your listing</b>Add your website, logo and practice areas, or tell us if something is wrong.<span>Email us \u2192</span></a>`;
-// sidebar takeover: switch Filters/Menu, and let any [data-sidef] button open the filters on small screens
-const SIDE_TABS_JS = `<script>{const $=i=>document.getElementById(i),t=[...document.querySelectorAll('[data-st]')],tab=w=>t.forEach(b=>{const on=b.dataset.st===w;b.setAttribute('aria-selected',on);$('sp-'+b.dataset.st).hidden=!on});t.forEach(b=>b.addEventListener('click',()=>tab(b.dataset.st)));window.sdFilters=v=>{tab('f');const s=$('side');if(s&&s.classList.contains('open')!==v)$(v?'menu':'sclose').click()};document.addEventListener('click',e=>{if(e.target.closest('[data-sidef]'))sdFilters(true)})}</script>`;
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 2.5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.7a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"/><path d="M15.4 17.3l1.9-1.9 4.3 4.3a1.35 1.35 0 0 1-1.9 1.9z"/></svg>';
-const shell = (L, active, p, body, crumbs, dash, xside = '') => `<a class="skip" href="#content">Skip to content</a>
-<div class="appx${dash ? ' dsh' : ''}">
-<aside class="aside" id="side" aria-label="${dash ? 'Dashboard' : 'Site'}">
-<div class="ah">${dash ? `<a class="sdmark" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><span>${NAME}<small>Intelligence</small></span></a>` : `<a class="brand" href="${L('')}" aria-label="${NAME} home">${NAME}</a>`}<button type="button" class="sclose" id="sclose" aria-label="Close menu">\u00D7</button></div>
-${dash && xside ? `<div class="stabs" role="tablist" aria-label="Sidebar"><button type="button" role="tab" id="st-f" data-st="f" aria-controls="sp-f" aria-selected="true">Filters</button><button type="button" role="tab" id="st-m" data-st="m" aria-controls="sp-m" aria-selected="false">Menu</button></div>
-<div class="spane" id="sp-f" role="tabpanel" aria-labelledby="st-f">${xside}</div>
-<div class="spane" id="sp-m" role="tabpanel" aria-labelledby="st-m" hidden>${dashSide(L, p)}</div>${SIDE_TABS_JS}` : dash ? dashSide(L, p) : sideNav(L, active, p) + `
-<nav class="sgrp" aria-label="Regions"><div class="sgh">Regions</div>${REG_ON.map(r => `<a href="${L(regPath(r))}"${cur(p === regPath(r), true)}>${esc(r)}<em>${gb(REGF[r].length)}</em></a>`).join('')}</nav>
-<nav class="sgrp" aria-label="Biggest towns"><div class="sgh">Biggest towns</div>${TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).slice(0, 10).map(([t, l]) => `<a href="${L(townPath(t))}"${cur(p === townPath(t), true)}>${esc(t)}<em>${gb(l.length)}</em></a>`).join('')}</nav>
-${CLAIM}`}
-<div class="afoot">${MODEBTN}<span>Register snapshot ${esc(SYNC)}</span></div>
-</aside>
-<div class="scrim" id="scrim" hidden></div>
+// ---------- app shell: sections along the top, the page's own controls down the side ----------
+const SECTIONS = [
+  ['Overview', [['insights/', 'Dashboard'], ['regions/', 'Regions'], ['index/', 'Legal Market Index']]],
+  ['Directory', [['directory/', 'Law firms'], ['solicitors-in/', 'Towns'], ['explorer/', 'Data Explorer']]],
+  ['Intelligence', [['pricing/', 'Pricing'], ['changes/', 'Market trends'], ['rankings/', 'Rankings'], ['explorer/?view=compare', 'Compare firms']]],
+  ['Research', [['data/', 'Datasets'], ['api/', 'API & MCP'], ['about/', 'About the data']]],
+];
+const SUB_RX = {'directory/': /^(directory|firms|firm)\//, 'regions/': /^regions\//, 'index/': /^index\//, 'solicitors-in/': /^solicitors-in\//, 'pricing/': /^pricing\//, 'data/': /^data\//};
+const subOn = (u, p) => u === p || !!(SUB_RX[u] && SUB_RX[u].test(p));
+const secOf = p => SECTIONS.find(([, subs]) => subs.some(([u]) => subOn(u, p))) || SECTIONS[0];
+const BURGER = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="5.5" width="18" height="2.6" rx="1"/><rect x="3" y="10.7" width="18" height="2.6" rx="1"/><rect x="3" y="15.9" width="18" height="2.6" rx="1"/></svg>';
+const subLinks = (L, p, subs) => subs.map(([u, l]) => `<a href="${L(u)}"${subOn(u, p) ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('');
+const gtop = (L, p, lab) => { const [cur] = secOf(p); const claim = /^(directory|firms|firm|solicitors-in)\//.test(p);
+  return `<header class="gtop" id="gtop">
+<button type="button" class="gbtn gmenu" data-open="navd" aria-controls="navd" aria-expanded="false" aria-label="Menu">${BURGER}</button>
+<a class="gbrand" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><b>${NAME}</b><small>Intelligence</small></a>
+<nav class="gnav" aria-label="Sections">${SECTIONS.map(([s, subs]) => `<div class="gni"><a href="${L(subs[0][0])}"${s === cur ? ' aria-current="true"' : ''}>${s}</a><div class="gdd">${subLinks(L, p, subs)}</div></div>`).join('')}</nav>
+<form class="gsearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="tq">Search law firms</label><input id="tq" name="q" type="search" placeholder="Search firms, numbers, towns or postcodes" autocomplete="off"></form>
+${lab ? `<button type="button" class="gbtn gctl" data-open="side" aria-controls="side" aria-expanded="false">${esc(lab)}</button>` : ''}${MODEBTN}
+${claim ? `<a class="gcta" href="mailto:${EMAIL}?subject=Claim%20a%20listing">Claim your firm</a>` : `<a class="gcta" href="${L('api/')}">Get the data</a>`}</header>`; };
+const subnav = (L, p) => { const [s, subs] = secOf(p); return `<nav class="ssub" aria-label="${s}">${subLinks(L, p, subs)}</nav>`; };
+const navDrawer = (L, p) => `<div class="navd" id="navd" aria-label="Menu"><div class="ah"><a class="sdmark" href="${L('insights/')}"><span>${NAME}<small>Intelligence</small></span></a><button type="button" class="sclose" data-close aria-label="Close menu">×</button></div>
+<a class="dback" href="${L('')}"><span aria-hidden="true">‹</span> Home</a>
+${SECTIONS.map(([s, subs]) => `<nav class="slist" aria-label="${s}"><div class="sgh">${s}</div>${subLinks(L, p, subs)}</nav>`).join('')}
+<div class="nfoot"><button type="button" class="mode mode2" aria-label="Switch to dark mode">Light or dark mode</button></div></div>`;
+// a page's own controls: [label, html] (a bare string is a filter panel)
+const sidePanel = side => { const [lab, html] = Array.isArray(side) ? side : ['Filters', side];
+  return `<aside class="aside" id="side" aria-label="${esc(lab)}"><div class="ah"><b>${esc(lab)}</b><button type="button" class="sclose" data-close aria-label="Close ${esc(lab.toLowerCase())}">×</button></div><div class="sbody">${html}</div></aside>`; };
+const sideList = (L, p, head, items) => `<nav class="slist" aria-label="${esc(head)}"><div class="sgh">${esc(head)}</div>${items.map(([u, l, em, at = '']) => `<a href="${/^[#?]/.test(u) ? u : L(u)}"${u === p ? ' aria-current="page"' : ''}${at}>${esc(l)}${em != null ? `<em>${em}</em>` : ''}</a>`).join('')}</nav>`;
+const SIDE_REG = (L, p) => ['Regions', sideList(L, p, 'Regions', [['regions/', 'All regions', null], ...REG_ON.map(r => [regPath(r), r, gb(REGF[r].length)])])];
+const SIDE_IDX = (L, p) => ['Editions', sideList(L, p, 'Editions', EDITIONS.map(m => [idxPath(m), mLabel(m), idxOf(m)]))];
+const SIDE_PRICE = (L, p) => ['Services', sideList(L, p, 'Services', [['pricing/', 'All services', gb(PRICED.length)], ...PSEC_ON.map(sec => [pricePath(sec.s), sec.short, gb(PRICED.filter(f => sec.keys.some(k => pv(f, k) != null)).length)])])];
+const SIDE_TOWN = (L, p) => ['Towns', sideList(L, p, 'Towns', [['solicitors-in/', 'All towns', null], ...TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).map(([t, l]) => [townPath(t), t, gb(l.length)])])];
+const SIDE_DATA = (L, p) => ['Datasets', sideList(L, p, 'Datasets', [['data/', 'All datasets', String(DATASETS.length)], ...DATASETS.map(x => [dataPath(x.s), x.h, null])])];
+const shell = (L, active, p, body, crumbs, dash, side = '') => { const lab = side ? (Array.isArray(side) ? side[0] : 'Filters') : '';
+  return `<a class="skip" href="#content">Skip to content</a>
+${gtop(L, p, lab)}
+<div class="appx dsh${side ? '' : ' noside'}">
+${side ? sidePanel(side) : ''}
 <div class="amain">
-<header class="atop"><button type="button" class="fbtn" id="menu" aria-controls="side" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="5.5" width="18" height="2.6" rx="1"/><rect x="3" y="10.7" width="18" height="2.6" rx="1"/><rect x="3" y="15.9" width="18" height="2.6" rx="1"/></svg></button>
-<form class="search asearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="tq">Search law firms</label><input id="tq" name="q" type="search" placeholder="Search firms, company numbers, towns or postcodes" autocomplete="off"></form>
-${dash && !/^(directory|firms|firm|solicitors-in)\//.test(p) ? `<a class="spons" href="${L('api/')}">Get the data</a>` : `<a class="spons" href="mailto:${EMAIL}?subject=Claim%20a%20listing">Claim your firm</a>`}</header>
-${crumbs ? `<div class="cbar">${crumbBar(L, crumbs)}</div>` : ''}
+${subnav(L, p)}
 <div class="pgc" id="content">
 ${/<main[\s>]/.test(body) ? body : `<main>${body}</main>`}
 ${footer(L, true)}
-</div></div></div>`;
-const SHELL_JS = `<script>{const s=document.getElementById('side'),k=document.getElementById('scrim'),m=document.getElementById('menu')||document.getElementById('fbtn'),c=document.getElementById('sclose');if(s&&k&&m&&c){const d=v=>{s.classList.toggle('open',v);k.hidden=!v;document.body.style.overflow=v?'hidden':'';m.setAttribute('aria-expanded',v);(v?c:m).focus()};m.addEventListener('click',()=>d(true));c.addEventListener('click',()=>d(false));k.addEventListener('click',()=>d(false));const a=document.getElementById('sapply');if(a)a.addEventListener('click',()=>d(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&s.classList.contains('open'))d(false)});matchMedia('(min-width:981px)').addEventListener('change',e=>{if(e.matches&&s.classList.contains('open'))d(false)})}}</script>`;
+</div></div></div>
+${navDrawer(L, p)}
+<div class="scrim" id="scrim" hidden></div>`; };
+const SHELL_JS = `<script>{const $=i=>document.getElementById(i),k=$('scrim');let cur=null,from=null;const ex=(el,v)=>document.querySelectorAll('[aria-controls="'+el.id+'"]').forEach(b=>b.setAttribute('aria-expanded',v));
+const hide=()=>{if(!cur)return;cur.classList.remove('open');ex(cur,false);k.hidden=true;document.body.style.overflow='';const f=from;cur=from=null;if(f)f.focus()};
+const show=(el,b)=>{if(!el)return;if(cur)hide();cur=el;from=b||null;el.classList.add('open');ex(el,true);k.hidden=false;document.body.style.overflow='hidden';const c=el.querySelector('[data-close]');if(c)c.focus()};
+window.sdFilters=v=>v?show($('side')):hide();
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){show($(o.dataset.open),o);return}if(e.target.closest('[data-close]')||e.target===k)hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});matchMedia('(min-width:981px)').addEventListener('change',e=>{if(e.matches)hide()})}</script>`;
 const page = ({p, depth, title, desc, active, body, ld = [], scripts = '', type = 'website', robots = '', app = false, site = false, crumbs = null, main = null, dash = false, side = ''}) => {
   const L = linker(depth), canon = SITE + '/' + p;
   if (crumbs) ld = [...ld, crumbLD([['Home', ''], ...crumbs.map(([n, u], i) => [n, i === crumbs.length - 1 ? p : u.split('#')[0]])].filter((c, i, a) => a.findIndex(d => d[1] === c[1]) === i))];
@@ -307,7 +335,7 @@ ${nav(L, active)}
 <main id="content">${body}</main>
 ${footer(L, false)}` : `<body class="app${app ? '' : ' shell'}">
 ${app ? body : shell(L, active, p, body, crumbs, dash, side)}`}
-<script>{const r=document.documentElement,b=document.getElementById('mode');if(b){const lab=()=>b.setAttribute('aria-label',r.dataset.mode==='dark'?'Switch to light mode':'Switch to dark mode');lab();b.addEventListener('click',()=>{r.dataset.mode=r.dataset.mode==='dark'?'light':'dark';lab();try{localStorage.setItem('sd-mode',r.dataset.mode)}catch(e){}})}}</script>
+<script>{const r=document.documentElement,B=[...document.querySelectorAll('.mode')];if(B.length){const lab=()=>B.forEach(b=>b.setAttribute('aria-label',r.dataset.mode==='dark'?'Switch to light mode':'Switch to dark mode'));lab();B.forEach(b=>b.addEventListener('click',()=>{r.dataset.mode=r.dataset.mode==='dark'?'light':'dark';lab();try{localStorage.setItem('sd-mode',r.dataset.mode)}catch(e){}}))}}</script>
 <script>{const b=document.getElementById('mbtn'),n=document.getElementById('mnav');if(b&&n){const set=o=>{b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Menu');n.classList.toggle('open',o)};b.addEventListener('click',()=>set(b.getAttribute('aria-expanded')!=='true'));n.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open')){set(false);b.focus()}})}}</script>
 ${site ? '' : SHELL_JS}
 ${scripts}
@@ -465,11 +493,11 @@ function moves(limit = 400) {
   return list.sort((a, z) => z[0].localeCompare(a[0]) || a[1].nm.localeCompare(z[1].nm)).slice(0, limit);
 }
 function changesPage() {
-  const depth = 1, L = linker(depth), list = moves(500);
+  const depth = 1, L = linker(depth), all = moves(1e7), list = all.slice(0, 500);
   const byDay = {}; for (const m of list) (byDay[m[0]] ||= []).push(m);
-  const n30 = list.filter(m => m[3] === 'new' && m[0] >= new Date(NOW.getTime() - 30 * 864e5).toISOString().slice(0, 10)).length;
+  const n30 = LIVE.filter(f => f.inc && f.inc >= new Date(NOW.getTime() - 30 * 864e5).toISOString().slice(0, 10)).length;
   const kinds = {new:'New firms, last 90 days', 'owner-added':'New owners', status:'Status changes', renamed:'Renamed', moved:'Office moves', 'web-found':'Websites found'};
-  const counts = Object.entries(kinds).map(([k, l]) => [l, list.filter(m => m[3] === k).length]).filter(x => x[1]).slice(0, 4);
+  const counts = Object.entries(kinds).map(([k, l]) => [l, all.filter(m => m[3] === k).length]).filter(x => x[1]).slice(0, 4);
   const body = `<main class="hp bpg">${phero({dash:1, kicker:'Market moves', h1:'What\u2019s changing among UK law firms', lede:`New firms, closures, name changes, new owners, office moves and new websites, from the Companies House register and firms\u2019 own sites. ${NAME} compares every pull with the last, so this record grows every night.`, stats:[[gb(n30), 'New firms, last 30 days'], ...counts.map(([l, c]) => [gb(c), l])].slice(0, 4)})}
 <div class="wrap" style="padding-top:var(--s)">${Object.entries(byDay).slice(0, 60).map(([d, ms]) => `<section class="card mvd"><header><h2 style="font-size:16px">${esc(longD(d))}</h2><span class="mute" style="font-size:13px">${plural(ms.length, 'change')}</span></header><ul class="mvl">${ms.map(([, f, t]) => `<li><span>${fname(f, L)}<small>${esc(t)}</small></span><em>${esc(f.town || f.nation)}</em></li>`).join('')}</ul></section>`).join('')}</div></main>`;
   return page({dash:true, p:'changes/', depth, title:`UK law firm market moves: new firms, owners and changes`, desc:`New law firms, closures, renames, new owners, office moves and new websites across ${gb(LIVE.length)} UK law firms, updated every night from Companies House.`, active:'changes', body, crumbs:[['Market moves']]});
@@ -556,16 +584,17 @@ function insightsPage() {
     ins('towns', 'Geography', 'The biggest legal towns', `${esc(towns[0].t)} has ${gb(towns[0].n)} law firms, ${pctOf(towns[0].n, T)}% of the UK total.`, `<div class="tblw"><table class="tbl lawt itab"><thead><tr><th scope="col">Town</th><th scope="col">Firms</th><th scope="col">LLPs</th><th scope="col">Median age</th><th scope="col">Under 3 years</th><th scope="col">Website found</th></tr></thead><tbody>${towns.map(x => `<tr><td>${TOWN_PAGED.has(x.t) ? `<a href="${L(townPath(x.t))}">${esc(x.t)}</a>` : esc(x.t)}</td><td>${gb(x.n)}</td><td>${x.llp}%</td><td>${x.age != null ? x.age + ' yrs' : '—'}</td><td>${gb(x.newer)}</td><td>${x.web}%</td></tr>`).join('')}</tbody></table></div>`, 'By the post town of each firm’s registered office.'),
     ins('moves', 'Live', 'Latest market moves', '', `<ol class="rk mvh">${mv.map(([d, f, t]) => `<li><span class="mvt">${fname(f, L)}<small>${esc(t)}</small></span><span class="rv">${esc(shortD(d).replace(/ \d{4}$/, ''))}</span></li>`).join('')}</ol><a class="more" href="${L('changes/')}">All market moves →</a>`, ''),
   ];
-  const tools = `<div class="dtools"><label class="dsel"><span>Region</span><select id="drg" aria-label="Region"><option value="uk">All UK</option>${REG_ON.map(r => `<option value="${REGIONS.indexOf(r)}">${esc(r)}</option>`).join('')}</select></label><span class="dsnap">Updated ${esc(UPD)}</span></div>`;
-  const body = `<main class="hp bpg dsb">${dhead({kicker:'Overview \u00B7 Legal market intelligence', h1:'<span id="dname">UK</span> legal market', lede:`<span id="dlede">${gb(T)} law firms across the UK: who owns them, how they file, what they publish online and what they charge, with every change logged nightly. Pick a region to redraw every panel.</span>`, tools})}
+  const jump = cards.map(c => { const m = c.match(/id="([a-z]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>/); return ['#' + m[1], m[2].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, '\u2019')]; });
+  const side = ['Region', `<nav class="slist" id="drl" aria-label="Region"><div class="sgh">Region</div><a href="?rg=uk" data-rg="uk" aria-current="true">United Kingdom<em>${gb(T)}</em></a>${REG_ON.map(r => `<a href="?rg=${REGIONS.indexOf(r)}" data-rg="${REGIONS.indexOf(r)}">${esc(r)}<em>${gb(REGF[r].length)}</em></a>`).join('')}</nav>${sideList(L, 'insights/', 'Market analysis, UK', jump)}`];
+  const body = `<main class="hp bpg dsb">${dhead({kicker:'Overview \u00B7 Legal market intelligence', h1:'<span id="dname">UK</span> legal market', lede:`<span id="dlede">${gb(T)} law firms across the UK: who owns them, how they file, what they publish online and what they charge, with every change logged nightly. Pick a region to redraw every panel.</span>`})}
 <div class="wrap"><div id="dash" class="dash" aria-live="polite"><p class="dload">Loading the dashboard…</p></div></div>
-<div class="wrap ins-w"><h2 class="dsec">Market analysis, UK</h2><nav class="ins-nav" aria-label="Insights">${cards.map(c => { const m = c.match(/id="([a-z]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>/); return `<a href="#${m[1]}">${m[2]}</a>`; }).join('')}</nav>
+<div class="wrap ins-w"><h2 class="dsec">Market analysis, UK</h2>
 <div class="insg">${cards.join('')}</div>
 <section class="api" id="data-access"><div><span class="k">Data access</span><h2>Use this data in your own tools</h2><p>${NAME}’s dataset, including the change log, owners, websites and accounts figures, will be available by API and as an MCP server for AI assistants. Ask a question like “which family law firms in Leeds changed owner this year?” and get an answer from live data.</p></div><a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent('Data access: API and MCP')}">Register interest</a></section>
 <div class="tip" id="tip" role="status" hidden></div>
 </div></main>`;
   const ld = [{'@context':'https://schema.org', '@type':'Dataset', '@id':SITE + '/insights/#dataset', name:'UK law firm market insights', description:`Market statistics on ${T} UK law firms: formation, ownership and consolidation, size, filing health, websites and social media, practice areas and geography.`, url:SITE + '/insights/', creator:{'@id':ORG_ID}, publisher:{'@id':ORG_ID}, isAccessibleForFree:true, inLanguage:'en-GB', dateModified:ISO, spatialCoverage:{'@type':'Place', name:'United Kingdom'}}];
-  return page({dash:true, p:'insights/', depth, title:`UK legal market dashboard: law firms, prices and change by region`, desc:`A live dashboard of ${gb(T)} UK law firms: new firms, filing health, size, ownership, practice areas, published fees and market moves, for the UK and each region.`, active:'insights', body, ld, crumbs:[['Dashboard']], scripts:`<script>window.DASH={data:'${L('assets/dash.json')}',pricing:'${L('pricing/')}',changes:'${L('changes/')}',explorer:'${L('explorer/')}',regions:'${L('regions/')}',events:${EVENTS.length}}</script><script src="${L('assets/dash.js')}"></script><script src="${L('assets/home.js')}"></script>`});
+  return page({dash:true, side, p:'insights/', depth, title:`UK legal market dashboard: law firms, prices and change by region`, desc:`A live dashboard of ${gb(T)} UK law firms: new firms, filing health, size, ownership, practice areas, published fees and market moves, for the UK and each region.`, active:'insights', body, ld, crumbs:[['Dashboard']], scripts:`<script>window.DASH={data:'${L('assets/dash.json')}',pricing:'${L('pricing/')}',changes:'${L('changes/')}',explorer:'${L('explorer/')}',regions:'${L('regions/')}',events:${EVENTS.length}}</script><script src="${L('assets/dash.js')}"></script><script src="${L('assets/home.js')}"></script>`});
 }
 
 // ---------- preview only: one page that draws any firm from data ----------
@@ -585,7 +614,7 @@ function dynFirmPage() {
   const depth = 1, L = linker(depth);
   const body = `<main class="pg hp bpg" id="fdyn"><div class="wrap"><p class="ld" style="padding:60px 0;color:var(--mute)">Loading firm\u2026</p></div></main>`;
   const cfg = {pk:Object.fromEntries(Object.entries(PK).map(([k, v]) => [k, v[0]])), pmed:Object.fromEntries(Object.keys(PK).map(k => [k, pstat(PRICED, k)]).filter(([, x]) => x.n >= MINP).map(([k, x]) => [k, Math.round(x.med)])), pricing:L('pricing/'), fd:L('assets/firm.js').replace('firm.js', 'fd/'), shards:SHARDS, checks:CHECKS.map(c => c[1]), areas:AREA, soc:Object.fromEntries(Object.entries(SOCN).map(([k, v]) => [k, v[0]])), reg:REG, ch:'https://find-and-update.company-information.service.gov.uk/company/', town:Object.fromEntries([...TOWN_PAGED].map(t => [t, L(townPath(t))])), name:NAME, email:EMAIL, about:L('about/'), dir:L('directory/'), badgeMin:BADGE_MIN};
-  return page({dash:true, p:'firm/', depth, title:`Law firm details | ${NAME}`, desc:'Company details, owners, filings and checks for a UK law firm, from Companies House.', active:'dir', body, robots:'noindex', crumbs:[['Directory', 'directory/'], ['Firm']],
+  return page({dash:true, side:['On this page', '<div class="slist"><div class="sgh">On this page</div><nav class="secnav" id="secnav" aria-label="On this page"></nav></div>'], p:'firm/', depth, title:`Law firm details | ${NAME}`, desc:'Company details, owners, filings and checks for a UK law firm, from Companies House.', active:'dir', body, robots:'noindex', crumbs:[['Directory', 'directory/'], ['Firm']],
     scripts:`<script>window.FD=${JSON.stringify(cfg).replace(/</g, '\\u003c')}</script><script src="${L('assets/firm.js')}"></script><script>document.addEventListener('fd:ready',()=>${SECNAV_JS.replace(/^<script>/, '').replace(/<\/script>$/, '')})</script>`});
 }
 
@@ -595,12 +624,12 @@ const secnav = main => {
   const ids = [...main.matchAll(/<section class="card" id="([a-z]+)"/g)].map(m => m[1]).filter((v, i, a) => SECL[v] && a.indexOf(v) === i);
   return `<nav class="secnav" id="secnav" aria-label="On this page"><a href="#overview">Overview</a>${ids.map(id => `<a href="#${id}">${SECL[id]}</a>`).join('')}<a href="#related">Nearby</a></nav>`;
 };
-const SECNAV_JS = `<script>{const n=document.getElementById('secnav');if(n){const L=[...n.querySelectorAll('a')],T=L.map(a=>document.getElementById(a.hash.slice(1))),now=()=>Date.now(),off=()=>64+n.offsetHeight+12;let raf=0,cur=-1,lock=0,hold=0,prog=0;
+const SECNAV_JS = `<script>{const n=document.getElementById('secnav');if(n){const L=[...n.querySelectorAll('a')],T=L.map(a=>document.getElementById(a.hash.slice(1))),now=()=>Date.now(),off=()=>{const s=document.querySelector('.ssub');return(s?s.getBoundingClientRect().bottom:64)+12};let raf=0,cur=-1,lock=0,hold=0,prog=0;
 const mark=k=>{if(k===cur)return;cur=k;L.forEach((a,i)=>a.toggleAttribute('aria-current',i===k));const a=L[k];if(!a||n.scrollWidth<=n.clientWidth||now()<hold)return;const l=a.offsetLeft-24,r=a.offsetLeft+a.offsetWidth+24;if(l<n.scrollLeft||r>n.scrollLeft+n.clientWidth){prog=now()+700;n.scrollTo({left:Math.max(0,l),behavior:'smooth'})}};
 const set=()=>{raf=0;if(now()<lock)return;const y=off()+4;let k=0;T.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top<=y)k=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)k=L.length-1;mark(k)};
 ['touchstart','pointerdown','wheel'].forEach(e=>n.addEventListener(e,()=>{hold=now()+1500},{passive:true}));
 n.addEventListener('scroll',()=>{if(now()>prog)hold=now()+1500},{passive:true});
-L.forEach((a,i)=>a.addEventListener('click',e=>{const t=T[i];if(!t)return;e.preventDefault();lock=now()+1000;hold=0;mark(i);scrollTo({top:Math.max(0,Math.round(t.getBoundingClientRect().top+scrollY-off())),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});history.replaceState(null,'',a.hash)}));
+L.forEach((a,i)=>a.addEventListener('click',e=>{const t=T[i];if(!t)return;e.preventDefault();if(window.sdFilters)sdFilters(false);lock=now()+1000;hold=0;mark(i);scrollTo({top:Math.max(0,Math.round(t.getBoundingClientRect().top+scrollY-off())),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});history.replaceState(null,'',a.hash)}));
 addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(set)},{passive:true});set()}}</script>`;
 const COPY_JS = `<script>document.addEventListener('change',e=>{const i=e.target.closest('input[name=bstyle]');if(i)i.closest('.bdg').querySelector('textarea').value=i.dataset.code});document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.parentNode.querySelector('textarea');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(()=>document.execCommand('copy')).finally(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy code',2000)})})</script>`;
 const isLLP = f => f.cat === 'Limited Liability Partnership';
@@ -726,7 +755,7 @@ function firmPage(f) {
 <p class="abt">${esc(isLLP(f) ? `Limited liability partnership registered in ${f.nation}.` : `${f.why === 'sic' ? 'Registered as solicitors' : 'Law firm'} at Companies House, based in ${f.town || f.nation}.`)}</p>
 <div class="acts">${W ? `<a class="b1" href="${esc(W.url)}" rel="nofollow noopener">Visit ${esc(W.host)} \u2197</a>` : `<a class="b1" href="${chUrl(f.n)}" rel="nofollow noopener">View on Companies House \u2197</a>`}<a class="b2" href="${reg[1]}" rel="noopener">Check the regulator \u2197</a></div></div>
 <aside class="glance"><h2>At a glance</h2>${glance.map(([k, v]) => `<div><span>${esc(k)}</span><b style="font-weight:500">${v}</b></div>`).join('')}</aside></div></div>${statBar(hst)}</header><div class="wrap">
-${secnav(main)}<div class="pb"><div class="main">${main}</div><div class="side">${side}</div></div>
+<div class="pb"><div class="main">${main}</div><div class="side">${side}</div></div>
 <section class="rel" id="related"><h2>${f.town && rel.some(x => x.town === f.town) ? 'More law firms in ' + esc(f.town) : 'More law firms in ' + esc(f.nation)}</h2><div class="minis">${rel.map(mini).join('')}</div></section>
 <nav class="pn" aria-label="Next and previous firms"><a href="${L(firmPath(pv))}">\u2039 <b>${esc(pv.nm)}</b></a><a href="${L(firmPath(nx))}" style="text-align:right"><b>${esc(nx.nm)}</b> \u203A</a></nav>
 </div></main>`;
@@ -741,7 +770,7 @@ ${secnav(main)}<div class="pb"><div class="main">${main}</div><div class="side">
   const p1 = `${f.nm} is ${isLLP(f) ? 'an LLP' : 'a law firm'}${f.town ? ' in ' + f.town : ''}${f.inc ? `, set up in ${monYr(f.inc)}` : ''}.`;
   const d = [`Owners, filings, company number ${f.n} and ${f.sc}/6 ${NAME} checks.`, `Owners, filings and ${f.sc}/6 checks.`, 'Owners and checks.'].map(x => p1 + ' ' + x).find(x => x.length <= 158) || p1;
   const thin = f.stKey === 'ins' || f.sc < 3;
-  return page({dash:true, p:firmPath(f), depth, title:t, desc:d, active:'dir', body, scripts:SECNAV_JS + COPY_JS, robots:thin ? 'noindex,follow' : '', ld:[org, faqLD], main:canon + '#org',
+  return page({dash:true, side:['On this page', `<div class="slist"><div class="sgh">On this page</div>${secnav(main)}</div>`], p:firmPath(f), depth, title:t, desc:d, active:'dir', body, scripts:SECNAV_JS + COPY_JS, robots:thin ? 'noindex,follow' : '', ld:[org, faqLD], main:canon + '#org',
     crumbs:[['Directory', 'directory/'], ...(f.town && TOWN_PAGED.has(f.town) ? [[`Solicitors in ${f.town}`, townPath(f.town)]] : []), [f.nm]]});
 }
 
@@ -772,14 +801,14 @@ ${others.length ? `<section class="card"><header><h2 style="font-size:16px">Othe
 </div></div></div></main>`;
   const faqLD = {'@context':'https://schema.org', '@type':'FAQPage', mainEntity:qa.map(([q, a]) => ({'@type':'Question', name:q, acceptedAnswer:{'@type':'Answer', text:a}}))};
   const listLD = {'@context':'https://schema.org', '@type':'CollectionPage', mainEntity:{'@type':'ItemList', name:`Law firms in ${t}`, numberOfItems:list.length, itemListElement:list.filter(hasPage).slice(0, 50).map((f, i) => ({'@type':'ListItem', position:i + 1, url:SITE + '/' + firmPath(f), name:f.nm}))}};
-  return page({dash:true, p:townPath(t), depth, title:`Solicitors in ${t}: ${gb(list.length)} law firms checked`, desc:`${gb(list.length)} law firms in ${t} from Companies House, biggest first, with owners, filings and six checks for each. ${gb(all6)} pass all six.`.slice(0, 158), active:'towns', body, ld:[listLD, faqLD], crumbs:[['By town', 'solicitors-in/'], [`Solicitors in ${t}`]]});
+  return page({dash:true, side:SIDE_TOWN(L, townPath(t)), p:townPath(t), depth, title:`Solicitors in ${t}: ${gb(list.length)} law firms checked`, desc:`${gb(list.length)} law firms in ${t} from Companies House, biggest first, with owners, filings and six checks for each. ${gb(all6)} pass all six.`.slice(0, 158), active:'towns', body, ld:[listLD, faqLD], crumbs:[['By town', 'solicitors-in/'], [`Solicitors in ${t}`]]});
 }
 function townsIndex() {
   const depth = 1, L = linker(depth);
   const byNat = Object.keys(NAT).map(n => [n, TOWN_LIST.filter(([t, l]) => l[0].nation === n && l.length >= TOWN_MIN)]);
   const body = `<main class="hp bpg">${phero({dash:1, kicker:'Browse', h1:'Law firms by town', lede:`Every UK town with ${TOWN_MIN} or more law firms on the Companies House register, by the town of each firm\u2019s registered office.`, stats:[[gb(TOWN_LIST.filter(([, l]) => l.length >= TOWN_MIN).length), 'Towns'], [gb(LIVE.length), 'Law firms']]})}
 <div class="wrap" style="padding-top:var(--s)">${byNat.filter(([, l]) => l.length).map(([n, l]) => `<section class="card twn"><header><h2 style="font-size:16px">${esc(n)}</h2><span class="mute" style="font-size:13px">${plural(l.length, 'town')}</span></header><ul class="tgrid">${l.map(([t, x]) => `<li>${TOWN_PAGED.has(t) ? `<a href="${L(townPath(t))}">${esc(t)}</a>` : `<a href="${L('directory/?q=' + encodeURIComponent(t))}">${esc(t)}</a>`}<b>${gb(x.length)}</b></li>`).join('')}</ul></section>`).join('')}</div></main>`;
-  return page({dash:true, p:'solicitors-in/', depth, title:`Solicitors by town: law firms in ${gb(TOWN_LIST.filter(([, l]) => l.length >= TOWN_MIN).length)} UK towns`, desc:`Find law firms by town across England, Scotland, Wales and Northern Ireland, with owners, filings and checks from Companies House.`, active:'towns', body, crumbs:[['By town']]});
+  return page({dash:true, side:SIDE_TOWN(L, 'solicitors-in/'), p:'solicitors-in/', depth, title:`Solicitors by town: law firms in ${gb(TOWN_LIST.filter(([, l]) => l.length >= TOWN_MIN).length)} UK towns`, desc:`Find law firms by town across England, Scotland, Wales and Northern Ireland, with owners, filings and checks from Companies House.`, active:'towns', body, crumbs:[['By town']]});
 }
 
 // ---------- published prices ----------
@@ -836,7 +865,7 @@ ${regRows.length ? `<section class="card"><header><h2 style="font-size:16px">Pub
 <div class="tip" id="tip" role="status" hidden></div>
 </div></main>`;
   const ld = [{'@context':'https://schema.org', '@type':'Dataset', '@id':SITE + '/pricing/#dataset', name:'Published UK law firm fees', description:`Fees published by ${PRICED.length} UK law firms on their own websites: conveyancing, probate, wills, lasting powers of attorney, hourly rates and other services, before VAT.`, url:SITE + '/pricing/', creator:{'@id':ORG_ID}, publisher:{'@id':ORG_ID}, isAccessibleForFree:true, inLanguage:'en-GB', dateModified:ISO, spatialCoverage:{'@type':'Place', name:'United Kingdom'}, variableMeasured:Object.values(PK).map(x => x[0])}];
-  return page({dash:true, p:'pricing/', depth, title:`UK solicitor fees: what ${gb(PRICED.length)} law firms publish`, desc:`Median published fees for conveyancing, probate, wills, LPAs and solicitor hourly rates across ${gb(PRICED.length)} UK law firms, by region, from firms’ own websites.`, active:'pricing', body, ld, crumbs:[['Pricing']], scripts:`<script src="${L('assets/home.js')}"></script>`});
+  return page({dash:true, side:SIDE_PRICE(L, 'pricing/'), p:'pricing/', depth, title:`UK solicitor fees: what ${gb(PRICED.length)} law firms publish`, desc:`Median published fees for conveyancing, probate, wills, LPAs and solicitor hourly rates across ${gb(PRICED.length)} UK law firms, by region, from firms’ own websites.`, active:'pricing', body, ld, crumbs:[['Pricing']], scripts:`<script src="${L('assets/home.js')}"></script>`});
 }
 function histo(v, hourly) {
   const lo = quant(v, .02), hi = quant(v, .95), raw = (hi - lo) / 9, mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
@@ -866,7 +895,7 @@ ${regs.length >= 2 ? ins('regions', 'Regions', 'Where it costs more', `The media
 ${others.length ? `<section class="card"><header><h2 style="font-size:16px">Other published prices</h2></header><div class="chips" style="padding-top:0">${others.map(x => `<a class="chip" href="${L(pricePath(x.s))}">${esc(x.h)}</a>`).join('')}<a class="chip" href="${L('pricing/')}">All prices</a></div></section>` : ''}
 <div class="tip" id="tip" role="status" hidden></div></div></main>`;
   const ld = [{'@context':'https://schema.org', '@type':'Dataset', '@id':SITE + '/' + pricePath(sec.s) + '#dataset', name:`${sec.h} published by UK law firms`, description:`${sec.h} published by ${list.length} UK law firms on their own websites, before VAT.`, url:SITE + '/' + pricePath(sec.s), creator:{'@id':ORG_ID}, isAccessibleForFree:true, inLanguage:'en-GB', dateModified:ISO}];
-  return page({dash:true, p:pricePath(sec.s), depth, title:`${sec.h}: what ${gb(list.length)} UK law firms charge`, desc:`${sec.h} published by ${gb(list.length)} UK law firms: median ${gbp(S0.med)}${hourly ? ' an hour' : ''}, by region and firm, before VAT, from firms’ own websites.`.slice(0, 158), active:'pricing', body, ld, crumbs:[['Pricing', 'pricing/'], [sec.h]], scripts:`<script src="${L('assets/home.js')}"></script>`});
+  return page({dash:true, side:SIDE_PRICE(L, pricePath(sec.s)), p:pricePath(sec.s), depth, title:`${sec.h}: what ${gb(list.length)} UK law firms charge`, desc:`${sec.h} published by ${gb(list.length)} UK law firms: median ${gbp(S0.med)}${hourly ? ' an hour' : ''}, by region and firm, before VAT, from firms’ own websites.`.slice(0, 158), active:'pricing', body, ld, crumbs:[['Pricing', 'pricing/'], [sec.h]], scripts:`<script src="${L('assets/home.js')}"></script>`});
 }
 const priceCard = (f, L) => {
   if (!f.fee) return '';
@@ -888,7 +917,7 @@ ${ins('growth', 'Formation', 'Where new firms are being set up', `New law firms 
 </div>
 <section class="card"><header><h2 style="font-size:16px">Every region compared</h2></header><div class="tblw"><table class="tbl lawt itab"><thead><tr><th scope="col">Region</th><th scope="col">Firms</th><th scope="col">New, 12 months</th><th scope="col">Median age</th><th scope="col">LLPs</th><th scope="col">Company-owned</th><th scope="col">Website found</th><th scope="col">Buying a home</th></tr></thead><tbody>${rows.map(x => `<tr><td><a href="${L(regPath(x.r))}">${esc(x.r)}</a></td><td>${gb(x.n)}</td><td>${gb(x.nw)}</td><td>${x.age != null ? x.age + ' yrs' : '—'}</td><td>${x.llp}%</td><td>${x.corp}%</td><td>${x.web}%</td><td>${x.conv.n >= MINR ? gbp(x.conv.med) : '<span class="na">—</span>'}</td></tr>`).join('')}</tbody></table></div><p class="note">“Buying a home” is the median published conveyancing fee to buy a freehold home, before VAT, where ${MINR} or more firms in the region publish one. <a href="${L('solicitors-in/')}">All towns</a></p></section>
 <div class="tip" id="tip" role="status" hidden></div></div></main>`;
-  return page({dash:true, p:'regions/', depth, title:`UK law firms by region: market data for ${REG_ON.length} regions`, desc:`Law firms, new firms, ownership, websites and published fees for each English region, Wales, Scotland and Northern Ireland, from Companies House and firms’ own websites.`, active:'regions', body, crumbs:[['Regions']], scripts:`<script src="${L('assets/home.js')}"></script>`});
+  return page({dash:true, side:SIDE_REG(L, 'regions/'), p:'regions/', depth, title:`UK law firms by region: market data for ${REG_ON.length} regions`, desc:`Law firms, new firms, ownership, websites and published fees for each English region, Wales, Scotland and Northern Ireland, from Companies House and firms’ own websites.`, active:'regions', body, crumbs:[['Regions']], scripts:`<script src="${L('assets/home.js')}"></script>`});
 }
 function regionPage(r) {
   const depth = 2, L = linker(depth), l = REGF[r], T = LIVE.length, cut = new Date(NOW.getTime() - 365 * 864e5).toISOString().slice(0, 10);
@@ -912,7 +941,7 @@ ${mv.length ? ins('moves', 'Live', `Market moves in ${esc(r)}`, '', `<ol class="
 </div>
 <section class="card"><header><h2 style="font-size:16px">Other regions</h2></header><div class="chips" style="padding-top:0">${REG_ON.filter(x => x !== r).map(x => `<a class="chip" href="${L(regPath(x))}">${esc(x)} <span class="mute">${gb(REGF[x].length)}</span></a>`).join('')}</div></section>
 <div class="tip" id="tip" role="status" hidden></div></div></main>`;
-  return page({dash:true, p:regPath(r), depth, title:`${r} law firms: ${gb(l.length)} firms, new firms and published fees`, desc:`${gb(l.length)} law firms in ${r}: the biggest firms, towns, new firms, ownership and published fees, from Companies House and firms’ own websites.`.slice(0, 158), active:'regions', body, crumbs:[['Regions', 'regions/'], [r]], scripts:`<script src="${L('assets/home.js')}"></script>`});
+  return page({dash:true, side:SIDE_REG(L, regPath(r)), p:regPath(r), depth, title:`${r} law firms: ${gb(l.length)} firms, new firms and published fees`, desc:`${gb(l.length)} law firms in ${r}: the biggest firms, towns, new firms, ownership and published fees, from Companies House and firms’ own websites.`.slice(0, 158), active:'regions', body, crumbs:[['Regions', 'regions/'], [r]], scripts:`<script src="${L('assets/home.js')}"></script>`});
 }
 
 // ---------- rankings ----------
@@ -940,9 +969,10 @@ function rankingsPage() {
     areasMost.length >= 5 ? ins('breadth', 'Services', 'Widest range of services', 'Firms whose websites name the most practice areas.', `<ol class="rk">${areasMost.map((f, i) => row(f, i, gb(f.web.areas.length) + ' areas')).join('')}</ol>`, 'From the menus and headings of firms’ own websites.') : '',
   ].filter(Boolean);
   const body = `<main class="hp bpg">${phero({dash:1, kicker:'Rankings', h1:'UK law firm rankings', lede:`The biggest, fastest-growing and longest-established UK law firms, ranked on filed figures and facts, not opinions or paid placement.`, stats:[[String(cards.length), 'Rankings'], [gb(Object.values(owners).filter(g => g.firms.size >= 2).length), 'Corporate groups'], [gb(LIVE.filter(f => f.emp != null).length), 'Accounts read so far'], [gb(LIVE.filter(f => f.web && (f.web.pcs || []).length >= 2).length), 'Multi-office firms']]})}
-<div class="wrap ins-w"><nav class="ins-nav" aria-label="Rankings">${cards.map(c => { const m = c.match(/id="([a-z-]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>/); return `<a href="#${m[1]}">${m[2]}</a>`; }).join('')}</nav><div class="insg">${cards.join('')}</div>
+<div class="wrap ins-w"><div class="insg">${cards.join('')}</div>
 <p class="mute" style="font-size:14px;margin:var(--s) 0">Rankings use figures from Companies House and firms’ own websites. Accounts figures cover firms whose electronically filed accounts ${NAME} has read so far, a sample that grows every night. No firm pays to be ranked. <a href="${L('about/')}">About the data</a></p></div></main>`;
-  return page({dash:true, p:'rankings/', depth, title:'UK law firm rankings: biggest, fastest-growing and oldest firms', desc:`UK law firms ranked by employees, net assets, headcount growth, offices, group size and age, from filed accounts and the Companies House register.`, active:'rankings', body, crumbs:[['Rankings']]});
+  const side = ['Rankings', sideList(L, 'rankings/', 'Rankings', cards.map(c => { const m = c.match(/id="([a-z-]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>/); return ['#' + m[1], m[2].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')]; }))];
+  return page({dash:true, side, p:'rankings/', depth, title:'UK law firm rankings: biggest, fastest-growing and oldest firms', desc:`UK law firms ranked by employees, net assets, headcount growth, offices, group size and age, from filed accounts and the Companies House register.`, active:'rankings', body, crumbs:[['Rankings']]});
 }
 
 // ---------- API & MCP ----------
@@ -1016,7 +1046,7 @@ ${hub ? `<section class="card idxnow"><header><h2 style="font-size:16px">${esc(m
 <section class="card"><header><h2 style="font-size:16px">All editions</h2></header><div class="chips" style="padding-top:0">${EDITIONS.map(x => x === m ? `<span class="chip on">${esc(mLabel(x))}</span>` : `<a class="chip" href="${L(idxPath(x))}">${esc(mLabel(x))}</a>`).join('')}</div></section>
 <div class="tip" id="tip" role="status" hidden></div></div></main>`;
   const ld = [{'@context':'https://schema.org', '@type':'Report', '@id':SITE + '/' + p + '#report', name:`UK Legal Market Index: ${mLabel(m)}`, datePublished:addM(m, 1) + '-01', inLanguage:'en-GB', publisher:{'@id':ORG_ID}, about:'UK law firm market activity: new firms, ownership changes and rebrands'}];
-  return page({dash:true, p, depth, title:`UK Legal Market Index: ${mLabel(m)}${hub ? ' (latest)' : ''}`, desc:`${mLabel(m)}: activity index ${v ?? ''}, ${b.inc.length} new law firms, ${b.own.size} ownership changes (${b.corp.size} corporate) and ${b.ren.size} rebrands across UK law firms.`.slice(0, 158), active:'index', body, ld, crumbs:hub ? [['UK Legal Market Index']] : [['UK Legal Market Index', 'index/'], [mLabel(m)]], scripts:`<script src="${L('assets/home.js')}"></script>`});
+  return page({dash:true, side:SIDE_IDX(L, p), p, depth, title:`UK Legal Market Index: ${mLabel(m)}${hub ? ' (latest)' : ''}`, desc:`${mLabel(m)}: activity index ${v ?? ''}, ${b.inc.length} new law firms, ${b.own.size} ownership changes (${b.corp.size} corporate) and ${b.ren.size} rebrands across UK law firms.`.slice(0, 158), active:'index', body, ld, crumbs:hub ? [['UK Legal Market Index']] : [['UK Legal Market Index', 'index/'], [mLabel(m)]], scripts:`<script src="${L('assets/home.js')}"></script>`});
 }
 // ---------- overview dashboard: the same panels for the UK and for each region, drawn by src/dash.js ----------
 function dashData() {
@@ -1130,7 +1160,7 @@ function dataHub() {
   const body = `<main class="hp bpg">${dhead({kicker:'Research tools', h1:'Datasets', lede:`Everything in ${NAME} comes from ${DATASETS.length} datasets. Each page says what it measures, where it comes from, how fresh it is, what\u2019s missing and how far to trust it.`, stats:[[String(DATASETS.length), 'Datasets'], [gb(LIVE.length), 'Law firms'], [gb(EVENTS.length), 'Changes logged'], [esc(UPD), 'Last updated']]})}
 <div class="wrap ins-w"><div class="dsgrid">${DATASETS.map(x => `<a class="dscard" href="${L(dataPath(x.s))}"><span class="dkind">${esc(x.kind)}</span><h2>${esc(x.h)}</h2><p>${esc(x.what.split(/(?<=\.)\s/)[0])}</p><dl><div><dt>Records</dt><dd>${gb(x.records)} <small>${esc(x.unit)}</small></dd></div><div><dt>Updated</dt><dd>${esc(x.updated)}</dd></div></dl>${confMeter('Accuracy', x.acc, '')}${confMeter('Coverage', x.cov, '')}</a>`).join('')}</div>
 <p class="mute" style="font-size:14px;margin-top:var(--s)">Reported: as filed or published by the source. Read automatically: taken from firms\u2019 own websites by our crawler. Derived: calculated by ${NAME} from other datasets.</p></div></main>`;
-  return page({dash:true, p:'data/', depth, title:`${NAME} datasets: sources, coverage and confidence`, desc:`The ${DATASETS.length} datasets behind ${NAME}: law firms, owners, accounts, websites, published prices, the change log and the UK Legal Market Index, with sources, coverage and limits.`, active:'data', body, crumbs:[['Datasets']]});
+  return page({dash:true, side:SIDE_DATA(L, 'data/'), p:'data/', depth, title:`${NAME} datasets: sources, coverage and confidence`, desc:`The ${DATASETS.length} datasets behind ${NAME}: law firms, owners, accounts, websites, published prices, the change log and the UK Legal Market Index, with sources, coverage and limits.`, active:'data', body, crumbs:[['Datasets']]});
 }
 function dataPage(x) {
   const depth = 2, L = linker(depth);
@@ -1145,7 +1175,7 @@ function dataPage(x) {
 ${use.length ? `<section class="card"><header><h2 style="font-size:16px">Use this data</h2></header><div class="chips" style="padding-top:14px">${use.map(([l, u]) => `<a class="chip" href="${L(u)}">${esc(l)}</a>`).join('')}<a class="chip" href="${L('api/')}">API and MCP</a></div></section>` : ''}
 </div>
 <section class="card"><header><h2 style="font-size:16px">Other datasets</h2></header><div class="chips" style="padding-top:14px">${DATASETS.filter(y => y !== x).map(y => `<a class="chip" href="${L(dataPath(y.s))}">${esc(y.short)}</a>`).join('')}</div></section></div></main>`;
-  return page({dash:true, p:dataPath(x.s), depth, title:`${x.h}: dataset sources, coverage and limits | ${NAME}`, desc:`${x.h}: what it measures, where it comes from, ${gb(x.records)} ${x.unit}, updated ${x.updated}, with coverage, gaps and limitations.`.slice(0, 158), active:'data', body, crumbs:[['Datasets', 'data/'], [x.short]],
+  return page({dash:true, side:SIDE_DATA(L, dataPath(x.s)), p:dataPath(x.s), depth, title:`${x.h}: dataset sources, coverage and limits | ${NAME}`, desc:`${x.h}: what it measures, where it comes from, ${gb(x.records)} ${x.unit}, updated ${x.updated}, with coverage, gaps and limitations.`.slice(0, 158), active:'data', body, crumbs:[['Datasets', 'data/'], [x.short]],
     ld:[{'@context':'https://schema.org', '@type':'Dataset', name:x.h, description:x.what, url:SITE + '/' + dataPath(x.s), creator:{'@id':ORG_ID}, isAccessibleForFree:true, dateModified:ISO, ...(x.licence.startsWith('Open') ? {license:'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'} : {})}]});
 }
 
