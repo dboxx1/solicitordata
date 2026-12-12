@@ -523,8 +523,7 @@ function home() {
 <nav class="hgo" aria-label="Explore">${HOME_GO.map(([u, t, d]) => `<a href="${L(u)}"><b>${t}</b><span>${d}</span></a>`).join('')}</nav>
 <dl class="h2stats hst4">${homeStats(L).map(([v, t, u]) => `<div><dt>${t}</dt><dd><a href="${L(u)}">${v}</a></dd></div>`).join('')}</dl>
 <p class="hpop"><span>Popular</span>${TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).slice(0, 6).map(([t]) => `<a href="${L(townPath(t))}">Solicitors in ${esc(t)}</a>`).join('')}${AREA_ON.filter(k => AREA_PAGED.has(k)).slice(0, 4).map(k => `<a href="${L(pracPath(k))}">${esc(AREA[k])}</a>`).join('')}</p>
-</div></section>
-<section class="hnote"><div class="wrap"><p>Facts from public records, rebuilt every night. No firm pays to be listed, and nothing here is legal advice. Before you instruct a firm, check it with <a href="${REG.England[1]}" rel="noopener">the SRA</a>, <a href="${REG.Scotland[1]}" rel="noopener">the Law Society of Scotland</a> or <a href="${REG['Northern Ireland'][1]}" rel="noopener">the Law Society of Northern Ireland</a>. <a href="${L('about/')}">How the data works</a></p></div></section>`;
+</div></section>`;
   const ld = [{'@context':'https://schema.org', '@type':'WebSite', description:'Directory of UK law firms built from the Companies House register.', potentialAction:{'@type':'SearchAction', target:{'@type':'EntryPoint', urlTemplate:SITE + '/directory/?q={search_term_string}'}, 'query-input':'required name=search_term_string'}}];
   return page({p:'', depth, site:true, title:`${NAME}: search every UK law firm and the legal market`, desc:`${gb(LIVE.length)} UK law firms and solicitors from Companies House: who owns them, how long they\u2019ve traded, whether filings are on time, and six checks for each.`, active:'home', body, ld, scripts:`<script src="${L('assets/home.js')}"></script>`});
 }
