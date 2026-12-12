@@ -188,7 +188,7 @@
 .mk-bars li{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr) 44px;align-items:center;gap:8px}
 .mk-bars span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
 .mk-bars i{height:8px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--mute) 14%,transparent)}
-.mk-bars b{display:block;height:100%;border-radius:0 4px 4px 0;background:light-dark(#257de0,#338ced)}
+.mk-bars b{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--ink)}
 .mk-bars em{font-style:normal;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .mk-chips{display:flex;flex-wrap:wrap;gap:6px}
 .mk-chips span{padding:5px 9px;border:1px solid var(--line2);border-radius:99px;background:var(--bg);color:var(--ink2)}
@@ -203,14 +203,14 @@
 .mk-t{margin:0;color:var(--mute);font-weight:600}
 .mk-line{width:100%;height:84px;display:block}
 .mk-line .g{stroke:var(--line2);stroke-width:1}
-.mk-line .a{fill:color-mix(in srgb,light-dark(#257de0,#338ced) 14%,transparent)}
-.mk-line .l{fill:none;stroke:light-dark(#257de0,#338ced);stroke-width:2;vector-effect:non-scaling-stroke}
-.mk-line .f{fill:none;stroke:light-dark(#257de0,#338ced);stroke-width:2;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
-.mk-line circle{fill:var(--bg);stroke:light-dark(#257de0,#338ced);stroke-width:2}
+.mk-line .a{fill:color-mix(in srgb,var(--ink) 8%,transparent)}
+.mk-line .l{fill:none;stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+.mk-line .f{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.mk-line circle{fill:var(--bg);stroke:var(--ink);stroke-width:2}
 .mk-ax{display:flex;justify-content:space-between;color:var(--mute);font-size:11px}
 .mk-cols{display:flex;align-items:flex-end;gap:4px;height:70px}
-.mk-cols i{flex:1;background:color-mix(in srgb,var(--ink) 18%,transparent);border-radius:3px 3px 0 0;min-height:3px}
-.mk-cols i.on{background:light-dark(#257de0,#338ced)}
+.mk-cols i{flex:1;background:color-mix(in srgb,var(--ink) 16%,transparent);border-radius:3px 3px 0 0;min-height:3px}
+.mk-cols i.on{background:var(--ink)}
 @media(max-width:1000px){.hcg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.hcg{grid-template-columns:1fr}}
 /* card preview: separated from the text, on the site's diagonal hatch */
