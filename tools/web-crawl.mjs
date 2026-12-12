@@ -24,7 +24,11 @@ const OUT = 'data', WEB = path.join(OUT, 'web.json');
 const UA = 'Mozilla/5.0 (compatible; SolicitorDataBot/1.0; +https://solicitordata.com/about/#crawler)';
 const TODAY = new Date().toISOString().slice(0, 10);
 const log = (...a) => console.error(new Date().toISOString().slice(11, 19), ...a);
-const resolver = new dns.promises.Resolver({timeout: 2500, tries: 1});
+const resolver = new dns.promises.Resolver({timeout: 4000, tries: 2});
+resolver.setServers(['1.1.1.1', '8.8.8.8', '1.0.0.1', '8.8.4.4']);
+// at most 48 lookups in flight, so the resolvers don't start dropping queries
+let dnsBusy = 0; const dnsWait = [];
+const dnsSlot = async fn => { while (dnsBusy >= 48) await new Promise(r => dnsWait.push(r)); dnsBusy++; try { return await fn(); } finally { dnsBusy--; const n = dnsWait.shift(); if (n) n(); } };
 
 // ---------- which firms ----------
 const SHELL = /\b(NOMINEES?|TRUSTEES?|TRUST CORPORATION|SECRETARIES|SECRETARIAL|REGISTRARS?)\b/i;
@@ -52,7 +56,7 @@ export function candidates(name) {
   if (C) add(C + '-solicitors.co.uk');
   return out.slice(0, 16);
 }
-const resolves = async d => { for (const h of [d, 'www.' + d]) { try { if ((await resolver.resolve4(h)).length) return true; } catch { /* try the next */ } } return false; };
+const resolves = d => dnsSlot(async () => { for (const h of [d, 'www.' + d]) { try { if ((await resolver.resolve4(h)).length) return true; } catch { /* try the next */ } } return false; });
 
 // ---------- fetching ----------
 async function get(url, max = 1_500_000, ms = 10000) {
@@ -210,10 +214,12 @@ export async function crawl(f, known) {
     const d = known.host || new URL(known.url).hostname.replace(/^www\./, '');
     const r = await tryDomain(d, f); if (r) return r;
   }
-  const cands = candidates(f.name);
-  const live = (await Promise.all(cands.map(async d => (await resolves(d)) ? d : null))).filter(Boolean);
-  for (const d of live.slice(0, 6)) { if (Date.now() > deadline) break; const r = await tryDomain(d, f); if (r) return r; }
-  return {miss: TODAY, tried: live.length};
+  const cands = candidates(f.name); let tried = 0;
+  for (let i = 0; i < cands.length && tried < 6 && Date.now() < deadline; i += 4) {
+    const live = (await Promise.all(cands.slice(i, i + 4).map(async d => (await resolves(d)) ? d : null))).filter(Boolean);
+    for (const d of live) { if (tried >= 6 || Date.now() > deadline) break; tried++; const r = await tryDomain(d, f); if (r) return r; }
+  }
+  return {miss: TODAY, tried};
 }
 
 // ---------- runs ----------
