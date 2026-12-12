@@ -457,6 +457,29 @@ function directory() {
 // ---------- home ----------
 const HOME_GO = [['solicitors-in/', 'Solicitors by town', 'Every town with law firms'], ['solicitors/', 'Practice areas', 'Conveyancing, family, wills and more'], ['rankings/', 'Rankings', 'Biggest, newest and fastest-growing'], ['charts/', 'Trends dashboard', 'Chart and compare the market'], ['research/', 'Market research', 'Regional scorecard and official figures'], ['index/', 'Market Monitor', 'What changed last month']];
 const homeStats = L => [[gb(LIVE.length), 'Law firms tracked', 'directory/'], [gb((IDX[CURM] || {inc:[]}).inc.length), `New in ${new Date(ISO).toLocaleDateString('en-GB', {month:'long', timeZone:'UTC'})}`, 'rankings/new-law-firms/'], ...(SRA ? [[gb(SRA.sol[SRA.sol.length - 1].prac), 'Practising solicitors', 'research/#regulated']] : []), [gb(PRICED.length), 'Firms publishing prices', 'pricing/']];
+// homepage feature cards: each shows a small live preview of the page it opens, drawn from the real figures
+function homeCards(L) {
+  const bars = (rows, fmt = gb) => { const m = Math.max(...rows.map(r => r[1]), 1); return `<ul class="mk-bars">${rows.map(([l, v]) => `<li><span>${esc(l)}</span><i><b style="width:${(v / m * 100).toFixed(1)}%"></b></i><em>${fmt(v)}</em></li>`).join('')}</ul>`; };
+  const towns = TOWN_LIST.slice(0, 5).map(([t, l]) => [t, l.length]);
+  const areas = AREA_ON.slice(0, 7).map(k => [AREA[k], AREA_FIRMS[k].length]);
+  const big = RANKS.defs[0].list.slice(0, 4);
+  const Y2 = +ISO.slice(0, 4), yrs = Array.from({length:10}, (_, i) => Y2 - 10 + i).map(y => [y, LIVE.filter(f => f.inc && +f.inc.slice(0, 4) === y).length]);
+  const ym = Math.max(...yrs.map(x => x[1]), 1), W = 260, H = 92, px = i => 6 + i * (W - 12) / (yrs.length - 1), py = v => H - 8 - v / ym * (H - 22);
+  const line = yrs.map(([, v], i) => `${i ? 'L' : 'M'}${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(''), last = yrs[yrs.length - 1];
+  const spark = `<svg class="mk-line" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M6,${H - 8}H${W - 6}"/><path class="a" d="${line}L${px(yrs.length - 1)},${H - 8}L6,${H - 8}Z"/><path class="l" d="${line}"/><path class="f" d="M${px(yrs.length - 1)},${py(last[1])}L${W - 2},${py(last[1] * 1.04)}"/><circle cx="${px(yrs.length - 1)}" cy="${py(last[1])}" r="3.5"/></svg><div class="mk-ax"><span>${yrs[0][0]}</span><span>${last[0]}</span></div>`;
+  const R = RESEARCH.regs.filter(x => x.per).sort((a, z) => z.per - a.per).slice(0, 5).map(x => [x.r, x.per]);
+  const mons = Array.from({length:12}, (_, i) => addM(LASTM, i - 11)).map(m => [m, idxOf(m) || 0]), mm = Math.max(...mons.map(x => x[1]), 1);
+  const cols = `<div class="mk-cols">${mons.map(([m, v], i) => `<i style="height:${(v / mm * 100).toFixed(0)}%"${i === 11 ? ' class="on"' : ''}></i>`).join('')}</div>`;
+  const C = [
+    ['solicitors-in/', 'Solicitors by town', `Every town with law firms: the biggest firms, local fees, practice areas and how the town compares.`, bars(towns)],
+    ['solicitors/', 'Practice areas', `Firms by what they do, from conveyancing to immigration, with published prices for each area and town.`, `<div class="mk-chips">${areas.map(([l, n]) => `<span>${esc(l)} <b>${gb(n)}</b></span>`).join('')}</div>`],
+    ['rankings/', 'Rankings', `The biggest, newest, fastest-growing and longest-established firms, ranked on filed figures.`, `<ol class="mk-rank">${big.map((f, i) => `<li><span>${i + 1}</span><b>${esc(f.nm)}</b><em>${gb(f.emp)} staff</em></li>`).join('')}</ol>`],
+    ['charts/', 'Trends dashboard', `Chart new firms, takeovers, borrowing, solicitor numbers and home sales by region, with a trend projection.`, `<div class="mk-k"><b>${gb(last[1])}</b><span>new law firms in ${last[0]}</span></div>${spark}`],
+    ['research/', 'Market research', `Firms per head of population, new entrants, ownership and financial health for every region, with official figures.`, `<p class="mk-t">Firms per 100,000 people</p>${bars(R, v => v.toFixed(1))}`],
+    ['index/', 'Market Monitor', `What changed last month: new firms, owner changes, takeovers, borrowing and the regulator’s figures.`, `<div class="mk-k"><b>${idxOf(LASTM) ?? '—'}</b><span>activity index, ${esc(mLabel(LASTM))}</span></div>${cols}`],
+  ];
+  return `<section class="hcards" aria-labelledby="hc-h"><div class="wrap"><h2 id="hc-h">Explore the UK legal market</h2><div class="hcg">${C.map(([u, t, d, mk]) => `<a class="hcard" href="${L(u)}"><div class="hct"><h3>${t}</h3><p>${d}</p><span class="hcm">Open →</span></div><div class="mk" aria-hidden="true">${mk}</div></a>`).join('')}</div></div></section>`;
+}
 function home() {
   const depth = 0, L = linker(depth);
   const li = (f, i, v) => `<li>${i == null ? '' : `<span class="rn">${i + 1}</span>`}${fname(f, L)}<span class="rv">${v}</span></li>`;
@@ -520,10 +543,10 @@ function home() {
 <form class="hsearch" action="${L('directory/')}" method="get" role="search" id="hs" data-idx="${L('assets/firms.json')}" data-dir="${L('directory/')}" data-firm="${MODE === 'prod' ? '/firms/' : 'firms/'}" data-end="${MODE === 'prod' ? '/' : '/index.html'}" data-dyn="${MODE === 'preview' ? 'firm/index.html?n=' : ''}"><label class="search" for="hq">${SEARCH_ICON}<span hidden>Search</span><input id="hq" name="q" type="search" placeholder="Firm name, company number, town or postcode" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hsug"></label><button class="btn" type="submit">Search</button><ul class="hsug" id="hsug" role="listbox" hidden></ul></form>
 <div class="try"><span>Try</span>${tryQ.map(t => `<button type="button" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 </div>
-<nav class="hgo" aria-label="Explore">${HOME_GO.map(([u, t, d]) => `<a href="${L(u)}"><b>${t}</b><span>${d}</span></a>`).join('')}</nav>
 <dl class="h2stats hst4">${homeStats(L).map(([v, t, u]) => `<div><dt>${t}</dt><dd><a href="${L(u)}">${v}</a></dd></div>`).join('')}</dl>
 <p class="hpop"><span>Popular</span>${TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).slice(0, 6).map(([t]) => `<a href="${L(townPath(t))}">Solicitors in ${esc(t)}</a>`).join('')}${AREA_ON.filter(k => AREA_PAGED.has(k)).slice(0, 4).map(k => `<a href="${L(pracPath(k))}">${esc(AREA[k])}</a>`).join('')}</p>
-</div></section>`;
+</div></section>
+${homeCards(L)}`;
   const ld = [{'@context':'https://schema.org', '@type':'WebSite', description:'Directory of UK law firms built from the Companies House register.', potentialAction:{'@type':'SearchAction', target:{'@type':'EntryPoint', urlTemplate:SITE + '/directory/?q={search_term_string}'}, 'query-input':'required name=search_term_string'}}];
   return page({p:'', depth, site:true, title:`${NAME}: search every UK law firm and the legal market`, desc:`${gb(LIVE.length)} UK law firms and solicitors from Companies House: who owns them, how long they\u2019ve traded, whether filings are on time, and six checks for each.`, active:'home', body, ld, scripts:`<script src="${L('assets/home.js')}"></script>`});
 }
