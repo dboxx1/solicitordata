@@ -33,6 +33,10 @@
   if (tip) {
     const show = el => { tip.innerHTML = el.dataset.tip; tip.hidden = false; const a = el.getBoundingClientRect(), p = pan.getBoundingClientRect(), w = tip.offsetWidth; let x = a.left + a.width / 2 - p.left - w / 2; x = Math.max(8, Math.min(x, p.width - w - 8)); tip.style.left = x + 'px'; tip.style.top = (a.top - p.top - tip.offsetHeight - 8) + 'px'; };
     const hide = () => { tip.hidden = true; };
-    document.querySelectorAll('[data-tip]').forEach(el => { el.addEventListener('mouseenter', () => show(el)); el.addEventListener('focus', () => show(el)); el.addEventListener('mouseleave', hide); el.addEventListener('blur', hide); });
+    // delegated, so charts drawn later (the dashboard) get tips too
+    document.addEventListener('mouseover', e => { const el = e.target.closest('[data-tip]'); if (el) show(el); });
+    document.addEventListener('mouseout', e => { const el = e.target.closest('[data-tip]'); if (el && !el.contains(e.relatedTarget)) hide(); });
+    document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) show(el); });
+    document.addEventListener('focusout', e => { if (e.target.closest('[data-tip]')) hide(); });
   }
 })();
