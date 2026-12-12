@@ -188,7 +188,6 @@
 .dsh>.aside{background:var(--navy);border-right:0;color:#d4d4d8}
 .dsh .ah{padding:18px 16px 10px 18px}
 .sdmark{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
-.sdmark b{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#fff;color:#111113;font:700 14px/1 Inter,sans-serif;letter-spacing:-.02em}
 .sdmark span{display:flex;flex-direction:column;font:600 15.5px/1.15 Inter,sans-serif;letter-spacing:-.01em}
 .sdmark small{font:600 10px/1.4 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8e8e96;margin-top:2px}
 .dsh .sclose{color:#fff;border-color:rgba(255,255,255,.2)}

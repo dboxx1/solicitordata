@@ -259,7 +259,7 @@ const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="t
 const shell = (L, active, p, body, crumbs, dash) => `<a class="skip" href="#content">Skip to content</a>
 <div class="appx${dash ? ' dsh' : ''}">
 <aside class="aside" id="side" aria-label="${dash ? 'Dashboard' : 'Site'}">
-<div class="ah">${dash ? `<a class="sdmark" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><b>SD.</b><span>${NAME}<small>Intelligence</small></span></a>` : `<a class="brand" href="${L('')}" aria-label="${NAME} home">${NAME}</a>`}<button type="button" class="sclose" id="sclose" aria-label="Close menu">\u00D7</button></div>
+<div class="ah">${dash ? `<a class="sdmark" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><span>${NAME}<small>Intelligence</small></span></a>` : `<a class="brand" href="${L('')}" aria-label="${NAME} home">${NAME}</a>`}<button type="button" class="sclose" id="sclose" aria-label="Close menu">\u00D7</button></div>
 ${dash ? dashSide(L, p) : sideNav(L, active, p) + `
 <nav class="sgrp" aria-label="Regions"><div class="sgh">Regions</div>${REG_ON.map(r => `<a href="${L(regPath(r))}"${cur(p === regPath(r), true)}>${esc(r)}<em>${gb(REGF[r].length)}</em></a>`).join('')}</nav>
 <nav class="sgrp" aria-label="Biggest towns"><div class="sgh">Biggest towns</div>${TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).slice(0, 10).map(([t, l]) => `<a href="${L(townPath(t))}"${cur(p === townPath(t), true)}>${esc(t)}<em>${gb(l.length)}</em></a>`).join('')}</nav>
