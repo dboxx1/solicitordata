@@ -597,3 +597,28 @@
 .dsh .pgc :is(.wrap:not(.dtop),.tfull)>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):not(:first-child)::before,
 .dsh .pgc .dash>:is(.kpis,.xtiles,.dgrid):not(:first-child)::before,
 .dsh .pgc .dtop:has(.kpis)+.wrap>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):first-child::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--s);box-sizing:border-box;border-top:1px solid var(--tl);border-bottom:1px solid var(--tl);background:var(--hatch);pointer-events:none;z-index:1}
+/* ---------- spacing review: one unit (--s) for every gutter and every tile's padding ---------- */
+.dsh .amain{overflow-x:clip}
+.dsh .pgc :is(.kpi,.xtile,.mini,.api,.mc){padding:var(--s)!important}
+.dsh .pgc .xth{padding:var(--s)!important}
+.dsh .pgc :is(.dp,.ic,.dscard,.mc) h2{line-height:1.3}
+/* card headers: title sits at the tile's padding, like every other tile; no divider bar */
+.dsh .pgc .card>header{padding:var(--s) var(--s) 0!important;border-bottom:0!important;background:none!important}
+.dsh .pgc .card>header+p{padding-top:12px!important}
+.dsh .pgc .card>header+:not(p){margin-top:12px}
+.dsh .pgc .card>header+.tblw{margin-top:var(--s)}
+.dsh .pgc .card .tips{padding:12px var(--s) 4px calc(var(--s) + 18px)!important}
+.dsh .pgc .card .tblw{margin-left:0!important;margin-right:0!important}
+.dsh .pgc .idxnow p{padding:12px var(--s) var(--s)!important;margin:0!important}
+.dsh .pgc .card>:last-child:is(ul,ol,dl,div):not(.tblw){padding-bottom:var(--s)}
+/* section labels between tile blocks become a label row of their own, under a hatched strip */
+.dsh .pgc :is(.dsec,.rel>h2){position:relative;margin:var(--s) calc(-1 * var(--s)) 0!important;padding:var(--s)!important;background:var(--bg);box-shadow:0 0 0 1px var(--tl);font:600 11px/1.3 Inter,sans-serif!important;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.dsh .pgc .rel{margin-top:0!important}
+.dsh .pgc :is(.dsec,.rel>h2)::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--s);box-sizing:border-box;border-top:1px solid var(--tl);border-bottom:1px solid var(--tl);background:var(--hatch);pointer-events:none;z-index:1}
+.dsh .pgc .dsec+*{margin-top:0!important}
+.dsh .pgc .dsec+*::before{display:none!important}
+/* notes and prev/next links that follow the tiles */
+.dsh .pgc :is(.ins-w,.wrap)>.mute{margin:0;padding:var(--s) 0}
+.dsh .pgc .pn{padding:var(--s) 0;border-top:0}
+.dsh .pgc :is(.wrap:not(.dtop),.tfull)>.dsec+*:not(:first-child){margin-top:0!important}
+.dsh .pgc :is(.wrap:not(.dtop),.tfull)>.dsec+*:not(:first-child)::before{display:none!important}
