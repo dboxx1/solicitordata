@@ -596,4 +596,4 @@
 .dsh .pgc .dtop:has(.kpis)+.wrap>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):first-child{position:relative;margin-top:var(--s)!important}
 .dsh .pgc :is(.wrap:not(.dtop),.tfull)>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):not(:first-child)::before,
 .dsh .pgc .dash>:is(.kpis,.xtiles,.dgrid):not(:first-child)::before,
-.dsh .pgc .dtop:has(.kpis)+.wrap>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):first-child::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% + 1px);height:calc(var(--s) - 1px);background:var(--hatch);pointer-events:none}
+.dsh .pgc .dtop:has(.kpis)+.wrap>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):first-child::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--s);box-sizing:border-box;border-top:1px solid var(--tl);border-bottom:1px solid var(--tl);background:var(--hatch);pointer-events:none;z-index:1}
