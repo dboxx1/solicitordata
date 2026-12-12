@@ -309,21 +309,23 @@ const gtop = (L, p, lab) => { const [cur] = p === '' ? [null] : secOf(p);
 <button type="button" class="gbtn gmenu" data-open="navd" aria-controls="navd" aria-expanded="false" aria-label="Menu">${BURGER}</button>
 <a class="gbrand" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><b>${NAME}</b><small>Intelligence</small></a>
 <nav class="gnav" aria-label="Sections">${SECTIONS.map(([s, subs]) => `<a href="${L(subs[0][0])}"${s === cur ? ' class="on" aria-current="true"' : ''}>${s}</a>`).join('')}</nav>
-<form class="gsearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="tq">Search law firms</label><input id="tq" name="q" type="search" placeholder="Search" autocomplete="off"></form>
+<span class="gsp"></span>
 ${lab ? `<button type="button" class="gbtn gctl" data-open="side" aria-controls="side" aria-expanded="false">${esc(lab)}</button>` : ''}${MODEBTN}
 </header>`; };
 const navDrawer = (L, p) => `<div class="navd" id="navd" aria-label="Menu"><div class="ah"><a class="sdmark" href="${L('insights/')}"><span>${NAME}<small>Intelligence</small></span></a><button type="button" class="sclose" data-close aria-label="Close menu">×</button></div>
+${SIDE_SEARCH(L, 'tq2')}
 <a class="dback" href="${L('')}"><span aria-hidden="true">‹</span> Home</a>
 ${SECTIONS.map(([s, subs]) => `<nav class="slist" aria-label="${s}"><div class="sgh">${s}</div>${subLinks(L, p, subs)}</nav>`).join('')}
 <div class="nfoot"><button type="button" class="mode mode2" aria-label="Switch to dark mode">Light or dark mode</button></div></div>`;
+const SIDE_SEARCH = (L, id = 'tq') => `<form class="gsearch ssearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="${id}">Search law firms</label><input id="${id}" name="q" type="search" placeholder="Search law firms" autocomplete="off"></form>`;
 // the section's pages, at the top of the sidebar: the page you're on, with a back button to the others
 const SUB_ICO = {'insights/':'chart', 'regions/':'map', 'index/':'pulse', 'directory/':'grid', 'solicitors-in/':'home', 'explorer/':'filter', 'pricing/':'tag', 'changes/':'pulse', 'consolidation/':'key', 'borrowing/':'building', 'rankings/':'podium', 'explorer/?view=compare':'cmp', 'data/':'db', 'api/':'code', 'about/':'info'};
 const secNav = (L, p) => { const [sec, subs] = secOf(p), cur = subs.find(([u]) => subOn(u, p)) || subs[0];
   const item = ([u, l], on) => `<a href="${L(u)}"${on ? ' aria-current="page"' : ''}>${ico(SUB_ICO[u] || 'list')}<span>${esc(l)}</span></a>`;
   return `<div class="snav"><button type="button" class="snback" aria-expanded="false" aria-controls="snl"><span aria-hidden="true">\u2039</span> ${esc(sec)}</button><div class="snv-cur">${item(cur, true)}</div><nav class="snl" id="snl" aria-label="${esc(sec)}" hidden><div class="snl-h">${esc(sec)}</div>${subs.map(x => item(x, x === cur)).join('')}</nav></div>`; };
 // a page's own controls: [label, html] (a bare string is a filter panel), under the section's pages
-const sidePanel = (side, top = '') => { const [lab, html] = Array.isArray(side) ? side : side ? ['Filters', side] : ['Menu', ''];
-  return `<aside class="aside" id="side" aria-label="${esc(lab)}"><div class="ah"><b>${esc(lab)}</b><button type="button" class="sclose" data-close aria-label="Close ${esc(lab.toLowerCase())}">×</button></div><div class="sbody">${top}${html.replace('<details class="sacc">', '<details class="sacc" open>')}</div></aside>`; };
+const sidePanel = (side, top = '', L) => { const [lab, html] = Array.isArray(side) ? side : side ? ['Filters', side] : ['Menu', ''];
+  return `<aside class="aside" id="side" aria-label="${esc(lab)}"><div class="ah"><b>${esc(lab)}</b><button type="button" class="sclose" data-close aria-label="Close ${esc(lab.toLowerCase())}">×</button></div><div class="sbody">${top ? SIDE_SEARCH(L) + top : ''}${html.replace('<details class="sacc">', '<details class="sacc" open>')}</div></aside>`; };
 const SIDE_ICO = {Regions:'map', Editions:'pulse', Services:'tag', Towns:'home', Datasets:'db', Rankings:'podium', Consolidation:'key', Borrowing:'building', Tools:'calc', 'Market analysis, UK':'chart'};
 const sideList = (L, p, head, items) => acc(SIDE_ICO[head] || 'list', esc(head), `<nav class="slist" aria-label="${esc(head)}">${items.map(([u, l, em, at = '']) => `<a href="${/^[#?]/.test(u) ? u : L(u)}"${u === p ? ' aria-current="page"' : ''}${at}>${esc(l)}${em != null ? `<em>${em}</em>` : ''}</a>`).join('')}</nav>`);
 const SIDE_REG = (L, p) => ['Regions', sideList(L, p, 'Regions', [['regions/', 'All regions', null], ...REG_ON.map(r => [regPath(r), r, gb(REGF[r].length)])])];
@@ -335,7 +337,7 @@ const shell = (L, active, p, body, crumbs, dash, side = '') => { const lab = sid
   return `<a class="skip" href="#content">Skip to content</a>
 ${gtop(L, p, lab)}
 <div class="appx dsh${side || top ? '' : ' noside'}">
-${side || top ? sidePanel(side, top) : ''}
+${side || top ? sidePanel(side, top, L) : ''}
 <div class="amain">
 <div class="pgc" id="content">
 ${crumbs && crumbs.length >= 2 ? `<div class="bcb">${crumbBar(L, crumbs)}</div>` : ''}
