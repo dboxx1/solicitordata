@@ -456,7 +456,7 @@
    App shell v2: sections along the top (dark), the section's pages beneath,
    and the sidebar holds only the page's own controls
    ========================================================================== */
-:root{--gh:56px;--sh:46px;--hdr:calc(var(--gh) + var(--sh))}
+:root{--gh:56px;--sh:0px;--hdr:calc(var(--gh) + var(--sh))}
 .gtop{position:sticky;top:0;z-index:60;height:var(--gh);display:flex;align-items:center;gap:20px;padding:0 var(--s) 0 18px;background:#111113;color:#d4d4d8;border-bottom:1px solid rgba(255,255,255,.06);color-scheme:dark}
 .gbrand{flex:none;width:calc(276px - 18px - 20px);display:flex;flex-direction:column;line-height:1.1;text-decoration:none;color:#fff}
 .gbrand b{font:600 15.5px Inter,sans-serif;letter-spacing:-.01em}
@@ -486,11 +486,6 @@
 .gmenu svg{width:18px;height:18px}
 .gctl{padding:0 14px}
 /* the section's pages */
-.ssub{position:sticky;top:var(--gh);z-index:40;height:var(--sh);display:flex;align-items:stretch;gap:24px;padding:0 var(--s);background:var(--bg);border-bottom:1px solid light-dark(#e4e4e7,#2b2b30);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-.ssub::-webkit-scrollbar{display:none}
-.ssub a{flex:none;display:flex;align-items:center;color:var(--mute);font:500 14px Inter,sans-serif;text-decoration:none;border-bottom:2px solid transparent;border-top:2px solid transparent}
-.ssub a:hover{color:var(--ink)}
-.ssub a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 .cbar{display:none}
 /* layout: sidebar under the top bar; pages without controls go full width */
 .appx.noside{grid-template-columns:minmax(0,1fr)}
@@ -538,16 +533,8 @@
 .gnav>a:hover{color:#fff}
 .gnav>a.on{color:#fff;border-bottom-color:#fff}
 .gnav>a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-.ssubw{position:sticky;top:var(--gh);z-index:55}
-.ssub{position:static;top:auto;height:var(--sh);padding:0 var(--s) 0 calc(276px + 4px);background:#18181b;border-bottom:0;border-top:1px solid rgba(255,255,255,.06);gap:24px;color-scheme:dark}
-.ssub[hidden]{display:none}
-.ssub a{color:#a1a1aa}
-.ssub a:hover{color:#fff}
-.ssub a[aria-current]{color:#fff;border-bottom-color:#fff}
-.ssub a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .appx>.aside{top:var(--hdr);height:calc(100vh - var(--hdr))}
 .dsh>.aside{border-top:1px solid rgba(255,255,255,.06)}
-@media(max-width:1180px) and (min-width:981px){.ssub{padding-left:calc(18px + 160px + 20px)}}
 @media(max-width:980px){.ssub{padding:0 16px;gap:20px}.appx>.aside{top:0;height:auto}}
 .hp .about{padding-top:var(--s)}.about h2{margin-top:var(--s)}.about h2:first-child{margin-top:0}
 @media(min-width:981px){.ssub{padding-left:18px}}
@@ -712,7 +699,7 @@
 .bcb .crumbs ol{height:44px;white-space:nowrap}
 .bcb .crumbs li:last-child{min-width:0;flex:1 1 auto;overflow:hidden}
 .bcb .crumbs li:last-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
-@media(max-width:640px){.bcb .crumbs li:not(:last-child){display:none}.bcb .crumbs li:last-child::before{display:none}}
+@media(max-width:640px){.bcb .crumbs{overflow-x:auto;scrollbar-width:none}.bcb .crumbs li:last-child{overflow:visible}}
 /* homepage: the logo and one way in */
 .gtop.ghome{justify-content:space-between}
 .gtop.ghome .gcta{display:inline-flex!important;align-items:center;gap:6px;height:auto;padding:0;border-radius:0;background:none;color:#d4d4d8;font:500 14px Inter,sans-serif;text-decoration:none;flex:none}
@@ -738,3 +725,18 @@
 .fch .yc{margin:0}.fch .yc .ycp{height:130px}
 .fch .yc figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .fch .ycol span{white-space:nowrap;font-size:11px}
+
+/* sidebar: the section's pages on top. The page you're on shows, with a back button to its sibling pages */
+.snav{padding:0 12px 14px;margin:0 0 6px;border-bottom:1px solid rgba(255,255,255,.08)}
+.snback{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 6px;padding:6px 8px;background:none;border:0;border-radius:6px;color:#a1a1aa;font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;text-align:left}
+.snback span{font-size:17px;line-height:1;margin-top:-2px;letter-spacing:0}
+.snback:hover{color:#fff;background:rgba(255,255,255,.05)}
+.snback:focus-visible,.snav a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.snav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#d4d4d8;font:500 14px Inter,sans-serif;text-decoration:none}
+.snav a svg{width:16px;height:16px;flex:none;fill:currentColor;opacity:.85}
+.snav a:hover{background:rgba(255,255,255,.05);color:#fff}
+.snav a[aria-current]{background:rgba(255,255,255,.09);color:#fff}
+.snl-h{padding:6px 8px 8px;color:#a1a1aa;font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.snopen .snback,.snopen .snv-cur{display:none}
+.snopen .snav{border-bottom:0}
+.snopen .sbody>:not(.snav){display:none}

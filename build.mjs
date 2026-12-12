@@ -275,7 +275,6 @@ const graphLD = ({canon, title, desc, main, crumbs}) => ld => {
 };
 const crumbLD = items => ({'@context':'https://schema.org', '@type':'BreadcrumbList', itemListElement:items.map(([n, u], i) => ({'@type':'ListItem', position:i + 1, name:n, item:SITE + '/' + u}))});
 // detail pages: Back (to wherever you came from on the site, filters and scroll kept; else the parent page) and the trail
-const backBar = (L, crumbs) => { const up = [...crumbs].reverse().find(c => c[1]); return `<div class="bcb"><a class="bcback" id="bcback" href="${L(up ? up[1] : '')}"><span aria-hidden="true">\u2039</span> Back</a>${crumbBar(L, crumbs)}</div>`; };
 const crumbBar = (L, crumbs) => `<nav class="crumbs" aria-label="Breadcrumb"><ol>${[['Home', ''], ...crumbs].map(([n, u], i, a) => i === a.length - 1 ? `<li aria-current="page"><span>${esc(n)}</span></li>` : `<li><a href="${L(u)}">${esc(n)}</a></li>`).join('')}</ol></nav>`;
 const cur = (on, exact) => on ? ` aria-current="${exact ? 'page' : 'true'}"` : '';
 const sideNav = (L, active, p) => `<nav class="anav" aria-label="Main"><a href="${L('')}"${cur(active === 'home', true)}>${ico('home')}Home</a>${MENU.map(([u, k, ic, l]) => `<a href="${L(u)}"${cur(active === k, p === u)}>${ico(ic)}${esc(l)}${k === 'dir' ? `<em>${gb(LIVE.length)}</em>` : k === 'pricing' && PRICED.length ? `<em>${gb(PRICED.length)}</em>` : ''}</a>`).join('')}<a href="${L('about/')}"${cur(active === 'about', true)}>${ico('info')}About the data</a></nav>`;
@@ -309,18 +308,22 @@ const gtop = (L, p, lab) => { const [cur] = p === '' ? [null] : secOf(p);
   return `<header class="gtop" id="gtop">
 <button type="button" class="gbtn gmenu" data-open="navd" aria-controls="navd" aria-expanded="false" aria-label="Menu">${BURGER}</button>
 <a class="gbrand" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><b>${NAME}</b><small>Intelligence</small></a>
-<nav class="gnav" aria-label="Sections">${SECTIONS.map(([s, subs], i) => `<a href="${L(subs[0][0])}" data-sec aria-controls="sb${i}" aria-expanded="${s === cur}"${s === cur ? ' class="on" aria-current="true"' : ''}>${s}</a>`).join('')}</nav>
+<nav class="gnav" aria-label="Sections">${SECTIONS.map(([s, subs]) => `<a href="${L(subs[0][0])}"${s === cur ? ' class="on" aria-current="true"' : ''}>${s}</a>`).join('')}</nav>
 <form class="gsearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="tq">Search law firms</label><input id="tq" name="q" type="search" placeholder="Search" autocomplete="off"></form>
 ${lab ? `<button type="button" class="gbtn gctl" data-open="side" aria-controls="side" aria-expanded="false">${esc(lab)}</button>` : ''}${MODEBTN}
 </header>`; };
-const subnav = (L, p) => { const [cur] = p === '' ? [null] : secOf(p); return `<div class="ssubw">${SECTIONS.map(([s, subs], i) => `<nav class="ssub" id="sb${i}" aria-label="${s}"${s === cur ? '' : ' hidden'}>${subLinks(L, p, subs)}</nav>`).join('')}</div>`; };
 const navDrawer = (L, p) => `<div class="navd" id="navd" aria-label="Menu"><div class="ah"><a class="sdmark" href="${L('insights/')}"><span>${NAME}<small>Intelligence</small></span></a><button type="button" class="sclose" data-close aria-label="Close menu">×</button></div>
 <a class="dback" href="${L('')}"><span aria-hidden="true">‹</span> Home</a>
 ${SECTIONS.map(([s, subs]) => `<nav class="slist" aria-label="${s}"><div class="sgh">${s}</div>${subLinks(L, p, subs)}</nav>`).join('')}
 <div class="nfoot"><button type="button" class="mode mode2" aria-label="Switch to dark mode">Light or dark mode</button></div></div>`;
-// a page's own controls: [label, html] (a bare string is a filter panel)
-const sidePanel = side => { const [lab, html] = Array.isArray(side) ? side : ['Filters', side];
-  return `<aside class="aside" id="side" aria-label="${esc(lab)}"><div class="ah"><b>${esc(lab)}</b><button type="button" class="sclose" data-close aria-label="Close ${esc(lab.toLowerCase())}">×</button></div><div class="sbody">${html.replace('<details class="sacc">', '<details class="sacc" open>')}</div></aside>`; };
+// the section's pages, at the top of the sidebar: the page you're on, with a back button to the others
+const SUB_ICO = {'insights/':'chart', 'regions/':'map', 'index/':'pulse', 'directory/':'grid', 'solicitors-in/':'home', 'explorer/':'filter', 'pricing/':'tag', 'changes/':'pulse', 'consolidation/':'key', 'borrowing/':'building', 'rankings/':'podium', 'explorer/?view=compare':'cmp', 'data/':'db', 'api/':'code', 'about/':'info'};
+const secNav = (L, p) => { const [sec, subs] = secOf(p), cur = subs.find(([u]) => subOn(u, p)) || subs[0];
+  const item = ([u, l], on) => `<a href="${L(u)}"${on ? ' aria-current="page"' : ''}>${ico(SUB_ICO[u] || 'list')}<span>${esc(l)}</span></a>`;
+  return `<div class="snav"><button type="button" class="snback" aria-expanded="false" aria-controls="snl"><span aria-hidden="true">\u2039</span> ${esc(sec)}</button><div class="snv-cur">${item(cur, true)}</div><nav class="snl" id="snl" aria-label="${esc(sec)}" hidden><div class="snl-h">${esc(sec)}</div>${subs.map(x => item(x, x === cur)).join('')}</nav></div>`; };
+// a page's own controls: [label, html] (a bare string is a filter panel), under the section's pages
+const sidePanel = (side, top = '') => { const [lab, html] = Array.isArray(side) ? side : side ? ['Filters', side] : ['Menu', ''];
+  return `<aside class="aside" id="side" aria-label="${esc(lab)}"><div class="ah"><b>${esc(lab)}</b><button type="button" class="sclose" data-close aria-label="Close ${esc(lab.toLowerCase())}">×</button></div><div class="sbody">${top}${html.replace('<details class="sacc">', '<details class="sacc" open>')}</div></aside>`; };
 const SIDE_ICO = {Regions:'map', Editions:'pulse', Services:'tag', Towns:'home', Datasets:'db', Rankings:'podium', Consolidation:'key', Borrowing:'building', Tools:'calc', 'Market analysis, UK':'chart'};
 const sideList = (L, p, head, items) => acc(SIDE_ICO[head] || 'list', esc(head), `<nav class="slist" aria-label="${esc(head)}">${items.map(([u, l, em, at = '']) => `<a href="${/^[#?]/.test(u) ? u : L(u)}"${u === p ? ' aria-current="page"' : ''}${at}>${esc(l)}${em != null ? `<em>${em}</em>` : ''}</a>`).join('')}</nav>`);
 const SIDE_REG = (L, p) => ['Regions', sideList(L, p, 'Regions', [['regions/', 'All regions', null], ...REG_ON.map(r => [regPath(r), r, gb(REGF[r].length)])])];
@@ -328,15 +331,14 @@ const SIDE_IDX = (L, p) => ['Editions', sideList(L, p, 'Editions', EDITIONS.map(
 const SIDE_PRICE = (L, p) => ['Services', sideList(L, p, 'Services', [['pricing/', 'All services', gb(PRICED.length)], ...PSEC_ON.map(sec => [pricePath(sec.s), sec.short, gb(PRICED.filter(f => sec.keys.some(k => pv(f, k) != null)).length)])]) + sideList(L, p, 'Tools', [['pricing/calculator/', 'Fee calculator', null]])];
 const SIDE_TOWN = (L, p) => ['Towns', sideList(L, p, 'Towns', [['solicitors-in/', 'All towns', null], ...TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).map(([t, l]) => [townPath(t), t, gb(l.length)])])];
 const SIDE_DATA = (L, p) => ['Datasets', sideList(L, p, 'Datasets', [['data/', 'All datasets', String(DATASETS.length)], ...DATASETS.map(x => [dataPath(x.s), x.h, null])])];
-const shell = (L, active, p, body, crumbs, dash, side = '') => { const lab = side ? (Array.isArray(side) ? side[0] : 'Filters') : '';
+const shell = (L, active, p, body, crumbs, dash, side = '') => { const lab = side ? (Array.isArray(side) ? side[0] : 'Filters') : '', top = p === '' ? '' : secNav(L, p);
   return `<a class="skip" href="#content">Skip to content</a>
 ${gtop(L, p, lab)}
-${subnav(L, p)}
-<div class="appx dsh${side ? '' : ' noside'}">
-${side ? sidePanel(side) : ''}
+<div class="appx dsh${side || top ? '' : ' noside'}">
+${side || top ? sidePanel(side, top) : ''}
 <div class="amain">
 <div class="pgc" id="content">
-${crumbs && crumbs.length >= 2 ? backBar(L, crumbs) : ''}
+${crumbs && crumbs.length >= 2 ? `<div class="bcb">${crumbBar(L, crumbs)}</div>` : ''}
 ${/<main[\s>]/.test(body) ? body : `<main>${body}</main>`}
 ${footer(L, true)}
 </div></div></div>
@@ -350,7 +352,7 @@ window.sdFilters=v=>v?show($('side')):hide();
 const accOn=()=>document.querySelectorAll('#side details.sacc:not([open])').forEach(d=>{if(d.querySelector('[aria-current],input[type=checkbox]:checked,input[type=radio]:checked:not([value=""]),[role=tab][aria-selected=true]:not(:first-child)')||[...d.querySelectorAll('input[type=number]')].some(i=>i.value)||[...d.querySelectorAll('select')].some(s=>s.selectedIndex>0))d.open=true});
 window.sdAcc=accOn;addEventListener('load',accOn);addEventListener('pageshow',accOn);
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){show($(o.dataset.open),o);return}if(e.target.closest('[data-close]')||e.target===k)hide()});
-const T=[...document.querySelectorAll('.gnav [data-sec]')];T.forEach(t=>t.addEventListener('click',e=>{const b=$(t.getAttribute('aria-controls'));if(!b||!b.hidden)return;e.preventDefault();T.forEach(x=>{const on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-expanded',on);$(x.getAttribute('aria-controls')).hidden=!on})}));
+{const b=document.querySelector('.snback');if(b)b.addEventListener('click',e=>{const l=$('snl');b.closest('.aside').classList.add('snopen');l.hidden=false;b.setAttribute('aria-expanded','true');if(!e.detail){const f=l.querySelector('a[aria-current]')||l.querySelector('a');if(f)f.focus()}})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});matchMedia('(min-width:981px)').addEventListener('change',e=>{if(e.matches)hide()})}</script>`;
 const page = ({p, depth, title, desc, active, body, ld = [], scripts = '', type = 'website', robots = '', app = false, site = false, crumbs = null, main = null, dash = false, side = ''}) => {
   const L = linker(depth), canon = SITE + '/' + p;
