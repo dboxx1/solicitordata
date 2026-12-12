@@ -683,3 +683,8 @@
 .ccta:hover{background:light-dark(#fafafa,#18181b)!important}
 .ctbl td small.cm{display:none!important}
 @media(max-width:640px){.ctbl td small.cm{display:block!important}}
+/* a page that belongs to the item above it (the fee calculator under Conveyancing) */
+.aside .slist a.sl2{padding-left:24px;font-size:13.5px;color:#a1a1aa}
+.aside .slist a.sl2::before{content:"";width:8px;height:8px;margin-right:8px;border-left:1px solid #52525b;border-bottom:1px solid #52525b;flex:none;transform:translateY(-3px)}
+.aside .slist a.sl2{justify-content:flex-start}
+.aside .slist a.sl2[aria-current]{color:#fff}
