@@ -127,7 +127,7 @@ const rank = f => f.accR * 100 + f.sc * 10 + Math.min(9, Math.floor((f.yrs || 0)
 const LIVE = F.filter(f => f.stKey !== 'ins' && !f.out);
 const RANKED = [...LIVE].sort((a, z) => rank(z) - rank(a) || (a.inc || '9').localeCompare(z.inc || '9') || a.nm.localeCompare(z.nm));
 // The claude.ai preview holds at most 512 files, so it builds pages for the best-documented firms only. Production builds every firm.
-const PREVIEW_FIRMS = 340, PREVIEW_TOWNS = 48;
+const PREVIEW_FIRMS = 338, PREVIEW_TOWNS = 48;
 const PAGED = new Set(MODE === 'prod' ? LIVE : RANKED.filter(f => f.stKey === 'ok').map(f => [f, rank(f) + (f.web ? 150 : 0) + (f.fin.length ? 40 : 0)]).sort((a, z) => z[1] - a[1]).slice(0, PREVIEW_FIRMS).map(x => x[0]));
 const hasPage = f => PAGED.has(f);
 // towns: by registered office post town; spelling variants (Stoke-on-Trent, Stoke on Trent) share the commonest spelling
@@ -277,7 +277,7 @@ const dashSide = (L, p) => {
 <nav class="sgrp dg" aria-label="Overview"><div class="sgh">Overview</div>${a('insights/', 'Dashboard', null, 'chart')}${a('regions/', 'Regional intelligence', null, 'map')}${sub(p.startsWith('regions/'), REG_ON.map(r => [regPath(r), r, gb(REGF[r].length)]))}${a('index/', 'Legal Market Index', null, 'doc')}${sub(p.startsWith('index/'), EDITIONS.map(m => [idxPath(m), mLabel(m), idxOf(m)]))}</nav>
 <nav class="sgrp dg" aria-label="Directory"><div class="sgh">Directory</div>${a('directory/', 'Law firms', gb(LIVE.length), 'grid')}${a('solicitors-in/', 'Towns', gb(TOWN_LIST.filter(([, l]) => l.length >= TOWN_MIN).length), 'pin')}${a('explorer/', 'Data Explorer', null, 'filter')}</nav>
 <nav class="sgrp dg" aria-label="Data intelligence"><div class="sgh">Data intelligence</div>${a('pricing/', 'Pricing intelligence', gb(PRICED.length), 'tag')}${sub(p.startsWith('pricing/'), PSEC_ON.map(sec => [pricePath(sec.s), sec.short, gb(PRICED.filter(f => sec.keys.some(k => pv(f, k) != null)).length)]))}${a('changes/', 'Market trends', null, 'pulse')}${a('rankings/', 'Rankings', null, 'podium')}${a('explorer/?view=compare', 'Compare firms', null, 'cmp')}</nav>
-<nav class="sgrp dg" aria-label="Research tools"><div class="sgh">Research tools</div>${a('data/', 'Datasets', String(DATASETS.length), 'db')}${a('api/', 'API & MCP', null, 'code')}${a('about/', 'About the data', null, 'info')}</nav>
+<nav class="sgrp dg" aria-label="Research tools"><div class="sgh">Research tools</div>${a('research/', 'Market research', null, 'chart')}${a('data/', 'Datasets', String(DATASETS.length), 'db')}${a('api/', 'API & MCP', null, 'code')}${a('about/', 'About the data', null, 'info')}</nav>
 <div class="dsoon"><div class="sgh">Coming soon</div><span>Ask SolicitorData AI</span><span>Regulatory data</span><span>Saved research and alerts</span></div>`;
 };
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 2.5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.7a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"/><path d="M15.4 17.3l1.9-1.9 4.3 4.3a1.35 1.35 0 0 1-1.9 1.9z"/></svg>';
@@ -286,7 +286,7 @@ const SECTIONS = [
   ['Overview', [['insights/', 'Dashboard'], ['regions/', 'Regions'], ['index/', 'Legal Market Index']]],
   ['Directory', [['directory/', 'Law firms'], ['solicitors-in/', 'Towns'], ['solicitors/', 'Practice areas'], ['explorer/', 'Data Explorer']]],
   ['Intelligence', [['pricing/', 'Pricing'], ['changes/', 'Market trends'], ['consolidation/', 'Consolidation'], ['borrowing/', 'Borrowing'], ['rankings/', 'Rankings'], ['explorer/?view=compare', 'Compare firms']]],
-  ['Research', [['data/', 'Datasets'], ['api/', 'API & MCP'], ['about/', 'About the data']]],
+  ['Research', [['research/', 'Market research'], ['data/', 'Datasets'], ['api/', 'API & MCP'], ['about/', 'About the data']]],
 ];
 const SUB_RX = {'directory/': /^(directory|firms|firm)\//, 'regions/': /^regions\//, 'index/': /^index\//, 'solicitors-in/': /^solicitors-in\//, 'solicitors/': /^solicitors\//, 'pricing/': /^pricing\//, 'data/': /^data\//};
 const subOn = (u, p) => u === p || !!(SUB_RX[u] && SUB_RX[u].test(p));
@@ -308,14 +308,14 @@ ${SECTIONS.map(([s, subs]) => `<nav class="slist" aria-label="${s}"><div class="
 <div class="nfoot"><button type="button" class="mode mode2" aria-label="Switch to dark mode">Light or dark mode</button></div></div>`;
 const SIDE_SEARCH = (L, id = 'tq') => `<form class="gsearch ssearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="${id}">Search law firms</label><input id="${id}" name="q" type="search" placeholder="Search law firms" autocomplete="off"></form>`;
 // the section's pages, at the top of the sidebar: the page you're on, with a back button to the others
-const SUB_ICO = {'solicitors/':'case', 'insights/':'chart', 'regions/':'map', 'index/':'pulse', 'directory/':'grid', 'solicitors-in/':'home', 'explorer/':'filter', 'pricing/':'tag', 'changes/':'pulse', 'consolidation/':'key', 'borrowing/':'building', 'rankings/':'podium', 'explorer/?view=compare':'cmp', 'data/':'db', 'api/':'code', 'about/':'info'};
+const SUB_ICO = {'solicitors/':'case', 'insights/':'chart', 'regions/':'map', 'index/':'pulse', 'directory/':'grid', 'solicitors-in/':'home', 'explorer/':'filter', 'pricing/':'tag', 'changes/':'pulse', 'consolidation/':'key', 'borrowing/':'building', 'rankings/':'podium', 'explorer/?view=compare':'cmp', 'research/':'chart', 'data/':'db', 'api/':'code', 'about/':'info'};
 const secNav = (L, p) => { const [sec, subs] = secOf(p), cur = subs.find(([u]) => subOn(u, p)) || subs[0];
   const item = ([u, l], on) => `<a href="${L(u)}"${on ? ' aria-current="page"' : ''}>${ico(SUB_ICO[u] || 'list')}<span>${esc(l)}</span></a>`;
   return `<div class="snav"><button type="button" class="snback" aria-expanded="false" aria-controls="snl"><span aria-hidden="true">\u2039</span> ${esc(sec)}</button><div class="snv-cur">${item(cur, true)}</div>${SECTIONS.map(([s, ss], i) => `<nav class="snl" id="snl${s === sec ? '' : i}" data-sec="${i}" aria-label="${esc(s)}" hidden><div class="snl-h">${esc(s)}</div>${ss.map(x => item(x, x === cur)).join('')}</nav>`).join('')}</div>`; };
 // a page's own controls: [label, html] (a bare string is a filter panel), under the section's pages
 const sidePanel = (side, top = '', L) => { const [lab, html] = Array.isArray(side) ? side : side ? ['Filters', side] : ['Menu', ''];
   return `<aside class="aside" id="side" aria-label="${esc(lab)}"><div class="ah"><b>${esc(lab)}</b><button type="button" class="sclose" data-close aria-label="Close ${esc(lab.toLowerCase())}">×</button></div><div class="sbody">${top ? SIDE_SEARCH(L) + top : ''}${html.replace('<details class="sacc">', '<details class="sacc" open>')}</div></aside>`; };
-const SIDE_ICO = {'Practice areas':'case', Regions:'map', Editions:'pulse', Services:'tag', Towns:'home', Datasets:'db', Rankings:'podium', Consolidation:'key', Borrowing:'building', Tools:'calc', 'Market analysis, UK':'chart'};
+const SIDE_ICO = {Research:'chart', 'Practice areas':'case', Regions:'map', Editions:'pulse', Services:'tag', Towns:'home', Datasets:'db', Rankings:'podium', Consolidation:'key', Borrowing:'building', Tools:'calc', 'Market analysis, UK':'chart'};
 const sideList = (L, p, head, items) => acc(SIDE_ICO[head] || 'list', esc(head), `<nav class="slist" aria-label="${esc(head)}">${items.map(([u, l, em, at = '']) => `<a href="${/^[#?]/.test(u) ? u : L(u)}"${u === p ? ' aria-current="page"' : ''}${at}>${esc(l)}${em != null ? `<em>${em}</em>` : ''}</a>`).join('')}</nav>`);
 const SIDE_REG = (L, p) => ['Regions', sideList(L, p, 'Regions', [['regions/', 'All regions', null], ...REG_ON.map(r => [regPath(r), r, gb(REGF[r].length)])])];
 const SIDE_IDX = (L, p) => ['Editions', sideList(L, p, 'Editions', EDITIONS.map(m => [idxPath(m), mLabel(m), idxOf(m)]))];
@@ -1542,6 +1542,78 @@ ${use.length ? `<section class="card"><header><h2 style="font-size:16px">Use thi
     ld:[{'@context':'https://schema.org', '@type':'Dataset', license:'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/', creator:{'@id':ORG_ID}, name:x.h, description:x.what, url:SITE + '/' + dataPath(x.s), creator:{'@id':ORG_ID}, isAccessibleForFree:true, dateModified:ISO, ...(x.licence.startsWith('Open') ? {license:'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'} : {})}]});
 }
 
+// ---------- Research: original datasets SolicitorData builds by combining its sources ----------
+// Population: HM Treasury Country and regional analysis, November 2026 (ONS, NRS and NISRA mid-2025 estimates), thousands
+const POP = {'North East':2763, 'North West':7773, 'Yorkshire and the Humber':5672, 'East Midlands':5086, 'West Midlands':6206, 'East of England':6614, 'London':9123, 'South East':9692, 'South West':5907, 'Scotland':5546, 'Wales':3175, 'Northern Ireland':1928};
+const POP_SRC = ['HM Treasury Country and regional analysis, November 2026 (ONS, NRS and NISRA mid-2025 estimates)', 'https://www.gov.uk/government/statistics/country-and-regional-analysis-2026/country-and-regional-analysis-november-2026'];
+const RS_MIN = 40; // smallest group a share is shown for
+const latestFin = f => [...f.fin].reverse().find(x => x.net != null || x.nca != null) || null;
+const RESEARCH = (() => {
+  const grp = l => {
+    const fin = l.map(latestFin).filter(Boolean), net = fin.filter(x => x.net != null), nca = fin.filter(x => x.nca != null);
+    return {n:l.length, age:yrsMed(l), llp:pctOf(l.filter(isLLP).length, l.length), corp:pctOf(l.filter(f => f.own.some(o => o.kind === 'corporate-entity')).length, l.length),
+      web:pctOf(l.filter(f => f.web).length, l.length), price:pctOf(l.filter(f => PRICED.includes(f)).length, l.length), chg:pctOf(l.filter(f => f.charges > 0).length, l.length),
+      od:pctOf(l.filter(f => f.stKey === 'od').length, l.length), so:pctOf(l.filter(f => f.stKey === 'so').length, l.length), young:pctOf(l.filter(f => f.yrs != null && f.yrs < 3).length, l.length),
+      finN:fin.length, negNet:net.length >= RS_MIN ? pctOf(net.filter(x => x.net < 0).length, net.length) : null, negNca:nca.length >= RS_MIN ? pctOf(nca.filter(x => x.nca < 0).length, nca.length) : null};
+  };
+  const regs = REGIONS.filter(r => POP[r]).map(r => { const l = LIVE.filter(f => f.region === r); return {r, pop:POP[r], per:l.length / POP[r] * 100, residents:Math.round(POP[r] * 1000 / Math.max(l.length, 1)), ...grp(l)}; });
+  const popUK = Object.values(POP).reduce((s, v) => s + v, 0), inReg = LIVE.filter(f => POP[f.region]);
+  const uk = {r:'United Kingdom', pop:popUK, per:inReg.length / popUK * 100, residents:Math.round(popUK * 1000 / inReg.length), ...grp(LIVE)};
+  // practice area mix: share of firms with a website naming each area, by region, against the UK
+  const WEB = LIVE.filter(f => f.web && (f.web.areas || []).length), areas = AREA_KEYS.map(k => [k, pctOf(WEB.filter(f => f.web.areas.includes(k)).length, WEB.length)]).filter(([, v]) => v >= 5).sort((a, z) => z[1] - a[1]).slice(0, 10).map(x => x[0]);
+  const mix = REG_ON.map(r => { const l = WEB.filter(f => f.region === r); return [r, l.length, Object.fromEntries(areas.map(k => [k, l.length >= RS_MIN ? l.filter(f => f.web.areas.includes(k)).length / l.length * 100 : null]))]; });
+  const mixUK = Object.fromEntries(areas.map(k => [k, WEB.filter(f => f.web.areas.includes(k)).length / WEB.length * 100]));
+  // cohorts: active firms by year incorporated
+  const Y = +ISO.slice(0, 4), years = Array.from({length:26}, (_, i) => Y - 25 + i);
+  const cohort = years.map(y => [y, LIVE.filter(f => f.inc && +f.inc.slice(0, 4) === y)]);
+  // size: employees where filed
+  const E = LIVE.filter(f => f.emp != null), bands = [['1 to 4', 1, 4], ['5 to 9', 5, 9], ['10 to 24', 10, 24], ['25 to 49', 25, 49], ['50 to 249', 50, 249], ['250 or more', 250, 1e9]].map(([l, a, z]) => [l, E.filter(f => f.emp >= a && f.emp <= z).length]);
+  const empAll = E.reduce((s, f) => s + f.emp, 0), top = [...E].sort((a, z) => z.emp - a.emp), topShare = n => pctOf(top.slice(0, n).reduce((s, f) => s + f.emp, 0), empAll);
+  return {regs, uk, areas, mix, mixUK, WEB, cohort, E, bands, empAll, topShare};
+})();
+const pc = v => v == null ? '—' : v + '%';
+function researchCsv() {
+  const R = RESEARCH, head = ['Region', 'Population (thousands, mid-2025)', 'Law firms', 'Firms per 100,000 residents', 'Residents per firm', 'Median firm age (years)', 'LLPs %', 'Company-owned %', 'Under 3 years old %', 'Website found %', 'Publish prices %', 'Outstanding charge %', 'Filings overdue %', 'Strike-off proposed %', 'Firms with accounts figures', 'Negative net assets %', 'Negative net current assets %'];
+  const row = x => [x.r, x.pop, x.n, x.per.toFixed(1), x.residents, x.age, x.llp, x.corp, x.young, x.web, x.price, x.chg, x.od, x.so, x.finN, x.negNet ?? '', x.negNca ?? ''];
+  return [head, ...R.regs.map(row), row(R.uk)].map(r => r.map(v => /[",]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(',')).join('\n') + '\n';
+}
+function researchPage() {
+  const depth = 1, L = linker(depth), p = 'research/', R = RESEARCH, UK = R.uk;
+  const byPer = [...R.regs].sort((a, z) => z.per - a.per), hi = byPer[0], lo = byPer[byPer.length - 1];
+  const rr = (key, fmt = v => v + '%') => { const rows = R.regs.filter(x => x[key] != null).sort((a, z) => z[key] - a[key]).map(x => [x.r, x[key], L(regPath(x.r)), fmt(x[key])]); return barRows(rows, {max:Math.max(...rows.map(r => r[1]), 1)}); };
+  const access = barRows(byPer.map(x => [x.r, x.per, L(regPath(x.r)), x.per.toFixed(1)]), {max:hi.per});
+  const cohortChart = colChart('Active law firms by year incorporated', R.cohort.map(([y, l]) => [String(y), l.length, `<b>${gb(l.length)}</b> active firms incorporated in ${y}`]), {every:5});
+  const mixHead = `<tr><th scope="col">Region</th>${R.areas.map(k => `<th scope="col">${esc(AREA[k])}</th>`).join('')}</tr>`;
+  const cell = (v, u) => { if (v == null) return '<td class="rmx">—</td>'; const q = v / u, t = q >= 1.15 ? ' rhi' : q <= 0.85 ? ' rlo' : ''; return `<td class="rmx${t}" title="${Math.round(v)}% against ${Math.round(u)}% across the UK">${Math.round(v)}%</td>`; };
+  const mixRows = R.mix.map(([r, n, m]) => `<tr><td><a class="bn" href="${L(regPath(r))}">${esc(r)}</a><small>${gb(n)} firms</small></td>${R.areas.map(k => cell(m[k], R.mixUK[k])).join('')}</tr>`).join('') + `<tr class="rtot"><td>United Kingdom<small>${gb(R.WEB.length)} firms</small></td>${R.areas.map(k => `<td class="rmx">${Math.round(R.mixUK[k])}%</td>`).join('')}</tr>`;
+  const scHead = ['Region', 'Firms', 'Per 100k people', 'Median age', 'LLPs', 'Company-owned', 'Website', 'Publish prices', 'Charge', 'Overdue', 'Negative net assets'];
+  const scRow = (x, tot) => `<tr${tot ? ' class="rtot"' : ''}><td>${tot ? esc(x.r) : `<a class="bn" href="${L(regPath(x.r))}">${esc(x.r)}</a>`}</td><td>${gb(x.n)}</td><td>${x.per.toFixed(1)}</td><td>${x.age ?? '—'} yrs</td><td>${pc(x.llp)}</td><td>${pc(x.corp)}</td><td>${pc(x.web)}</td><td>${pc(x.price)}</td><td>${pc(x.chg)}</td><td>${pc(x.od)}</td><td>${pc(x.negNet)}</td></tr>`;
+  const negNetUK = UK.negNet, sizeTot = R.bands.reduce((s, b) => s + b[1], 0);
+  const cards = [
+    ins('access', 'Access', 'Law firms per 100,000 residents', `How many law firms each region has for its population. ${esc(hi.r)} has the most (${hi.per.toFixed(1)}), ${esc(lo.r)} the fewest (${lo.per.toFixed(1)}): one firm for every ${gb(lo.residents)} people, against one for every ${gb(UK.residents)} across the UK.`, access, `Firms by registered office; population from <a href="${POP_SRC[1]}" rel="noopener">${esc(POP_SRC[0])}</a>. A firm counts once, wherever it has offices.`),
+    ins('cohorts', 'Cohorts', 'When today’s firms were founded', `Active law firms by the year they were incorporated. ${pctOf(LIVE.filter(f => f.yrs != null && f.yrs < 5).length, LIVE.length)}% of firms on the register are under five years old.`, cohortChart, 'Dissolved companies leave the register, so older years count only the firms that survived. Many older practices incorporated after trading as partnerships.'),
+    ins('young', 'New entrants', 'Share of firms under three years old', 'Where new law firms are being set up, as a share of each region’s firms.', rr('young'), 'By incorporation date on the Companies House register.'),
+    ins('size', 'Size', 'How big UK law firms are', `${gb(R.E.length)} firms have filed a headcount. The 10 biggest employ ${R.topShare(10)}% of all staff at those firms, and the 100 biggest ${R.topShare(100)}%.`, barRows(R.bands.map(([l, v]) => [l + ' staff', v, null, `${pctOf(v, sizeTot)}%`])), 'Average employees in the latest filed accounts. Micro-entities don’t have to file a headcount, so small firms are under-counted.'),
+    ins('owned', 'Ownership', 'Company-owned firms by region', 'Share of firms with a company, rather than people, among its owners: a sign of group and investor ownership.', rr('corp'), `From people with significant control filings. <a href="${L('consolidation/')}">Who’s buying law firms →</a>`),
+    ins('digital', 'Transparency', 'Price transparency by region', 'Share of each region’s firms that publish fees on their own website.', rr('price'), `Read from firms’ websites. <a href="${L('pricing/')}">Published prices →</a>`),
+    ins('health', 'Health indicators', 'Negative net assets by region', `Share of firms whose latest accounts show liabilities above assets (${pc(negNetUK)} across the UK). Common in young firms and LLPs that pay out all profit, so it isn’t a verdict on any firm.`, rr('negNet'), `Only firms whose accounts figures we’ve read (${gb(UK.finN)}); regions with fewer than ${RS_MIN} left out. Firms aren’t named here.`),
+    ins('overdue', 'Health indicators', 'Filings overdue by region', 'Share of firms with accounts or a confirmation statement past its deadline on the register.', rr('od'), `${pc(UK.so)} of UK firms have been proposed for strike-off.`),
+  ];
+  const nav = [['#scorecard', 'Regional scorecard'], ...cards.map(c => { const m = c.match(/id="([a-z-]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>/); return ['#' + m[1], m[2].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;|’/g, '’')]; }), ['#mix', 'Practice area mix'], ['#method', 'Method and sources']];
+  const body = `<main class="hp bpg">${dhead({kicker:'Research', h1:'UK legal market research', lede:`Original figures ${NAME} builds by joining the Companies House register, firms’ own websites, accounts and official population estimates: access, new entrants, size, ownership, transparency and financial health, region by region.`, stats:[[UK.per.toFixed(1), 'Firms per 100k people'], [gb(UK.residents), 'Residents per firm'], [`${UK.young}%`, 'Under 3 years old'], [`${UK.age} yrs`, 'Median firm age']]})}
+<div class="wrap ins-w">
+<section class="card" id="scorecard"><header><h2 style="font-size:16px">Regional scorecard</h2><a class="chip rdl" href="${L('research/regional-scorecard.csv')}" download>Download CSV</a></header><div class="tblw"><table class="tbl lawt rsc"><thead><tr>${scHead.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${R.regs.map(x => scRow(x)).join('')}${scRow(UK, true)}</tbody></table></div><p class="src" style="padding:0 16px 14px">Shares are of each region’s active law firms. Negative net assets counts only firms whose accounts figures we’ve read. The CSV has every column, including population and net current assets.</p></section>
+<div class="insg">${cards.join('')}</div>
+<section class="card" id="mix"><header><h2 style="font-size:16px">Practice area mix by region</h2><span class="mute" style="font-size:13px">Share of firms naming each area on their website</span></header><div class="tblw"><table class="tbl lawt rmix"><thead>${mixHead}</thead><tbody>${mixRows}</tbody></table></div><p class="src" style="padding:0 16px 14px"><span class="rkey rhi"></span> at least 15% above the UK share <span class="rkey rlo"></span> at least 15% below. From the menus of ${gb(R.WEB.length)} firm websites; regions with fewer than ${RS_MIN} such firms left out. <a href="${L('solicitors/')}">Practice areas by town →</a></p></section>
+<section class="card" id="method"><header><h2 style="font-size:16px">Method and sources</h2></header><div class="about" style="padding:0 16px 16px"><p>Every figure here is calculated by ${NAME} and rebuilt each night. Law firms are the active companies and LLPs in our <a href="${L('data/law-firms/')}">law firms dataset</a>, placed in a region by their registered office. Population comes from <a href="${POP_SRC[1]}" rel="noopener">${esc(POP_SRC[0])}</a>.</p><p>Sole practitioners and traditional partnerships aren’t on Companies House, so firm counts are lower than regulators’ totals, most of all where small practices are common. Practice areas, prices and websites come from firms’ own sites (<a href="${L('data/websites/')}">websites dataset</a>), and financial indicators from <a href="${L('data/accounts/')}">accounts</a> we’ve read so far. Indicators describe groups of firms, never a named firm.</p><p class="mute">Cite as: ${NAME} UK legal market research, ${esc(UPD)}. ${SITE}/research/</p></div></section>
+<div class="tip" id="tip" role="status" hidden></div></div></main>`;
+  const side = ['Research', sideList(L, p, 'Research', nav)];
+  const desc = `Original UK legal market research: law firms per 100,000 residents (${UK.per.toFixed(1)}), new entrants, firm size, ownership, price transparency and financial health by region. Free CSV.`;
+  return page({dash:true, side, p, depth, title:'UK legal market research: law firms by region, size and health', desc:desc.slice(0, 158), active:'data', body, crumbs:[['Research']],
+    ld:[{'@context':'https://schema.org', '@type':'Dataset', name:'UK legal market regional scorecard', description:'Law firms per 100,000 residents, median firm age, legal form, ownership, websites, published prices, secured borrowing, overdue filings and negative net assets for each UK region.', url:SITE + '/research/', creator:{'@id':ORG_ID}, isAccessibleForFree:true, dateModified:ISO, license:'https://creativecommons.org/licenses/by/4.0/', spatialCoverage:'United Kingdom', distribution:[{'@type':'DataDownload', encodingFormat:'text/csv', contentUrl:SITE + '/research/regional-scorecard.csv'}]}],
+    scripts:`<script src="${L('assets/home.js')}"></script>`});
+}
+
 // ---------- Data Explorer: build your own dataset from every firm, drawn by src/explore.js ----------
 const EXK = ['conv.p', 'conv.s', 'conv.r', 'prob.g', 'prob.f', 'wills.s', 'lpa.s', 'settle', 'hr.p', 'hr.s'];
 function exploreData() {
@@ -1666,6 +1738,8 @@ put('borrowing/index.html', borrowingPage());
 put('pricing/calculator/index.html', calculatorPage());
 put('api/index.html', apiPage());
 for (const m of EDITIONS) put(idxPath(m) + 'index.html', indexPage(m));
+put('research/index.html', researchPage());
+put('research/regional-scorecard.csv', researchCsv());
 put('data/index.html', dataHub());
 for (const x of DATASETS) put(dataPath(x.s) + 'index.html', dataPage(x));
 put('explorer/index.html', explorerPage());
@@ -1685,7 +1759,7 @@ for (const k of AREA_PAGED) put(pracPath(k) + 'index.html', practiceHub(k));
 for (const [k, t] of PRAC_ALL) if (PRAC_PAGED.has(k + '|' + t)) put(pracPath(k, t) + 'index.html', practiceTown(k, t));
 for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', firmPage(f));
 if (MODE === 'prod') {
-  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'borrowing/', 'pricing/calculator/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].filter(t => TOWNS[t].length >= TOWN_INDEX_MIN).map(townPath), 'solicitors/', ...[...AREA_PAGED].map(k => pracPath(k)), ...PRAC_ALL.filter(([k, t]) => PRAC_PAGED.has(k + '|' + t)).map(([k, t]) => pracPath(k, t)), ...PREG_ALL.filter(([x, y]) => PREG_ON.has(x.s + '|' + y)).map(([x, y]) => pregPath(x, y)), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
+  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'borrowing/', 'pricing/calculator/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'research/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].filter(t => TOWNS[t].length >= TOWN_INDEX_MIN).map(townPath), 'solicitors/', ...[...AREA_PAGED].map(k => pracPath(k)), ...PRAC_ALL.filter(([k, t]) => PRAC_PAGED.has(k + '|' + t)).map(([k, t]) => pracPath(k, t)), ...PREG_ALL.filter(([x, y]) => PREG_ON.has(x.s + '|' + y)).map(([x, y]) => pregPath(x, y)), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
   // sitemaps by type (so Search Console reports each kind of page separately); a firm page's date is the last time its facts changed
   const firmMod = new Map();
   for (const f of LIVE) { const ds = [f.inc, f.acc.last, f.cs.last, ...(EV_BY[f.n] || []).map(e => e.d), f.web && f.web.first, ...f.chg.flatMap(c => [c.d, c.s]), ...[...f.own, ...f.exOwn].flatMap(o => [o.since, typeof o.ceased === 'string' ? o.ceased : null])].filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d)).map(d => d.slice(0, 10)).filter(d => d <= ISO).sort(); firmMod.set(firmPath(f), ds.pop() || ISO); }
