@@ -44,9 +44,9 @@ const ST = {outstanding:'o', 'fully-satisfied':'s', satisfied:'s', 'part-satisfi
 const auth = 'Basic ' + Buffer.from(KEY + ':').toString('base64');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(url) {
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 3; i++) {
     const r = await fetch(url, { headers: { Authorization: auth } });
-    if (r.status === 429) { log('rate limited, waiting'); await sleep(60000); continue; }
+    if (r.status === 429) { log('rate limited, waiting 5 minutes'); await sleep(300000); continue; }
     if (r.status === 404) return null;
     if (!r.ok) throw new Error(`${r.status} ${url}`);
     return r.json();
@@ -61,13 +61,15 @@ const stale = want.filter(f => !changed.includes(f)).sort((a, z) => have[a.n].at
 const due = [...changed, ...stale].slice(0, MAX);
 log(want.length, 'firms with charges;', changed.length, 'new or changed;', due.length, 'to read');
 
+const save = () => fs.writeFileSync(FILE, '{\n' + Object.keys(have).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(have[k])).join(',\n') + '\n}\n');
 let done = 0;
+try {
 for (const f of due) {
   const items = [];
   let total = 0;
   for (let start = 0; start < 1000; start += 100) {
     const j = await get(`https://api.company-information.service.gov.uk/company/${f.n}/charges?items_per_page=100&start_index=${start}`);
-    await sleep(520); // the API allows 600 requests every 5 minutes
+    await sleep(600); // the API allows 600 requests every 5 minutes: this stays near 500
     if (!j) break;
     total = j.total_count || 0;
     items.push(...(j.items || []));
@@ -78,7 +80,7 @@ for (const f of due) {
     c: items.map(c => [c.created_on || null, c.satisfied_on || null, ST[c.status] || 'o', kindOf(c), (c.persons_entitled || []).map(p => holder(p.name))])
       .sort((a, z) => (z[0] || '').localeCompare(a[0] || '')),
   };
-  if (++done % 100 === 0) log(done, 'read');
+  if (++done % 100 === 0) { log(done, 'read'); save(); }
 }
-fs.writeFileSync(FILE, '{\n' + Object.keys(have).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(have[k])).join(',\n') + '\n}\n');
+} finally { save(); } // keep what was read even if the run stops early
 log('done:', done, 'firms read,', Object.keys(have).length, 'on file');
