@@ -127,7 +127,7 @@ const rank = f => f.accR * 100 + f.sc * 10 + Math.min(9, Math.floor((f.yrs || 0)
 const LIVE = F.filter(f => f.stKey !== 'ins' && !f.out);
 const RANKED = [...LIVE].sort((a, z) => rank(z) - rank(a) || (a.inc || '9').localeCompare(z.inc || '9') || a.nm.localeCompare(z.nm));
 // The claude.ai preview holds at most 512 files, so it builds pages for the best-documented firms only. Production builds every firm.
-const PREVIEW_FIRMS = 336, PREVIEW_TOWNS = 48;
+const PREVIEW_FIRMS = 335, PREVIEW_TOWNS = 48;
 const PAGED = new Set(MODE === 'prod' ? LIVE : RANKED.filter(f => f.stKey === 'ok').map(f => [f, rank(f) + (f.web ? 150 : 0) + (f.fin.length ? 40 : 0)]).sort((a, z) => z[1] - a[1]).slice(0, PREVIEW_FIRMS).map(x => x[0]));
 const hasPage = f => PAGED.has(f);
 // towns: by registered office post town; spelling variants (Stoke-on-Trent, Stoke on Trent) share the commonest spelling
@@ -378,7 +378,7 @@ ${app ? body : shell(L, active, p, body, crumbs, dash, side)}`}
 <script>{const r=document.documentElement,B=[...document.querySelectorAll('.mode')];if(B.length){const lab=()=>B.forEach(b=>b.setAttribute('aria-label',r.dataset.mode==='dark'?'Switch to light mode':'Switch to dark mode'));lab();B.forEach(b=>b.addEventListener('click',()=>{r.dataset.mode=r.dataset.mode==='dark'?'light':'dark';lab();try{localStorage.setItem('sd-mode',r.dataset.mode)}catch(e){}}))}}</script>
 <script>{const b=document.getElementById('mbtn'),n=document.getElementById('mnav');if(b&&n){const set=o=>{b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Menu');n.classList.toggle('open',o)};b.addEventListener('click',()=>set(b.getAttribute('aria-expanded')!=='true'));n.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open')){set(false);b.focus()}})}}</script>
 ${SHELL_JS}
-${scripts}
+${scripts}${/<table/.test(body) ? `\n<script src="${L('assets/cols.js')}" defer></script>` : ''}
 </body>
 </html>`;
 };
@@ -1823,6 +1823,7 @@ for (const x of DATASETS) put(dataPath(x.s) + 'index.html', dataPage(x));
 put('explorer/index.html', explorerPage());
 put('assets/explore.json', JSON.stringify(exploreData()));
 put('assets/explore.js', fs.readFileSync('src/explore.js', 'utf8'));
+put('assets/cols.js', fs.readFileSync('src/cols.js', 'utf8'));
 if (MODE === 'preview') {
   const sh = Array.from({length: SHARDS}, () => ({}));
   for (const f of LIVE) if (!hasPage(f)) sh[shardOf(f.n)][f.n] = dynData(f);
