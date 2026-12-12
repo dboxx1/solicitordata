@@ -636,3 +636,8 @@
 @media(max-width:900px){.dsh .pgc .pb>.side{top:auto}}
 /* the firm header is a section too */
 .dsh .pgc>main>.phero{box-shadow:0 0 0 1px var(--tl);border-bottom:0!important}
+/* cards stand apart: a --sep gap between every card. The headline stats (.kpis) stay one joined strip. */
+.dsh .pgc>main>.wrap>:is(.xtiles,.dgrid,.insg,.dsgrid,.pcols,.minis),
+.dsh .pgc :is(.xtiles,.dgrid,.insg,.dsgrid,.pcols,.minis){gap:var(--sep)!important;background:none!important;box-shadow:none!important}
+/* a heading row inside a grid stays on the cards it names */
+.dsh .pgc .xtiles>.xth{margin-bottom:calc(-1 * var(--sep))!important}
