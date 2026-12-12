@@ -301,7 +301,7 @@ const gtop = (L, p, lab) => { const [cur] = p === '' ? [null] : secOf(p);
   return `<header class="gtop" id="gtop">
 <button type="button" class="gbtn gmenu" data-open="navd" aria-controls="navd" aria-expanded="false" aria-label="Menu">${BURGER}</button>
 <a class="gbrand" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><b>${NAME}</b><small>Intelligence</small></a>
-<nav class="gnav" aria-label="Sections">${SECTIONS.map(([s, subs]) => `<a href="${L(subs[0][0])}"${s === cur ? ' class="on" aria-current="true"' : ''}>${s}</a>`).join('')}</nav>
+<nav class="gnav" aria-label="Sections">${SECTIONS.map(([s, subs], i) => `<a href="${L(subs[0][0])}" data-sec="${i}"${s === cur ? ' class="on" aria-current="true"' : ''}>${s}</a>`).join('')}</nav>
 <span class="gsp"></span>
 ${lab ? `<button type="button" class="gbtn gctl" data-open="side" aria-controls="side" aria-expanded="false">${esc(lab)}</button>` : ''}${MODEBTN}
 </header>`; };
@@ -315,7 +315,7 @@ const SIDE_SEARCH = (L, id = 'tq') => `<form class="gsearch ssearch" role="searc
 const SUB_ICO = {'insights/':'chart', 'regions/':'map', 'index/':'pulse', 'directory/':'grid', 'solicitors-in/':'home', 'explorer/':'filter', 'pricing/':'tag', 'changes/':'pulse', 'consolidation/':'key', 'borrowing/':'building', 'rankings/':'podium', 'explorer/?view=compare':'cmp', 'data/':'db', 'api/':'code', 'about/':'info'};
 const secNav = (L, p) => { const [sec, subs] = secOf(p), cur = subs.find(([u]) => subOn(u, p)) || subs[0];
   const item = ([u, l], on) => `<a href="${L(u)}"${on ? ' aria-current="page"' : ''}>${ico(SUB_ICO[u] || 'list')}<span>${esc(l)}</span></a>`;
-  return `<div class="snav"><button type="button" class="snback" aria-expanded="false" aria-controls="snl"><span aria-hidden="true">\u2039</span> ${esc(sec)}</button><div class="snv-cur">${item(cur, true)}</div><nav class="snl" id="snl" aria-label="${esc(sec)}" hidden><div class="snl-h">${esc(sec)}</div>${subs.map(x => item(x, x === cur)).join('')}</nav></div>`; };
+  return `<div class="snav"><button type="button" class="snback" aria-expanded="false" aria-controls="snl"><span aria-hidden="true">\u2039</span> ${esc(sec)}</button><div class="snv-cur">${item(cur, true)}</div>${SECTIONS.map(([s, ss], i) => `<nav class="snl" id="snl${s === sec ? '' : i}" data-sec="${i}" aria-label="${esc(s)}" hidden><div class="snl-h">${esc(s)}</div>${ss.map(x => item(x, x === cur)).join('')}</nav>`).join('')}</div>`; };
 // a page's own controls: [label, html] (a bare string is a filter panel), under the section's pages
 const sidePanel = (side, top = '', L) => { const [lab, html] = Array.isArray(side) ? side : side ? ['Filters', side] : ['Menu', ''];
   return `<aside class="aside" id="side" aria-label="${esc(lab)}"><div class="ah"><b>${esc(lab)}</b><button type="button" class="sclose" data-close aria-label="Close ${esc(lab.toLowerCase())}">×</button></div><div class="sbody">${top ? SIDE_SEARCH(L) + top : ''}${html.replace('<details class="sacc">', '<details class="sacc" open>')}</div></aside>`; };
@@ -347,7 +347,9 @@ window.sdFilters=v=>v?show($('side')):hide();
 const accOn=()=>document.querySelectorAll('#side details.sacc:not([open])').forEach(d=>{if(d.querySelector('[aria-current],input[type=checkbox]:checked,input[type=radio]:checked:not([value=""]),[role=tab][aria-selected=true]:not(:first-child)')||[...d.querySelectorAll('input[type=number]')].some(i=>i.value)||[...d.querySelectorAll('select')].some(s=>s.selectedIndex>0))d.open=true});
 window.sdAcc=accOn;addEventListener('load',accOn);addEventListener('pageshow',accOn);
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){show($(o.dataset.open),o);return}if(e.target.closest('[data-close]')||e.target===k)hide()});
-{const b=document.querySelector('.snback');if(b)b.addEventListener('click',e=>{const l=$('snl');b.closest('.aside').classList.add('snopen');l.hidden=false;b.setAttribute('aria-expanded','true');if(!e.detail){const f=l.querySelector('a[aria-current]')||l.querySelector('a');if(f)f.focus()}})}
+{const a=document.querySelector('#side'),open=(l,b,key)=>{if(!a||!l)return false;a.classList.add('snopen');a.querySelectorAll('.snl').forEach(x=>x.hidden=x!==l);if(b)b.setAttribute('aria-expanded','true');if(window.innerWidth<=980&&window.sdShow)sdShow(a);if(key){const f=l.querySelector('a[aria-current]')||l.querySelector('a');if(f)f.focus()}return true};
+const b=document.querySelector('.snback');if(b)b.addEventListener('click',e=>open($('snl'),b,!e.detail));
+document.querySelectorAll('.gnav [data-sec]').forEach(t=>t.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;const l=a&&a.querySelector('.snl[data-sec="'+t.dataset.sec+'"]');if(open(l,null,!e.detail)){e.preventDefault();document.querySelectorAll('.gnav [data-sec]').forEach(x=>{x.classList.toggle('on',x===t)})}}))}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});matchMedia('(min-width:981px)').addEventListener('change',e=>{if(e.matches)hide()})}</script>`;
 const page = ({p, depth, title, desc, active, body, ld = [], scripts = '', type = 'website', robots = '', app = false, site = false, crumbs = null, main = null, dash = false, side = ''}) => {
   const L = linker(depth), canon = SITE + '/' + p;
