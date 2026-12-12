@@ -182,6 +182,9 @@ const ICO = {
   map:'<path fill-rule="evenodd" d="M8.6 3.1a1 1 0 0 1 .8 0l5.6 2.4 5.1-2.2A1 1 0 0 1 21.5 4.2v14.1a1 1 0 0 1-.6.9l-5.5 2.4a1 1 0 0 1-.8 0L9 19.2l-5.1 2.2A1 1 0 0 1 2.5 20.5V6.4a1 1 0 0 1 .6-.9zM10 5.6v11.7l4 1.7V7.3z"/>',
   podium:'<path d="M9 7.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V21H9zM2.5 12.5a1 1 0 0 1 1-1H7.5V21h-5zm14 3h4a1 1 0 0 1 1 1V21h-5zM12 1.8l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 3.9l2-.3z"/>',
   doc:'<path fill-rule="evenodd" d="M6.5 2h7.4a1.5 1.5 0 0 1 1.06.44l4.6 4.6A1.5 1.5 0 0 1 20 8.1v12.4a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 5 20.5v-17A1.5 1.5 0 0 1 6.5 2zM8 12v1.9h8V12zm0 4v1.9h5.5V16zm5.5-12v4.5H18z"/>',
+  filter:'<path d="M3.2 4h17.6a1 1 0 0 1 .8 1.6L15 14v5.4a1 1 0 0 1-.55.9l-3 1.5A1 1 0 0 1 10 20.9V14L2.4 5.6A1 1 0 0 1 3.2 4z"/>',
+  db:'<path d="M12 2.5c4.7 0 8.5 1.6 8.5 3.5S16.7 9.5 12 9.5 3.5 7.9 3.5 6 7.3 2.5 12 2.5zM3.5 8.6C5.2 10 8.4 11 12 11s6.8-1 8.5-2.4V12c0 1.9-3.8 3.5-8.5 3.5S3.5 13.9 3.5 12zm0 6c1.7 1.4 4.9 2.4 8.5 2.4s6.8-1 8.5-2.4V18c0 1.9-3.8 3.5-8.5 3.5S3.5 19.9 3.5 18z"/>',
+  cmp:'<path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h5A1.5 1.5 0 0 1 11 4.5v15A1.5 1.5 0 0 1 9.5 21h-5A1.5 1.5 0 0 1 3 19.5zm10 0A1.5 1.5 0 0 1 14.5 3h5A1.5 1.5 0 0 1 21 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-5a1.5 1.5 0 0 1-1.5-1.5z"/>',
   code:'<path d="M8.3 5.9 2.2 12l6.1 6.1 1.6-1.6L5.4 12l4.5-4.5zm7.4 0-1.6 1.6 4.5 4.5-4.5 4.5 1.6 1.6 6.1-6.1z"/>',
   scale:'<path d="M11 3h2v2.1l5.5 1.4 2.4 6.3A3.5 3.5 0 0 1 18 15a3.5 3.5 0 0 1-2.9-2.2l2.1-5.4L13 6.3V19h4v2H7v-2h4V6.3L6.8 7.4l2.1 5.4A3.5 3.5 0 0 1 6 15a3.5 3.5 0 0 1-2.9-2.2l2.4-6.3L11 5.1zM6 8.6l-1.4 3.7h2.8zm12 0-1.4 3.7h2.8z"/>',
 };
@@ -239,22 +242,24 @@ const crumbLD = items => ({'@context':'https://schema.org', '@type':'BreadcrumbL
 const crumbBar = (L, crumbs) => `<nav class="crumbs" aria-label="Breadcrumb"><ol>${[['Home', ''], ...crumbs].map(([n, u], i, a) => i === a.length - 1 ? `<li aria-current="page"><span>${esc(n)}</span></li>` : `<li><a href="${L(u)}">${esc(n)}</a></li>`).join('')}</ol></nav>`;
 const cur = (on, exact) => on ? ` aria-current="${exact ? 'page' : 'true'}"` : '';
 const sideNav = (L, active, p) => `<nav class="anav" aria-label="Main"><a href="${L('')}"${cur(active === 'home', true)}>${ico('home')}Home</a>${MENU.map(([u, k, ic, l]) => `<a href="${L(u)}"${cur(active === k, p === u)}>${ico(ic)}${esc(l)}${k === 'dir' ? `<em>${gb(LIVE.length)}</em>` : k === 'pricing' && PRICED.length ? `<em>${gb(PRICED.length)}</em>` : ''}</a>`).join('')}<a href="${L('about/')}"${cur(active === 'about', true)}>${ico('info')}About the data</a></nav>`;
-// the dashboard's own sidebar: every data view, grouped
+// the intelligence sidebar: every data view, grouped; a section's own pages open beneath it when you're in it
 const dashSide = (L, p) => {
-  const a = (u, label, em, ic) => `<a href="${L(u)}"${cur(p === u || (u === 'index/' && p.startsWith('index/')), true)}>${ic ? ico(ic) : ''}${esc(label)}${em != null ? `<em>${em}</em>` : ''}</a>`;
-  return `<a class="dback" href="${L('directory/')}"><span aria-hidden="true">\u2039</span> Back to the directory</a>
-<nav class="anav" aria-label="Dashboard">${a('insights/', 'Overview', null, 'chart')}${a('changes/', 'Market moves', null, 'pulse')}${a('index/', 'Legal Market Index', null, 'doc')}${a('rankings/', 'Rankings', null, 'podium')}</nav>
-<nav class="sgrp" aria-label="Pricing"><div class="sgh">Pricing</div>${a('pricing/', 'All published prices', gb(PRICED.length))}${PSEC_ON.map(sec => a(pricePath(sec.s), sec.short, gb(PRICED.filter(f => sec.keys.some(k => pv(f, k) != null)).length))).join('')}</nav>
-<nav class="sgrp" aria-label="Regions"><div class="sgh">Regions</div>${a('regions/', 'All regions', gb(LIVE.length))}${REG_ON.map(r => a(regPath(r), r, gb(REGF[r].length))).join('')}</nav>
-${p.startsWith('index/') ? `<nav class="sgrp" aria-label="Index editions"><div class="sgh">Index editions</div>${EDITIONS.map(m => `<a href="${L(idxPath(m))}"${cur(p === idxPath(m), true)}>${esc(mLabel(m))}${idxOf(m) != null ? `<em>${idxOf(m)}</em>` : ''}</a>`).join('')}</nav>` : ''}
-<nav class="sgrp" aria-label="Data"><div class="sgh">Data</div>${a('api/', 'API & MCP')}${a('about/', 'About the data')}</nav>`;
+  const on = u => p === u || (u === 'index/' && p.startsWith('index/')) || (u === 'regions/' && p.startsWith('regions/')) || (u === 'pricing/' && p.startsWith('pricing/')) || (u === 'data/' && p.startsWith('data/'));
+  const a = (u, label, em, ic) => `<a href="${L(u)}"${on(u) ? ` aria-current="${p === u ? 'page' : 'true'}"` : ''}>${ic ? ico(ic) : ''}${esc(label)}${em != null ? `<em>${em}</em>` : ''}</a>`;
+  const sub = (show, items) => show ? `<div class="dsub2">${items.map(([u, l, em]) => `<a href="${L(u)}"${cur(p === u, true)}>${esc(l)}${em != null ? `<em>${em}</em>` : ''}</a>`).join('')}</div>` : '';
+  return `<a class="dback" href="${L('')}"><span aria-hidden="true">\u2039</span> Public site</a>
+<nav class="sgrp dg" aria-label="Overview"><div class="sgh">Overview</div>${a('insights/', 'Dashboard', null, 'chart')}${a('regions/', 'Regional intelligence', null, 'map')}${sub(p.startsWith('regions/'), REG_ON.map(r => [regPath(r), r, gb(REGF[r].length)]))}${a('index/', 'Legal Market Index', null, 'doc')}${sub(p.startsWith('index/'), EDITIONS.map(m => [idxPath(m), mLabel(m), idxOf(m)]))}</nav>
+<nav class="sgrp dg" aria-label="Directory"><div class="sgh">Directory</div>${a('directory/', 'Law firms', gb(LIVE.length), 'grid')}${a('explorer/', 'Data Explorer', null, 'filter')}</nav>
+<nav class="sgrp dg" aria-label="Data intelligence"><div class="sgh">Data intelligence</div>${a('pricing/', 'Pricing intelligence', gb(PRICED.length), 'tag')}${sub(p.startsWith('pricing/'), PSEC_ON.map(sec => [pricePath(sec.s), sec.short, gb(PRICED.filter(f => sec.keys.some(k => pv(f, k) != null)).length)]))}${a('changes/', 'Market trends', null, 'pulse')}${a('rankings/', 'Rankings', null, 'podium')}${a('explorer/?view=compare', 'Compare firms', null, 'cmp')}</nav>
+<nav class="sgrp dg" aria-label="Research tools"><div class="sgh">Research tools</div>${a('data/', 'Datasets', String(DATASETS.length), 'db')}${a('api/', 'API & MCP', null, 'code')}${a('about/', 'About the data', null, 'info')}</nav>
+<div class="dsoon"><div class="sgh">Coming soon</div><span>Ask SolicitorData AI</span><span>Regulatory data</span><span>Saved research and alerts</span></div>`;
 };
 const CLAIM = `<a class="sad" href="mailto:${EMAIL}?subject=Claim%20a%20listing"><small>For firms</small><b>Claim your listing</b>Add your website, logo and practice areas, or tell us if something is wrong.<span>Email us \u2192</span></a>`;
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 2.5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.7a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"/><path d="M15.4 17.3l1.9-1.9 4.3 4.3a1.35 1.35 0 0 1-1.9 1.9z"/></svg>';
 const shell = (L, active, p, body, crumbs, dash) => `<a class="skip" href="#content">Skip to content</a>
 <div class="appx${dash ? ' dsh' : ''}">
 <aside class="aside" id="side" aria-label="${dash ? 'Dashboard' : 'Site'}">
-<div class="ah"><a class="brand" href="${L('')}" aria-label="${NAME} home">${NAME}</a>${dash ? '<span class="dpill">Dashboard</span>' : ''}<button type="button" class="sclose" id="sclose" aria-label="Close menu">\u00D7</button></div>
+<div class="ah">${dash ? `<a class="sdmark" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><b>SD.</b><span>${NAME}<small>Intelligence</small></span></a>` : `<a class="brand" href="${L('')}" aria-label="${NAME} home">${NAME}</a>`}<button type="button" class="sclose" id="sclose" aria-label="Close menu">\u00D7</button></div>
 ${dash ? dashSide(L, p) : sideNav(L, active, p) + `
 <nav class="sgrp" aria-label="Regions"><div class="sgh">Regions</div>${REG_ON.map(r => `<a href="${L(regPath(r))}"${cur(p === regPath(r), true)}>${esc(r)}<em>${gb(REGF[r].length)}</em></a>`).join('')}</nav>
 <nav class="sgrp" aria-label="Biggest towns"><div class="sgh">Biggest towns</div>${TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).slice(0, 10).map(([t, l]) => `<a href="${L(townPath(t))}"${cur(p === townPath(t), true)}>${esc(t)}<em>${gb(l.length)}</em></a>`).join('')}</nav>
@@ -491,7 +496,7 @@ function colChart(title, data, {note = '', fmt = gb, every = 1, hiLast = true, u
 // horizontal bars: [label, value, href, shown]
 const barRows = (rows, {fmt = gb, unit = '', max} = {}) => { const m = max || Math.max(...rows.map(r => r[1]), 1); return `<ul class="bars ib">${rows.map(([l, v, href, shown]) => `<li>${href ? `<a href="${href}">${esc(l)}</a>` : `<span>${esc(l)}</span>`}<span class="bar" data-tip="<b>${esc(shown || fmt(v) + unit)}</b> ${esc(l)}" tabindex="0"><i style="width:${(v / m * 100).toFixed(1)}%"></i></span><b>${esc(shown || fmt(v) + unit)}</b></li>`).join('')}</ul>`; };
 // 100% bar in one hue (shades), labelled with a legend
-const SHADES = ['var(--ink)', 'var(--ink2)', 'var(--mute)', 'var(--line2)'];
+const SHADES = ['var(--sh1)', 'var(--sh2)', 'var(--sh3)', 'var(--sh4)'];
 const shareBar = (parts, total) => `<div class="shr"><div class="seg2" role="img" aria-label="${parts.map(([l, v]) => `${l} ${pctOf(v, total)}%`).join(', ')}">${parts.map(([l, v], i) => `<i style="flex:${v} 0 0;background:${SHADES[i % 4]}" data-tip="<b>${pctOf(v, total)}%</b> ${esc(l)} (${gb(v)})" tabindex="0"></i>`).join('')}</div><ul class="lgd">${parts.map(([l, v], i) => `<li><i style="background:${SHADES[i % 4]}"></i>${esc(l)} <b>${pctOf(v, total)}%</b></li>`).join('')}</ul></div>`;
 const ins = (id, k, h, lead, viz, note) => `<article class="ic" id="${id}"><header><span class="k">${k}</span><h2>${h}</h2></header>${lead ? `<p class="lead">${lead}</p>` : ''}<div class="viz">${viz}</div>${note ? `<p class="src">${note}</p>` : ''}</article>`;
 
@@ -561,7 +566,7 @@ function insightsPage() {
     ins('moves', 'Live', 'Latest market moves', '', `<ol class="rk mvh">${mv.map(([d, f, t]) => `<li>${monoSpan(f, 'tok')}<span class="mvt">${fname(f, L)}<small>${esc(t)}</small></span><span class="rv">${esc(shortD(d).replace(/ \d{4}$/, ''))}</span></li>`).join('')}</ol><a class="more" href="${L('changes/')}">All market moves →</a>`, ''),
   ];
   const tools = `<div class="dtools"><label class="dsel"><span>Region</span><select id="drg" aria-label="Region"><option value="uk">All UK</option>${REG_ON.map(r => `<option value="${REGIONS.indexOf(r)}">${esc(r)}</option>`).join('')}</select></label><span class="dsnap">Updated ${esc(UPD)}</span></div>`;
-  const body = `<main class="hp bpg dsb">${dhead({kicker:'Dashboard', h1:'<span id="dname">UK</span> legal market', lede:`<span id="dlede">${gb(T)} law firms across the UK: who owns them, how they file, what they publish online and what they charge, with every change logged nightly. Pick a region to redraw every panel.</span>`, tools})}
+  const body = `<main class="hp bpg dsb">${dhead({kicker:'Overview \u00B7 Legal market intelligence', h1:'<span id="dname">UK</span> legal market', lede:`<span id="dlede">${gb(T)} law firms across the UK: who owns them, how they file, what they publish online and what they charge, with every change logged nightly. Pick a region to redraw every panel.</span>`, tools})}
 <div class="wrap"><div id="dash" class="dash" aria-live="polite"><p class="dload">Loading the dashboard…</p></div></div>
 <div class="wrap ins-w"><h2 class="dsec">Market analysis, UK</h2><nav class="ins-nav" aria-label="Insights">${cards.map(c => { const m = c.match(/id="([a-z]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>/); return `<a href="#${m[1]}">${m[2]}</a>`; }).join('')}</nav>
 <div class="insg">${cards.join('')}</div>
@@ -569,7 +574,7 @@ function insightsPage() {
 <div class="tip" id="tip" role="status" hidden></div>
 </div></main>`;
   const ld = [{'@context':'https://schema.org', '@type':'Dataset', '@id':SITE + '/insights/#dataset', name:'UK law firm market insights', description:`Market statistics on ${T} UK law firms: formation, ownership and consolidation, size, filing health, websites and social media, practice areas and geography.`, url:SITE + '/insights/', creator:{'@id':ORG_ID}, publisher:{'@id':ORG_ID}, isAccessibleForFree:true, inLanguage:'en-GB', dateModified:ISO, spatialCoverage:{'@type':'Place', name:'United Kingdom'}}];
-  return page({dash:true, p:'insights/', depth, title:`UK legal market dashboard: law firms, prices and change by region`, desc:`A live dashboard of ${gb(T)} UK law firms: new firms, filing health, size, ownership, practice areas, published fees and market moves, for the UK and each region.`, active:'insights', body, ld, crumbs:[['Dashboard']], scripts:`<script>window.DASH={data:'${L('assets/dash.json')}',pricing:'${L('pricing/')}',changes:'${L('changes/')}'}</script><script src="${L('assets/dash.js')}"></script><script src="${L('assets/home.js')}"></script>`});
+  return page({dash:true, p:'insights/', depth, title:`UK legal market dashboard: law firms, prices and change by region`, desc:`A live dashboard of ${gb(T)} UK law firms: new firms, filing health, size, ownership, practice areas, published fees and market moves, for the UK and each region.`, active:'insights', body, ld, crumbs:[['Dashboard']], scripts:`<script>window.DASH={data:'${L('assets/dash.json')}',pricing:'${L('pricing/')}',changes:'${L('changes/')}',explorer:'${L('explorer/')}',regions:'${L('regions/')}',events:${EVENTS.length}}</script><script src="${L('assets/dash.js')}"></script><script src="${L('assets/home.js')}"></script>`});
 }
 
 // ---------- preview only: one page that draws any firm from data ----------
@@ -1035,6 +1040,7 @@ function dashData() {
     const d = {
       name:r || 'UK', n:l.length, llp:l.filter(isLLP).length, new12:l.filter(f => f.inc && f.inc >= cut12).length, prev12:l.filter(f => f.inc && f.inc >= cut24 && f.inc < cut12).length,
       corp, web:web.length, priced:priced.length, all6:l.filter(f => f.sc === 6).length,
+      offices:new Set(web.flatMap(f => f.web.pcs || [])).size, officeFirms:web.filter(f => (f.web.pcs || []).length).length, precs:priced.reduce((s, f) => s + Object.keys(f.fee.p).filter(k => PK[k]).length, 0),
       conv:[ck('conv.p').med, ck('conv.p').n], hr:[ck('hr.p').med, ck('hr.p').n],
       months:mk.map(([k, lab]) => [lab, l.filter(f => f.inc && f.inc.slice(0, 7) === k).length]),
       status:[['Active, filings on time', l.filter(f => f.stKey === 'ok').length, 'ok'], ['Filings overdue', l.filter(f => f.stKey === 'od').length, 'od'], ['Strike-off proposed', l.filter(f => f.stKey === 'so').length, 'so']],
@@ -1063,6 +1069,135 @@ function dashData() {
 function snapshot() {
   const prices = Object.fromEntries(Object.keys(PK).map(k => [k, pstat(PRICED, k)]).filter(([, s]) => s.n >= MINP).map(([k, s]) => [k, {n:s.n, lq:Math.round(s.lq), med:Math.round(s.med), uq:Math.round(s.uq)}]));
   return {month:CURM, asOf:ISO, firms:LIVE.length, llp:LIVE.filter(isLLP).length, byRegion:Object.fromEntries(REG_ON.map(r => [r, REGF[r].length])), status:{ok:LIVE.filter(f => f.stKey === 'ok').length, od:LIVE.filter(f => f.stKey === 'od').length, so:LIVE.filter(f => f.stKey === 'so').length, ins:F.filter(f => f.stKey === 'ins' && !f.out).length}, websites:LIVE.filter(f => f.web).length, corpOwned:LIVE.filter(f => f.own.some(o => o.kind === 'corporate-entity')).length, priced:PRICED.length, prices};
+}
+
+// ---------- datasets: one information page per dataset ----------
+// Each says what it measures, where it comes from, how fresh it is, how many records, which fields are reported,
+// read automatically or derived, how gaps are handled, its limits, and how far to trust it (accuracy and coverage).
+const pctHas = (list, fn) => pctOf(list.filter(fn).length, list.length);
+const LV = {3:'High', 2:'Medium', 1:'Low'};
+const DATASETS = (() => {
+  const W = LIVE.filter(f => f.web), byNum = W.filter(f => f.web.by === 'number').length, recs = PRICED.reduce((s, f) => s + Object.keys(f.fee.p).filter(k => PK[k]).length, 0);
+  const finN = LIVE.filter(f => f.fin.length).length, owners = LIVE.reduce((s, f) => s + f.own.length, 0);
+  const d = (x, s) => x ? longD(x.slice(0, 10)) : s;
+  return [
+    {s:'law-firms', h:'Law firms (Companies House register)', short:'Law firms', kind:'Reported', acc:3, cov:2, records:LIVE.length, unit:'firms', updated:d(SRC.companiesPulled), cadence:'Checked nightly; Companies House publishes a new file each month',
+      what:`Every UK company and LLP that looks like a law firm on the Companies House register: companies giving SIC code 69102 (solicitors), companies with \u201Csolicitors\u201D in their name, and LLPs whose names say law, legal, lawyers or solicitors.`,
+      source:[['Companies House free company data product', 'https://download.companieshouse.gov.uk/en_output.html']], licence:'Open Government Licence v3.0',
+      fields:[['Registered name and number', 'As filed', 'Reported', 100], ['Type and status', 'Company or LLP; active, overdue or proposed for strike-off', 'Reported', 100], ['Incorporated', 'Date the current company or LLP was registered', 'Reported', pctHas(LIVE, f => f.inc)], ['Registered office', 'Address, post town and postcode', 'Reported', pctHas(LIVE, f => f.pc)], ['Nature of business', 'SIC codes (LLPs can\u2019t file one)', 'Reported', pctHas(LIVE, f => f.sic.length)], ['Accounts and confirmation statement', 'Type of accounts, last made up to, next due', 'Reported', pctHas(LIVE, f => f.acc.due)], ['Previous names and charges', 'Name history and outstanding secured charges', 'Reported', null], ['Region', 'English region by postcode area, or nation', 'Derived', pctHas(LIVE, f => f.region)], ['Six checks', 'Active, accounts on time, statement on time, trading accounts, 3 years or more, owners named', 'Derived', 100]],
+      gaps:'Sole practitioners and traditional partnerships aren\u2019t on Companies House. LLPs whose names don\u2019t mention law are missed. Dissolved companies drop out of the file. Dormant companies, nominee and trustee vehicles and bodies that clearly aren\u2019t law firms are left out.',
+      limits:'Companies House doesn\u2019t say whether a firm is authorised to practise, and a firm chooses its own SIC code. SolicitorData never describes a firm as regulated.',
+      accWhy:'Official register data, shown as filed.', covWhy:'Covers companies and LLPs, but not sole practitioners or partnerships.'},
+    {s:'owners', h:'Owners (people with significant control)', short:'Owners', kind:'Reported', acc:3, cov:3, records:owners, unit:'owners named', updated:d(SRC.pscPulled), cadence:'Weekly snapshot from Companies House',
+      what:'The people and companies each firm has named as having significant control: who owns more than 25% of shares or votes, or can appoint the board or members.',
+      source:[['Companies House people with significant control snapshot', 'https://download.companieshouse.gov.uk/en_pscdata.html']], licence:'Open Government Licence v3.0',
+      fields:[['Owner name and kind', 'Person, company or legal person', 'Reported', pctHas(LIVE, f => f.own.length)], ['Nature of control', 'Shares, votes, right to appoint', 'Reported', null], ['Notified and ceased', 'When the owner was notified and, for former owners, when they stopped', 'Reported', null], ['Company-owned and groups', 'Firms owned by another company; companies controlling two or more firms', 'Derived', null]],
+      gaps:'Some firms file a statement instead of naming owners. Dates of birth, home addresses and nationalities are in the source but deliberately not stored.',
+      limits:'Owners are notified up to 14 days late, so recent changes appear with a lag.',
+      accWhy:'Official register data, shown as filed.', covWhy:`${pctHas(LIVE, f => f.own.length)}% of firms name at least one owner.`},
+    {s:'accounts', h:'Accounts figures', short:'Accounts', kind:'Reported', acc:3, cov:1, records:finN, unit:'firms with figures', updated:d(SRC.companiesPulled), cadence:'Nightly, from the accounts Companies House published that day',
+      what:'Employees, net assets, turnover, profit and cash, read from the tagged figures in accounts firms file electronically.',
+      source:[['Companies House accounts data product', 'https://download.companieshouse.gov.uk/en_accountsdata.html']], licence:'Open Government Licence v3.0',
+      fields:[['Average employees', 'For the financial year', 'Reported', pctHas(LIVE, f => f.emp != null)], ['Net assets', 'At the year end', 'Reported', pctHas(LIVE, f => f.fin.some(x => x.net != null))], ['Turnover and profit', 'Usually only in full accounts', 'Reported', pctHas(LIVE, f => f.fin.some(x => x.turn != null))], ['Cash', 'At the year end', 'Reported', pctHas(LIVE, f => f.fin.some(x => x.cash != null))]],
+      gaps:'Only accounts filed electronically since tracking began are read, so most firms have no figures yet; a backfill is planned. Small firms can file shortened accounts without turnover or profit.',
+      limits:'Firms file once a year, up to nine months after their year end, so figures can be up to 21 months old.',
+      accWhy:'Read from the firm\u2019s own tagged filing, figure for figure.', covWhy:`${pctHas(LIVE, f => f.fin.length)}% of firms so far: it grows every night.`},
+    {s:'websites', h:'Firm websites', short:'Websites', kind:'Read automatically', acc:2, cov:1, records:W.length, unit:'confirmed websites', updated:d(SRC.webCrawled), cadence:'Weekly crawl',
+      what:'Each firm\u2019s own website and the facts it states: logo, social accounts, SRA number and badge, practice areas in its menus, office postcodes and careers page.',
+      source:[['Firms\u2019 own websites, read by SolicitorDataBot', null]], licence:'Facts only; no text copied',
+      fields:[['Website', `Confirmed by the company number on the site (${gb(byNum)}) or by registered postcode and name (${gb(W.length - byNum)})`, 'Read automatically', pctHas(LIVE, f => f.web)], ['SRA number and badge', 'As shown on the site', 'Read automatically', pctHas(W, f => f.web.sra)], ['Practice areas', 'Services named in menus and headings', 'Read automatically', pctHas(W, f => (f.web.areas || []).length)], ['Office postcodes', 'Distinct UK postcodes listed, up to 25', 'Read automatically', pctHas(W, f => (f.web.pcs || []).length)], ['Social accounts', 'LinkedIn, Facebook, X, Instagram, YouTube, TikTok', 'Read automatically', pctHas(W, f => f.web.soc)]],
+      gaps:'Sites are found by trying addresses made from the firm\u2019s name, so firms with unrelated domain names are missed. \u201CNot found\u201D can mean it\u2019s on a page we didn\u2019t read.',
+      limits:'Read automatically: practice areas reflect what a site names, not what a firm is authorised or good at. Postcode matches are less certain than number matches.',
+      accWhy:`${pctOf(byNum, W.length)}% confirmed by company number; the rest by postcode and name.`, covWhy:`${pctHas(LIVE, f => f.web)}% of firms so far.`},
+    {s:'prices', h:'Published prices', short:'Prices', kind:'Read automatically', acc:2, cov:1, records:recs, unit:'price figures', updated:d(SRC.feesCrawled), cadence:'Weekly crawl',
+      what:'Fees firms publish on their own websites for conveyancing, probate, wills, lasting powers of attorney, employment, motoring, immigration, debt recovery, licensing and hourly rates. The SRA\u2019s transparency rules require many of these in England and Wales.',
+      source:[['Firms\u2019 own price pages, read by SolicitorDataBot', null], ['SRA transparency rules', 'https://www.sra.org.uk/solicitors/guidance/ethics-guidance/transparency-in-price-and-service/']], licence:'Figures and source links only; no text copied',
+      fields:[['Lowest published fee per kind of work', 'Converted to before VAT where quoted with VAT', 'Read automatically', pctHas(W, f => f.fee)], ['Fee for a \u00A3250,000 home', 'Where conveyancing is priced by property value', 'Read automatically', null], ['Source page', 'The page each figure came from', 'Reported', null], ['Medians by service and region', 'Across firms publishing each fee', 'Derived', null]],
+      gaps:'Price lists published only as PDFs aren\u2019t read yet. Figures far from a firm\u2019s other fees for the same work are dropped as likely misreads.',
+      limits:'Firms describe their services differently, so figures compare the market and aren\u2019t quotes. Third-party costs are excluded.',
+      accWhy:'Automated reading with checks; every figure links to its page.', covWhy:`${pctHas(W, f => f.fee)}% of confirmed websites.`},
+    {s:'change-log', h:'Change log (market moves)', short:'Change log', kind:'Derived', acc:3, cov:2, records:EVENTS.length, unit:'changes logged', updated:d(SRC.companiesPulled), cadence:'Nightly and weekly, as each source refreshes',
+      what:'Every change SolicitorData sees between one pull and the next: new and closed firms, renames, status changes, office moves, owner changes, accounts filed, websites found, offices added or removed, new practice areas and price changes.',
+      source:[['Comparisons of successive register, website and price reads', null]], licence:'Open Government Licence v3.0 for register data',
+      fields:[['Date, firm and kind of change', 'When SolicitorData saw it', 'Derived', null], ['Before and after', 'The old and new value', 'Reported', null]],
+      gaps:'The log starts in December 2026; history before that comes from dates on the register itself.',
+      limits:'A change is dated when SolicitorData saw it, which can be days after it happened.',
+      accWhy:'Register changes are exact; website changes inherit the crawler\u2019s limits.', covWhy:'Every firm in the directory, since tracking began.'},
+    {s:'legal-market-index', h:'UK Legal Market Index', short:'Index', kind:'Derived', acc:2, cov:3, records:EDITIONS.length, unit:'monthly editions', updated:d(SRC.companiesPulled), cadence:'Rebuilt nightly; each month published when it closes',
+      what:'A monthly measure of activity among UK law firms: new firms, ownership changes (including firms gaining a corporate owner) and rebrands, against the average month of the year before (100).',
+      source:[['Built from the law firm, owner and change log datasets', null]], licence:'Open Government Licence v3.0 for register data',
+      fields:[['Activity index', 'Month\u2019s activity against the average of the 12 before', 'Derived', null], ['New firms, owner changes, corporate owners, renames', 'Counts for the month', 'Derived', null]],
+      gaps:'Dissolved companies drop out of the register file, so earlier months slightly understate activity.',
+      limits:'Late filings revise the latest month upwards: it\u2019s a first estimate.',
+      accWhy:'A defined method over register data.', covWhy:'Every firm in the directory.'},
+  ];
+})();
+const dataPath = s => `data/${s}/`;
+const confMeter = (label, v, why) => `<div class="conf"><span class="cl">${label}</span><span class="cm c${v}" role="img" aria-label="${label}: ${LV[v]}"><i></i><i></i><i></i></span><b>${LV[v]}</b><small>${esc(why)}</small></div>`;
+function dataHub() {
+  const depth = 1, L = linker(depth);
+  const body = `<main class="hp bpg">${dhead({kicker:'Research tools', h1:'Datasets', lede:`Everything in ${NAME} comes from ${DATASETS.length} datasets. Each page says what it measures, where it comes from, how fresh it is, what\u2019s missing and how far to trust it.`, stats:[[String(DATASETS.length), 'Datasets'], [gb(LIVE.length), 'Law firms'], [gb(EVENTS.length), 'Changes logged'], [esc(UPD), 'Last updated']]})}
+<div class="wrap ins-w"><div class="dsgrid">${DATASETS.map(x => `<a class="dscard" href="${L(dataPath(x.s))}"><span class="dkind">${esc(x.kind)}</span><h2>${esc(x.h)}</h2><p>${esc(x.what.split(/(?<=\.)\s/)[0])}</p><dl><div><dt>Records</dt><dd>${gb(x.records)} <small>${esc(x.unit)}</small></dd></div><div><dt>Updated</dt><dd>${esc(x.updated)}</dd></div></dl>${confMeter('Accuracy', x.acc, '')}${confMeter('Coverage', x.cov, '')}</a>`).join('')}</div>
+<p class="mute" style="font-size:14px;margin-top:var(--s)">Reported: as filed or published by the source. Read automatically: taken from firms\u2019 own websites by our crawler. Derived: calculated by ${NAME} from other datasets.</p></div></main>`;
+  return page({dash:true, p:'data/', depth, title:`${NAME} datasets: sources, coverage and confidence`, desc:`The ${DATASETS.length} datasets behind ${NAME}: law firms, owners, accounts, websites, published prices, the change log and the UK Legal Market Index, with sources, coverage and limits.`, active:'data', body, crumbs:[['Datasets']]});
+}
+function dataPage(x) {
+  const depth = 2, L = linker(depth);
+  const use = {'law-firms':[['Explore the firms', 'explorer/'], ['Open the directory', 'directory/']], owners:[['Biggest groups', 'rankings/#groups'], ['Company-owned firms', 'explorer/?own=c']], accounts:[['Firms with headcounts', 'explorer/?sort=emp'], ['Rankings', 'rankings/']], websites:[['Firms with a website', 'explorer/?web=1'], ['Market overview', 'insights/']], prices:[['Pricing intelligence', 'pricing/'], ['Firms that publish prices', 'explorer/?ds=prices']], 'change-log':[['Market trends', 'changes/']], 'legal-market-index':[['Latest edition', 'index/']]}[x.s] || [];
+  const body = `<main class="hp bpg">${dhead({kicker:`Dataset \u00B7 ${x.kind}`, h1:esc(x.h), lede:esc(x.what), stats:[[gb(x.records), x.unit.charAt(0).toUpperCase() + x.unit.slice(1)], [esc(x.updated.replace(/ \d{4}$/, '')), 'Last updated'], [LV[x.acc], 'Accuracy'], [LV[x.cov], 'Coverage']]})}
+<div class="wrap ins-w"><div class="dsd">
+<section class="card"><header><h2 style="font-size:16px">How far to trust it</h2></header><div class="confs">${confMeter('Accuracy', x.acc, x.accWhy)}${confMeter('Coverage', x.cov, x.covWhy)}</div></section>
+<section class="card"><header><h2 style="font-size:16px">Fields</h2><span class="mute" style="font-size:13px">Coverage across UK law firms</span></header><div class="tblw"><table class="tbl lawt dsf"><thead><tr><th scope="col">Field</th><th scope="col">What it is</th><th scope="col">Type</th><th scope="col">Coverage</th></tr></thead><tbody>${x.fields.map(([f, w, t, c]) => `<tr><td><b>${esc(f)}</b></td><td>${esc(w)}</td><td><span class="dkind k-${t.split(' ')[0].toLowerCase()}">${esc(t)}</span></td><td>${c == null ? '<span class="na">\u2014</span>' : c + '%'}</td></tr>`).join('')}</tbody></table></div></section>
+<section class="card"><header><h2 style="font-size:16px">Source and updates</h2></header>${kv([['Source', x.source.map(([n, u]) => u ? `<a href="${u}" rel="noopener">${esc(n)} \u2197</a>` : esc(n)).join('<br>')], ['Licence', esc(x.licence)], ['Updates', esc(x.cadence)], ['Last updated', esc(x.updated)], ['Records', `${gb(x.records)} ${esc(x.unit)}`]])}</section>
+<section class="card"><header><h2 style="font-size:16px">Missing information</h2></header><p class="dsp">${esc(x.gaps)}</p></section>
+<section class="card"><header><h2 style="font-size:16px">Limitations</h2></header><p class="dsp">${esc(x.limits)}</p></section>
+${use.length ? `<section class="card"><header><h2 style="font-size:16px">Use this data</h2></header><div class="chips" style="padding-top:14px">${use.map(([l, u]) => `<a class="chip" href="${L(u)}">${esc(l)}</a>`).join('')}<a class="chip" href="${L('api/')}">API and MCP</a></div></section>` : ''}
+</div>
+<section class="card"><header><h2 style="font-size:16px">Other datasets</h2></header><div class="chips" style="padding-top:14px">${DATASETS.filter(y => y !== x).map(y => `<a class="chip" href="${L(dataPath(y.s))}">${esc(y.short)}</a>`).join('')}</div></section></div></main>`;
+  return page({dash:true, p:dataPath(x.s), depth, title:`${x.h}: dataset sources, coverage and limits | ${NAME}`, desc:`${x.h}: what it measures, where it comes from, ${gb(x.records)} ${x.unit}, updated ${x.updated}, with coverage, gaps and limitations.`.slice(0, 158), active:'data', body, crumbs:[['Datasets', 'data/'], [x.short]],
+    ld:[{'@context':'https://schema.org', '@type':'Dataset', name:x.h, description:x.what, url:SITE + '/' + dataPath(x.s), creator:{'@id':ORG_ID}, isAccessibleForFree:true, dateModified:ISO, ...(x.licence.startsWith('Open') ? {license:'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/'} : {})}]});
+}
+
+// ---------- Data Explorer: build your own dataset from every firm, drawn by src/explore.js ----------
+const EXK = ['conv.p', 'conv.s', 'conv.r', 'prob.g', 'prob.f', 'wills.s', 'lpa.s', 'settle', 'hr.p', 'hr.s'];
+function exploreData() {
+  const L = linker(1);
+  // [number, name, href, town, region, nation, incorporated, status, accounts rank, type, employees, net assets, company-owned, owners, website, matched by, offices, areas, socials, badge, checks, prices, £250k fee, postcode]
+  return RANKED.map(f => { const net = [...f.fin].reverse().find(x => x.net != null);
+    return [f.n, f.nm, firmHref(f, L) || '', f.town, f.region ? REGIONS.indexOf(f.region) : -1, NAT[f.nation], f.inc || '', f.stKey, f.accR, isLLP(f) ? 'L' : 'C', f.emp, net ? net.net : null, f.own.some(o => o.kind === 'corporate-entity') ? 1 : 0, f.own.length, f.web ? f.web.host : '', f.web ? (f.web.by === 'number' ? 'n' : 'p') : '', f.web ? (f.web.pcs || []).length : 0, f.web && f.web.areas ? f.web.areas.join(',') : '', f.web && f.web.soc ? Object.keys(f.web.soc).length : 0, f.web && f.web.badge ? 1 : 0, f.sc, f.fee ? EXK.map(k => f.fee.p[k] ? Math.round(f.fee.p[k].lo) : 0) : 0, f.fee && f.fee.p['conv.p'] && f.fee.p['conv.p'].b250 != null ? Math.round(f.fee.p['conv.p'].b250) : null, f.pc];
+  });
+}
+function explorerPage() {
+  const depth = 1, L = linker(depth);
+  const opt = (v, l) => `<option value="${v}">${esc(l)}</option>`;
+  const ck = (f, v, l) => `<label class="xo"><input type="checkbox" data-f="${f}" value="${v}"><span>${esc(l)}</span></label>`;
+  const body = `<main class="hp bpg">${dhead({kicker:'Directory \u00B7 Advanced search', h1:'Data Explorer', lede:`Build your own dataset from ${gb(LIVE.length)} UK law firms: filter, then view as a table or chart, compare firms side by side, save the search or download it as CSV.`, tools:`<div class="dtools"><label class="dsel"><span>Dataset</span><select id="xds" aria-label="Dataset">${opt('firms', 'Law firms')}${opt('prices', 'Published prices')}</select></label><span class="dsnap">Updated ${esc(UPD)}</span></div>`})}
+<div class="wrap xp">
+<aside class="xf" id="xf" aria-label="Filters"><div class="xfh"><b>Filters</b><button type="button" id="xreset">Reset</button></div>
+<label class="xl">Search<input id="xq" data-f="q" type="search" placeholder="Name, town, postcode or number" autocomplete="off"></label>
+<label class="xl">Geography<select data-f="rg">${opt('', 'All United Kingdom')}${REG_ON.map(r => opt(REGIONS.indexOf(r), r)).join('')}</select></label>
+<fieldset class="xg"><legend>Firm status</legend>${ck('st', 'ok', 'Active, filings on time')}${ck('st', 'od', 'Filings overdue')}${ck('st', 'so', 'Strike-off proposed')}</fieldset>
+<fieldset class="xg"><legend>Type</legend>${ck('ty', 'C', 'Limited company')}${ck('ty', 'L', 'LLP')}</fieldset>
+<fieldset class="xg"><legend>Business size (accounts filed)</legend>${ck('sz', '4', 'Medium, full or group')}${ck('sz', '2', 'Small')}${ck('sz', '1', 'Micro-entity')}${ck('sz', '0', 'None filed yet')}</fieldset>
+<label class="xl">Practice area<select data-f="pa">${opt('', 'Any')}${Object.entries(AREA).map(([k, l]) => opt(k, l)).join('')}</select></label>
+<label class="xl">Firm age<select data-f="age">${opt('', 'Any')}${opt('a3', 'Under 3 years')}${opt('a10', '3 to 10 years')}${opt('a25', '10 to 25 years')}${opt('a99', '25 years or more')}</select></label>
+<div class="xl">Employees<div class="xr2"><input data-f="emin" type="number" min="0" inputmode="numeric" placeholder="Min" aria-label="Fewest employees"><input data-f="emax" type="number" min="0" inputmode="numeric" placeholder="Max" aria-label="Most employees"></div></div>
+<label class="xl">Ownership<select data-f="own">${opt('', 'Any')}${opt('p', 'Only people')}${opt('c', 'Owned by a company')}${opt('n', 'No owners named')}</select></label>
+<label class="xl">Checks passed<select data-f="sc">${opt('', 'Any')}${opt('4', '4 or more')}${opt('5', '5 or more')}${opt('6', 'All 6')}</select></label>
+<fieldset class="xg"><legend>Online</legend>${ck('web', '1', 'Website found')}${ck('fee', '1', 'Publishes prices')}</fieldset>
+<div class="xl">Published fee<select data-f="pk">${EXK.map(k => opt(k, PK[k][0].replace(/, per hour$/, ' (hourly)'))).join('')}</select><div class="xr2"><input data-f="pmin" type="number" min="0" inputmode="numeric" placeholder="\u00A3 min" aria-label="Lowest fee"><input data-f="pmax" type="number" min="0" inputmode="numeric" placeholder="\u00A3 max" aria-label="Highest fee"></div></div>
+<button type="button" class="xapply" id="xapply">Show results</button>
+</aside>
+<section class="xres" aria-label="Results">
+<div class="xbar"><button type="button" class="fbtn xfb" id="xfb" aria-controls="xf">Filters</button><p class="xcount"><b id="xcount">\u2026</b> <span id="xof">of ${gb(LIVE.length)} firms</span></p>
+<div class="xviews" role="tablist" aria-label="View"><button type="button" role="tab" data-v="table" aria-selected="true">Table</button><button type="button" role="tab" data-v="chart" aria-selected="false">Chart</button><button type="button" role="tab" data-v="compare" aria-selected="false">Compare <span id="xcn"></span></button></div>
+<div class="xact"><button type="button" id="xsave">Save search</button><button type="button" id="xcsv" class="xpri">Download CSV</button></div></div>
+<div class="xsaved" id="xsaved" hidden></div>
+<div id="xbody" class="xbody"><p class="dload">Loading ${gb(LIVE.length)} firms\u2026</p></div>
+</section></div>
+<div class="tip" id="tip" role="status" hidden></div></main>`;
+  return page({dash:true, p:'explorer/', depth, title:`Data Explorer: filter, chart, compare and export UK law firms | ${NAME}`, desc:`Filter ${gb(LIVE.length)} UK law firms by region, size, ownership, practice area, age and published fees, then chart, compare and download the results.`, active:'explorer', body, crumbs:[['Data Explorer']],
+    scripts:`<script>window.XP=${JSON.stringify({data:L('assets/explore.json'), regions:REGIONS, areas:AREA, pk:Object.fromEntries(EXK.map(k => [k, PK[k][0].replace(/, per hour$/, ' (hourly)')])), keys:EXK, total:LIVE.length, sraTowns:0}).replace(/</g, '\\u003c')}</script><script src="${L('assets/explore.js')}"></script><script src="${L('assets/home.js')}"></script>`});
 }
 
 // ---------- about ----------
@@ -1137,6 +1272,11 @@ for (const r of REG_ON) put(regPath(r) + 'index.html', regionPage(r));
 put('rankings/index.html', rankingsPage());
 put('api/index.html', apiPage());
 for (const m of EDITIONS) put(idxPath(m) + 'index.html', indexPage(m));
+put('data/index.html', dataHub());
+for (const x of DATASETS) put(dataPath(x.s) + 'index.html', dataPage(x));
+put('explorer/index.html', explorerPage());
+put('assets/explore.json', JSON.stringify(exploreData()));
+put('assets/explore.js', fs.readFileSync('src/explore.js', 'utf8'));
 if (MODE === 'preview') {
   const sh = Array.from({length: SHARDS}, () => ({}));
   for (const f of LIVE) if (!hasPage(f)) sh[shardOf(f.n)][f.n] = dynData(f);
@@ -1148,7 +1288,7 @@ for (const t of TOWN_PAGED) put(townPath(t) + 'index.html', townPage(t));
 for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', firmPage(f));
 if (MODE === 'prod') {
   for (const f of F) if (hasPage(f) && f.sc >= BADGE_MIN) { const a = {brand:f.nm, sc:f.sc, min:BADGE_MIN, month:BADGE_MONTH}; put('badge/' + f.slug + '.svg', badgeBar(a)); put('badge/' + f.slug + '-seal.svg', badgeSeal(a)); }
-  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', ...EDITIONS.map(idxPath), 'api/', 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
+  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
   put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}/${u}</loc><lastmod>${ISO}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   put('404.html', page({p:'404.html', depth:0, title:'Page not found', desc:'This page does not exist.', active:'', robots:'noindex', site:true, body:`<section class="gh"><div class="wrap"><h1>Page not found</h1><p class="lede">Try the <a href="/directory/">directory</a> or <a href="/solicitors-in/">law firms by town</a>.</p></div></section>`}));

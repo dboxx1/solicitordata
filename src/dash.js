@@ -16,7 +16,7 @@
     return `<figure class="yc"><figcaption>${esc(title)}</figcaption><div class="ycp" role="img" aria-label="${esc(title)}: ${data.map(([l, v]) => l + ' ' + fmt(v)).join(', ')}"><div class="ygr">${[top, top * 2 / 3, top / 3, 0].map(t => `<span>${fmt(Math.round(t))}</span>`).join('')}</div><div class="ycols">${data.map(([l, v], i) => `<div class="ycol${hiLast && i === data.length - 1 ? ' now' : ''}" tabindex="0" data-tip="<b>${fmt(v)}</b> ${esc(l)}"><i style="height:${(v / top * 100).toFixed(1)}%">${hiLast && i === data.length - 1 ? `<em>${fmt(v)}</em>` : ''}</i><span>${(i % every === 0 && data.length - 1 - i >= Math.ceil(every / 2)) || i === data.length - 1 ? esc(l) : ''}</span></div>`).join('')}</div></div></figure>`;
   };
   const bars = (rows, {max, unit = ''} = {}) => { const m = max || Math.max(...rows.map(r => r[1]), 1); return `<ul class="bars ib">${rows.map(([l, v, href, shown]) => `<li>${href ? `<a href="${href}">${esc(l)}</a>` : `<span>${esc(l)}</span>`}<span class="bar" data-tip="<b>${esc(shown || gb(v) + unit)}</b> ${esc(l)}" tabindex="0"><i style="width:${(v / m * 100).toFixed(1)}%"></i></span><b>${esc(shown || gb(v) + unit)}</b></li>`).join('')}</ul>`; };
-  const SH = ['var(--ink)', 'var(--ink2)', 'var(--mute)', 'var(--line2)'];
+  const SH = ['var(--sh1)', 'var(--sh2)', 'var(--sh3)', 'var(--sh4)'];
   const share = (parts, total) => `<div class="shr"><div class="seg2" role="img" aria-label="${parts.map(([l, v]) => `${l} ${pct(v, total)}%`).join(', ')}">${parts.map(([l, v], i) => `<i style="flex:${v} 0 0;background:${SH[i % 4]}" data-tip="<b>${pct(v, total)}%</b> ${esc(l)} (${gb(v)})" tabindex="0"></i>`).join('')}</div><ul class="lgd">${parts.map(([l, v], i) => `<li><i style="background:${SH[i % 4]}"></i>${esc(l)} <b>${pct(v, total)}%</b></li>`).join('')}</ul></div>`;
   const STC = {ok:'sw-g', od:'sw-w', so:'sw-c'};
   const status = (rows, total) => `<div class="stb"><div class="seg" role="img" aria-label="${rows.map(r => r[0] + ' ' + r[1]).join(', ')}">${rows.filter(r => r[1]).map(([l, n, k]) => `<i class="${STC[k]}" style="flex:${n} 0 0" data-tip="<b>${gb(n)}</b> ${esc(l.toLowerCase())}" tabindex="0"></i>`).join('')}</div><ul class="stl">${rows.map(([l, n, k]) => `<li><i class="${STC[k]}"></i>${esc(l)}<b>${gb(n)}</b></li>`).join('')}</ul></div>`;
@@ -33,8 +33,8 @@
       kpi('New in 12 months', gb(d.new12), `${delta(d.new12, d.prev12)} on the year before`),
       kpi('Activity index', uk.idxNow ?? '—', `UK, ${esc(uk.idxMonth)} · 100 is normal`),
       kpi('Company-owned', pct(d.corp, d.n) + '%', reg ? `UK ${pct(U.corp, U.n)}%` : `${gb(d.corp)} firms`),
-      kpi('Website found', pct(d.web, d.n) + '%', reg ? `UK ${pct(U.web, U.n)}%` : `${gb(d.web)} firms`),
-      kpi('Publish prices', gb(d.priced), `${pct(d.priced, d.web)}% of sites read`),
+      kpi('Office locations', gb(d.offices), `postcodes on ${gb(d.officeFirms)} firm websites`),
+      kpi('Pricing records', gb(d.precs), `from ${gb(d.priced)} firms\u2019 own sites`),
       kpi('Fee to buy a home', d.conv[1] >= 3 ? gbp(d.conv[0]) : '—', reg ? `UK ${gbp(U.conv[0])}` : `median of ${gb(d.conv[1])} · before VAT`),
       kpi('Partner, per hour', d.hr[1] >= 3 ? gbp(d.hr[0]) : '—', reg ? `UK ${gbp(U.hr[0])}` : `median of ${gb(d.hr[1])} · before VAT`),
     ].join('');
@@ -48,7 +48,9 @@
     const side = reg
       ? panel(4, 'Compared', `${esc(d.name)} against the UK`, `<div class="tblw"><table class="tbl lawt itab"><thead><tr><th scope="col"></th><th scope="col">${esc(d.name)}</th><th scope="col">UK</th></tr></thead><tbody>${[['LLPs', pct(d.llp, d.n) + '%', pct(U.llp, U.n) + '%'], ['New in 12 months', pct(d.new12, d.n) + '%', pct(U.new12, U.n) + '%'], ['Company-owned', pct(d.corp, d.n) + '%', pct(U.corp, U.n) + '%'], ['Website found', pct(d.web, d.n) + '%', pct(U.web, U.n) + '%'], ['Pass all 6 checks', pct(d.all6, d.n) + '%', pct(U.all6, U.n) + '%']].map(([l, a, b]) => `<tr><td>${l}</td><td><b>${a}</b></td><td>${b}</td></tr>`).join('')}</tbody></table></div>`, 'Shares of each area’s law firms.', `<a class="more" href="${d.regionHref}">The ${esc(d.name)} market →</a>`)
       : panel(4, 'Regions', 'Law firms by region', bars(d.regions.map(([r, n, i]) => [r, n, '?rg=' + i])), 'Pick a region to redraw the dashboard for it.', `<a class="more" href="${d.regionHref}">Compare regions →</a>`);
-    root.innerHTML = `<dl class="kpis k8">${kp}</dl><div class="dgrid">`
+    const tile = (href, ic, h, p) => `<a class="xtile" href="${href}"><span class="xi">${ic}</span><b>${h}</b><span>${p}</span></a>`;
+    const tiles = `<div class="xtiles"><p class="xth">Explore intelligence</p>${tile(C.explorer + (reg ? '?rg=' + key : ''), '⌕', 'Data Explorer', `Filter ${gb(d.n)} firms, chart them, compare and export`)}${tile(C.pricing, '£', 'Legal pricing', `${gb(d.precs)} published fees from ${gb(d.priced)} firms`)}${tile(reg ? d.regionHref : C.regions, '◧', 'Regional data', reg ? `The ${esc(d.name)} market in depth` : '12 regions compared')}${tile(C.changes, '↗', 'Market trends', `${gb(C.events || 0)} changes logged since tracking began`)}</div>`;
+    root.innerHTML = `<dl class="kpis k8">${kp}</dl>${tiles}<div class="dgrid">`
       + panel(8, 'Formation', 'New law firms by month', months, 'Firms still on the register, by month incorporated; this month is to date.')
       + panel(4, 'Health', 'Register status', status(d.status, d.n) + `<div class="nums2"><div><b>${pct(d.all6, d.n)}%</b><span>pass all 6 checks</span></div><div><b>${gb(d.status[1][1] + d.status[2][1])}</b><span>with a filing problem</span></div></div>`, 'From the Companies House register.')
       + panel(4, 'Structure', 'Size and ownership', `<p class="dsub">Accounts filed</p>${share(d.sizes, d.n)}<p class="dsub">Who owns the firms</p>${share(d.owners, d.n)}<div class="nums2"><div><b>${pct(d.llp, d.n)}%</b><span>are LLPs</span></div><div><b>${pct(d.corp, d.n)}%</b><span>owned by a company</span></div></div>`, 'Accounts type from the register; owners from the register of people with significant control.')
