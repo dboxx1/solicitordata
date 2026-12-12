@@ -57,6 +57,7 @@ export async function crawlFees(w, dump) {
   const got = [], seen = new Set([home.url.split('#')[0]]), pdf = new Set(L.pdf);
   const take = async u => {
     if (got.length >= 10 || seen.has(u)) return null; seen.add(u);
+    if (/additional|supplement|extras?\b|disbursement|third-party|referral/i.test(decodeURIComponent(new URL(u).pathname))) return null;
     const p = await fetchPage(u); if (!p || seen.has(p.url.split('#')[0]) && p.url.split('#')[0] !== u) return null;
     seen.add(p.url.split('#')[0]); if (!/£|&pound;|&#163;|&#xa3;/i.test(p.html)) return null;
     got.push(p); return p;
@@ -247,7 +248,9 @@ export function summarise(items, urls) {
   const by = {};
   for (const it of items) (by[it.k] ||= []).push(it);
   const p = {};
-  for (const [k, l] of Object.entries(by)) {
+  for (let [k, l] of Object.entries(by)) {
+    // a stray figure far from the firm's other fees for the same work is usually an add-on or a misread
+    if (l.length >= 3) { const v = l.map(x => x.v).sort((a, z) => a - z), m = v[v.length >> 1]; l = l.filter(x => x.v >= m * 0.4 && x.hi <= m * 4); if (!l.length) continue; }
     const vats = l.map(x => x.vat).filter(x => x !== '?'), vat = vats.length ? (vats.filter(x => x === 'ex').length >= vats.length / 2 ? 'ex' : 'inc') : '?';
     const r = {lo: Math.min(...l.map(x => x.v)), hi: Math.max(...l.map(x => x.hi)), n: l.length, vat, pg: l[0].pg ?? 0};
     const banded = l.filter(x => x.band && x.band[0] <= 250000 && x.band[1] >= 250000);
