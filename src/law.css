@@ -556,7 +556,7 @@
    Each tile draws a 1px ring; where tiles meet the later tile's ring covers the
    join, so every boundary is a single hairline and gaps never double up.
    ========================================================================== */
-.dsh .pgc{--tl:light-dark(#e4e4e7,#2b2b30)}
+.dsh .pgc{--tl:light-dark(#e4e4e7,#2b2b30);--sep:12px}
 .dsh .pgc :is(.kpi,.xtile,.xth,.dp,.ic,.dscard,.mc,.card,.dirp,.xtw,.api,.mini),.dsh .pgc .xbody>.tblw{border:0!important;border-radius:0!important;box-shadow:0 0 0 1px var(--tl)!important;background:var(--bg)}
 .dsh .pgc .api{background:light-dark(#111113,#1f1f23)}
 /* grids of tiles: no gaps, equal heights per row, run to the content edges */
@@ -577,27 +577,10 @@
 .dsh .pgc .xth{grid-column:1/-1;margin:0;padding:14px var(--s) 12px}
 /* hover on clickable tiles */
 .dsh .pgc :is(.xtile,.dscard,.mc,.mini):hover{background:light-dark(#fafafa,#18181b)!important}
-/* space above the first strip of tiles, and around the bits that sit between them */
-.dsh .pgc .dtop{padding-bottom:var(--s)}
-.dsh .pgc .dtop:has(.kpis){padding-bottom:0}
-.dsh .pgc .dsec{padding-top:calc(var(--s) * 1.5);margin-bottom:var(--s)}
-.dsh .pgc .rel{margin-top:calc(var(--s) * 1.5)}
-.dsh .pgc .pn{margin-top:0;padding:var(--s) 0}
 .dsh .pgc .card .tblw{padding:0}
-.dsh .pgc .pb{background:var(--bg)}
-.dsh .pgc .pb>.main{box-shadow:1px 0 0 var(--tl)}
 .dsh .pgc .mvl{padding-left:var(--s);padding-right:var(--s)}
-/* hatched gutters: a strip of diagonal hairlines between sections, and in any empty grid cell */
-.dsh .pgc{--hatch:repeating-linear-gradient(-45deg,var(--tl) 0 1px,var(--bg) 1px 9px)}
-.dsh .pgc :is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.minis){background:var(--hatch)!important}
 .dsh .pgc .card{overflow:visible}
-.dsh .pgc :is(.wrap:not(.dtop),.tfull)>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):not(:first-child),
-.dsh .pgc .dash>:is(.kpis,.xtiles,.dgrid):not(:first-child),
-.dsh .pgc .dtop:has(.kpis)+.wrap>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):first-child{position:relative;margin-top:var(--s)!important}
-.dsh .pgc :is(.wrap:not(.dtop),.tfull)>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):not(:first-child)::before,
-.dsh .pgc .dash>:is(.kpis,.xtiles,.dgrid):not(:first-child)::before,
-.dsh .pgc .dtop:has(.kpis)+.wrap>:is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.dsd,.pcols,.card,.dirp,.api,.pb,.tfull):first-child::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--s);box-sizing:border-box;border-top:1px solid var(--tl);border-bottom:1px solid var(--tl);background:var(--hatch);pointer-events:none;z-index:1}
-/* ---------- spacing review: one unit (--s) for every gutter and every tile's padding ---------- */
+/* ---------- spacing: one unit (--s) for every tile's padding ---------- */
 .dsh .amain{overflow-x:clip}
 .dsh .pgc :is(.kpi,.xtile,.mini,.api,.mc){padding:var(--s)!important}
 .dsh .pgc .xth{padding:var(--s)!important}
@@ -611,44 +594,45 @@
 .dsh .pgc .card .tblw{margin-left:0!important;margin-right:0!important}
 .dsh .pgc .idxnow p{padding:12px var(--s) var(--s)!important;margin:0!important}
 .dsh .pgc .card>:last-child:is(ul,ol,dl,div):not(.tblw){padding-bottom:var(--s)}
-/* section labels between tile blocks become a label row of their own, under a hatched strip */
-.dsh .pgc :is(.dsec,.rel>h2){position:relative;margin:var(--s) calc(-1 * var(--s)) 0!important;padding:var(--s)!important;background:var(--bg);box-shadow:0 0 0 1px var(--tl);font:600 11px/1.3 Inter,sans-serif!important;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
-.dsh .pgc .rel{margin-top:0!important}
-.dsh .pgc :is(.dsec,.rel>h2)::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--s);box-sizing:border-box;border-top:1px solid var(--tl);border-bottom:1px solid var(--tl);background:var(--hatch);pointer-events:none;z-index:1}
-.dsh .pgc .dsec+*{margin-top:0!important}
-.dsh .pgc .dsec+*::before{display:none!important}
-/* notes and prev/next links that follow the tiles */
-.dsh .pgc :is(.ins-w,.wrap)>.mute{margin:0;padding:var(--s) 0}
-.dsh .pgc .pn{padding:var(--s) 0;border-top:0}
-.dsh .pgc :is(.wrap:not(.dtop),.tfull)>.dsec+*:not(:first-child){margin-top:0!important}
-.dsh .pgc :is(.wrap:not(.dtop),.tfull)>.dsec+*:not(:first-child)::before{display:none!important}
-/* ---------- the hatched strip separates every section ---------- */
-/* page header -> first data; explorer controls -> results; each section on a profile page */
-.dsh .pgc :is(.dtop>.kpis,.dash>.kpis:first-child,.xbody>:is(.xtw,.tblw,.dp),.pb>:is(.main,.side)>.card:not(:first-child)){position:relative;margin-top:var(--s)!important}
-.dsh .pgc :is(.dtop>.kpis,.dash>.kpis:first-child,.xbody>:is(.xtw,.tblw,.dp),.pb>:is(.main,.side)>.card:not(:first-child))::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--s);box-sizing:border-box;border-top:1px solid var(--tl);border-bottom:1px solid var(--tl);background:var(--hatch);pointer-events:none;z-index:1}
-.dsh .pgc .xbody>.dp{margin-left:calc(-1 * var(--s))!important;margin-right:calc(-1 * var(--s))!important}
 .dsh .pgc .xbar{margin-bottom:0!important}
-.dsh .pgc .xsaved:not([hidden]){margin:var(--s) 0 0!important}
-/* dataset pages: each block is its own section, so the rows sit on strips */
-.dsh .pgc .ins-w>.dsd{row-gap:var(--s)!important;border-top:1px solid var(--tl)}
-.dsh .pgc .ins-w>.dsd>*{box-shadow:0 0 0 1px var(--tl)!important}
-/* header text keeps a full unit of space before the strip that opens the data */
-.dsh .pgc :is(.dtop>.kpis,.dash>.kpis:first-child){margin-top:calc(var(--s) * 2)!important}
-/* explorer: the strip sits on the results wrapper (the table scrolls sideways, so it can't carry it) */
-.dsh .pgc .xbody>:is(.xtw,.tblw,.dp){margin-top:0!important}
-.dsh .pgc .xbody>:is(.xtw,.tblw,.dp)::before{display:none!important}
-.dsh .pgc .xbody{position:relative;margin-top:calc(var(--s) * 2)}
-.dsh .pgc .xbody::before{content:"";position:absolute;left:calc(-1 * var(--s));right:calc(-1 * var(--s));bottom:100%;height:var(--s);box-sizing:border-box;border-top:1px solid var(--tl);border-bottom:1px solid var(--tl);background:var(--hatch);pointer-events:none;z-index:1}
-/* ---------- portrait strips: between sections that sit side by side ---------- */
-@media(min-width:901px){
-  .dsh .pgc .pb{grid-template-columns:minmax(0,1.45fr) var(--s) minmax(0,1fr)!important}
-  .dsh .pgc .pb>.main{grid-column:1;grid-row:1;box-shadow:none}
-  .dsh .pgc .pb>.side{grid-column:3;grid-row:1;align-self:start}
-  .dsh .pgc .pb::before{content:"";grid-column:2;grid-row:1;align-self:stretch;box-sizing:border-box;border-left:1px solid var(--tl);border-right:1px solid var(--tl);background:var(--hatch)}
-}
-@media(max-width:900px){
-  .dsh .pgc .pb>.side{position:relative;margin-top:var(--s)}
-  .dsh .pgc .pb>.side::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--s);box-sizing:border-box;border-top:1px solid var(--tl);border-bottom:1px solid var(--tl);background:var(--hatch);pointer-events:none;z-index:1}
-}
-.dsh .pgc .ins-w>.dsd{column-gap:var(--s)!important}
+.dsh .pgc :is(.dsec,.rel>h2){font:600 11px/1.3 Inter,sans-serif!important;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+/* ==========================================================================
+   Hatched canvas. The page itself is the diagonal pattern and every section is
+   a solid surface with one 1px ring, set --sep apart. The gap IS the separator:
+   nothing draws a separator line of its own, so every hairline belongs to one
+   surface and two lines can never sit side by side. Where surfaces touch (tiles
+   in a grid, a label on its block) their rings land on the same pixel row.
+   ========================================================================== */
+.dsh .pgc{--hatch:repeating-linear-gradient(-45deg,var(--tl) 0 1px,var(--bg) 1px 9px)}
+.dsh .pgc>main{display:flex;flex-direction:column;gap:var(--sep);padding:0 0 var(--sep)!important;background:var(--hatch)}
+/* stacks: sections one under another, a --sep gap between each */
+.dsh .pgc>main>.wrap,
+.dsh .pgc :is(.dash,.tfull,.xres:not(.dirp),.xbody,.pb>.main,.pb>.side){display:flex!important;flex-direction:column;align-items:stretch!important;justify-content:flex-start!important;gap:var(--sep)!important;padding-top:0!important;padding-bottom:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+/* every section in a page runs edge to edge with one ring */
+.dsh .pgc>main>.wrap{padding-left:0!important;padding-right:0!important;max-width:none!important;width:auto!important;margin:0!important}
+.dsh .pgc>main>.wrap>:not(.tip){margin:0!important;width:auto!important;max-width:none!important;grid-column:auto!important;box-shadow:0 0 0 1px var(--tl)!important;border:0!important;border-radius:0!important}
+:where(.dsh .pgc>main>.wrap)>:where(:not(.tip)){background:var(--bg)}
+/* inside a container that already runs edge to edge, sections don't bleed again */
+.dsh .pgc :is(.dash,.tfull,.xres:not(.dirp),.xbody,.rel,.pb>.main,.pb>.side)>*{margin-left:0!important;margin-right:0!important;margin-top:0!important;margin-bottom:0!important}
+/* containers are not surfaces: the canvas shows between their sections */
+.dsh .pgc>main>.wrap>:is(.pb,.dash,.tfull,.rel,.xres:not(.dirp)),.dsh .pgc .ins-w>.dsd{background:none!important;box-shadow:none!important}
+/* text sections get the tile padding */
+.dsh .pgc>main>.wrap>:is(.dhd,.dsec,.mute,.pn,.about,p),.dsh .pgc .rel>h2{padding:var(--s)!important}
+.dsh .pgc>main>.wrap>.dhd{background:var(--canvas)}
+/* a section label sits straight on the block it names */
+.dsh .pgc>main>.wrap>.dsec{margin-bottom:calc(-1 * var(--sep))!important}
+.dsh .pgc .rel>h2{margin:0!important;background:var(--bg);box-shadow:0 0 0 1px var(--tl)}
+/* tile grids: holes show the canvas */
+.dsh .pgc :is(.kpis,.xtiles,.dgrid,.insg,.dsgrid,.pcols,.minis){background:var(--hatch)!important}
+/* explorer bar and saved views are sections of their own */
+.dsh .pgc .xres:not(.dirp)>:is(.xbar,.xsaved){background:var(--bg);box-shadow:0 0 0 1px var(--tl);padding:var(--s)!important}
+.dsh .pgc .xsaved[hidden]{display:none!important}
+/* dataset pages: each block is its own section */
+.dsh .pgc .ins-w>.dsd{gap:var(--sep)!important;border:0!important}
+.dsh .pgc .ins-w>.dsd>*{box-shadow:0 0 0 1px var(--tl)!important;background:var(--bg)}
+/* profile pages: two stacks side by side, the canvas between them */
+.dsh .pgc .pb{gap:var(--sep)!important;align-items:start!important}
+@media(min-width:901px){.dsh .pgc .pb{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important}}
 @media(max-width:900px){.dsh .pgc .pb>.side{top:auto}}
+/* the firm header is a section too */
+.dsh .pgc>main>.phero{box-shadow:0 0 0 1px var(--tl);border-bottom:0!important}
