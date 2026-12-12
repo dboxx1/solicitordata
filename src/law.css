@@ -892,3 +892,32 @@ tr.rtot th,tr.rtot td{font-weight:600;background:color-mix(in srgb,var(--mute) 8
 .rlic p{margin:0 0 8px;font-size:14px;color:var(--ink2)}
 .rlic a{font:600 13.5px Inter,sans-serif}
 @media(max-width:800px){.rlic{grid-template-columns:1fr}.rlic>div{border-left:0;border-top:1px solid var(--line)}.rlic>div:first-child{border-top:0}}
+/* trends dashboard: cards sit on the hatch with separators between them */
+.dsh .pgc>main>.wrap>.cx{display:flex;flex-direction:column;gap:var(--sep);background:var(--hatch)!important}
+.dsh .pgc .cx>.card,.dsh .pgc .cxrow>.card{margin:0;border-radius:0;box-shadow:0 0 0 1px var(--tl)}
+.dsh .pgc .cxrow{margin-top:0;gap:var(--sep);background:var(--hatch)}
+/* monotone series: shades of ink, told apart by line pattern too */
+.cx{--c1:var(--ink);--c2:color-mix(in srgb,var(--ink) 62%,var(--bg));--c3:color-mix(in srgb,var(--ink) 40%,var(--bg));--c4:color-mix(in srgb,var(--ink) 80%,var(--bg));--c5:color-mix(in srgb,var(--ink) 28%,var(--bg));--c6:color-mix(in srgb,var(--ink) 52%,var(--bg));--c7:color-mix(in srgb,var(--ink) 70%,var(--bg));--c8:color-mix(in srgb,var(--ink) 34%,var(--bg));--cg:color-mix(in srgb,var(--ink) 14%,var(--bg))}
+.cxc.on{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}
+.cxsw{width:22px;height:8px;flex:none;overflow:visible}
+.cxc.on{border-color:var(--ink)}
+.cxc .cxsw{width:18px}
+/* trends controls in the dark sidebar */
+.dsh>.aside .cxside{display:flex;flex-direction:column;gap:14px}
+.dsh>.aside .cxside .cxf>span{color:#a1a1aa;font-size:11px}
+.dsh>.aside .cxside select{width:100%;height:36px;border-radius:8px;padding:0 10px}
+.dsh>.aside .cxside .cxs{display:flex;width:100%;border-color:rgba(255,255,255,.12)}
+.dsh>.aside .cxside .cxs button{flex:1;padding:0 4px;background:#1c1c20;color:#d4d4d8;border-left-color:rgba(255,255,255,.12)}
+.dsh>.aside .cxside .cxs button.on{background:#f4f4f5;color:#111113}
+.dsh>.aside .cxside .cxkeys{padding:0}
+.dsh>.aside .cxside .cxkg{gap:6px}
+.dsh>.aside .cxside .cxc{background:#1c1c20;border-color:rgba(255,255,255,.12);color:#d4d4d8;height:28px;font-size:12.5px;--ink:#f4f4f5;--bg:#1c1c20}
+.dsh>.aside .cxside .cxc.on{border-color:#f4f4f5;color:#fff;background:#26262b}
+.dsh>.aside .cxside .cxadd{background:#1c1c20;border-color:rgba(255,255,255,.2);color:#d4d4d8;width:100%;max-width:none}
+.dsh>.aside .cxside .cxhint{color:#71717a}
+.dsh>.aside .cxside{--c1:#f4f4f5;--c2:#a8a8ad;--c3:#7c7c82;--c4:#d0d0d4;--c5:#5e5e64;--c6:#929298;--c7:#bdbdc1;--c8:#6c6c72}
+.cxnav{display:flex;flex-direction:column;padding:0 8px 12px}
+.cxnav a{padding:8px 12px;border-radius:8px;color:#d4d4d8;text-decoration:none;font-size:14px}
+.cxnav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.cxnav a[aria-current]{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.cxln.cxfc{stroke-dasharray:2 4;opacity:.55}

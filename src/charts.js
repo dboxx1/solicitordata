@@ -10,6 +10,9 @@
   const colorOf = {}; // key -> slot; a key keeps its colour while it stays selected
   const slotFor = k => { if (colorOf[k] != null) return colorOf[k]; const used = new Set(st.k.filter(x => x !== k).map(x => colorOf[x])); for (let i = 0; i < SLOTS; i++) if (!used.has(i)) return colorOf[k] = i; return colorOf[k] = 0; };
   const col = k => `var(--c${slotFor(k) + 1})`;
+  const DASH = ['', '7 4', '2 3', '10 3 2 3', '1 3', '5 2', '12 4', '3 6'];
+  const dash = k => DASH[slotFor(k)] ? ` stroke-dasharray="${DASH[slotFor(k)]}"` : '';
+  const swatch = k => `<svg class="cxsw" viewBox="0 0 22 8" aria-hidden="true"><path d="M1,4H21" stroke="${col(k)}" stroke-width="2.5"${dash(k)}/></svg>`;
 
   // ---------- state in the address, so a view can be shared ----------
   const readHash = () => { const h = new URLSearchParams(location.hash.slice(1)); for (const [k, v] of h) { if (k === 'k') st.k = v.split('|').filter(Boolean).slice(0, MAXK); else if (k === 'fc') st.fc = v === '1'; else if (k in st) st[k] = v; } };
@@ -85,13 +88,13 @@
       const slot = iw / n / Math.max(1, lines.length), gap = slot > 6 ? 2 : 0, bw = Math.max(0.5, slot - gap - (lines.length > 1 && slot > 6 ? 0 : 0));
       lines.forEach((l, j) => l.vals.forEach((v, i) => { if (v == null) return; const x0 = x(i) - (lines.length * slot) / 2 + j * slot + gap / 2, h = Math.max(0, y(0) - y(v)); marks += `<rect class="cxbar${partial && i === periods.length - 1 ? ' cxpart' : ''}" x="${x0}" y="${y(v)}" width="${bw}" height="${h}" rx="${Math.min(4, bw / 2)}" fill="${col(l.k)}"/>`; }));
     } else {
-      lines.forEach(l => { let d = '', pen = false; l.vals.forEach((v, i) => { if (v == null || (partial && i === periods.length - 1)) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); pen = true; }); marks += `<path class="cxln" d="${d}" stroke="${col(l.k)}"/>`;
+      lines.forEach(l => { let d = '', pen = false; l.vals.forEach((v, i) => { if (v == null || (partial && i === periods.length - 1)) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); pen = true; }); marks += `<path class="cxln" d="${d}" stroke="${col(l.k)}"${dash(l.k)}/>`;
         const li = l.vals.length - 1; if (partial && l.vals[li] != null && l.vals[li - 1] != null) marks += `<path class="cxln cxpart" d="M${x(li - 1)},${y(l.vals[li - 1])}L${x(li)},${y(l.vals[li])}" stroke="${col(l.k)}"/><circle class="cxpt" cx="${x(li)}" cy="${y(l.vals[li])}" r="4" stroke="${col(l.k)}"/>`;
         const lv = [...l.vals].reverse().find(v => v != null); if (lv != null) ends.push([l.k, y(lv)]); });
     }
     fcs.forEach((f, j) => { if (!f) return; const k = lines[j].k; if (lines.length <= 2) marks += `<path class="cxband" fill="${col(k)}" d="M${f.pts.map(p => x(p[0]) + ',' + y(p[3])).join('L')}L${[...f.pts].reverse().map(p => x(p[0]) + ',' + y(p[2])).join('L')}Z"/>`; marks += `<path class="cxln cxfc" stroke="${col(k)}" d="M${f.pts.map(p => x(p[0]) + ',' + y(p[1])).join('L')}"/>`; });
     // direct labels at the line ends, nudged apart
-    let lab = ''; if (padR > 16) { ends.sort((a, b) => a[1] - b[1]); for (let i = 1; i < ends.length; i++) if (ends[i][1] - ends[i - 1][1] < 15) ends[i][1] = ends[i - 1][1] + 15; ends.forEach(([k, yy]) => { lab += `<text class="cxend" x="${W - padR + 8}" y="${yy + 4}"><tspan fill="${col(k)}">●</tspan> ${esc(label(k).length > 16 ? label(k).slice(0, 15) + '…' : label(k))}</text>`; }); }
+    let lab = ''; if (padR > 16) { ends.sort((a, b) => a[1] - b[1]); for (let i = 1; i < ends.length; i++) if (ends[i][1] - ends[i - 1][1] < 15) ends[i][1] = ends[i - 1][1] + 15; ends.forEach(([k, yy]) => { lab += `<path d="M${W - padR + 6},${yy}h14" stroke="${col(k)}" stroke-width="2.5"${dash(k)}/><text class="cxend" x="${W - padR + 26}" y="${yy + 4}">${esc(label(k).length > 16 ? label(k).slice(0, 15) + '…' : label(k))}</text>`; }); }
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(S.label)}: ${esc(lines.map(l => label(l.k)).join(', '))}">${g}<line class="cxax" x1="${padL}" x2="${W - padR}" y1="${y(0)}" y2="${y(0)}"/>${marks}${lab}<line class="cxx" id="cxx" x1="0" x2="0" y1="${padT}" y2="${padT + ih}" visibility="hidden"/><rect x="${padL}" y="${padT}" width="${iw}" height="${ih}" fill="transparent" id="cxhit"/></svg>`;
     // hover: one tooltip with every series at that period
     const hit = $('cxhit'), xl = $('cxx');
@@ -101,7 +104,7 @@
     hit.addEventListener('mousemove', show); hit.addEventListener('touchstart', show, {passive:true}); hit.addEventListener('touchmove', show, {passive:true});
     hit.addEventListener('mouseleave', () => { tip.hidden = true; xl.setAttribute('visibility', 'hidden'); });
     // legend (direct labels cover narrow layouts' absence)
-    $('cxleg').innerHTML = lines.length > 1 || padR <= 16 ? lines.map(l => `<span><i style="background:${col(l.k)}"></i>${esc(label(l.k))}</span>`).join('') + (st.fc && Hn ? '<span class="cxlf"><i></i>Projection</span>' : '') : (st.fc && Hn ? '<span class="cxlf"><i></i>Projection</span>' : '');
+    $('cxleg').innerHTML = lines.length > 1 || padR <= 16 ? lines.map(l => `<span>${swatch(l.k)}${esc(label(l.k))}</span>`).join('') + (st.fc && Hn ? '<span class="cxlf"><i></i>Projection (lighter)</span>' : '') : (st.fc && Hn ? '<span class="cxlf"><i></i>Projection (lighter)</span>' : '');
     // headline numbers for the first series
     const l0 = lines[0], f0 = fcs[0];
     if (l0) {
@@ -156,7 +159,7 @@
     const S = ser(), opts = Object.keys(S.by);
     $('cxm').value = st.m;
     const regs = D.keys.filter(k => opts.includes(k)), extra = opts.filter(k => !D.keys.includes(k));
-    const chip = k => `<button type="button" class="cxc${st.k.includes(k) ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${st.k.includes(k)}"${st.k.includes(k) ? ` style="--cc:${col(k)}"` : ''}>${st.k.includes(k) ? '<i></i>' : ''}${esc(k === 'UK' ? 'UK' : label(k))}</button>`;
+    const chip = k => `<button type="button" class="cxc${st.k.includes(k) ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${st.k.includes(k)}"${st.k.includes(k) ? ` style="--cc:${col(k)}"` : ''}>${st.k.includes(k) ? swatch(k) : ''}${esc(k === 'UK' ? 'UK' : label(k))}</button>`;
     const exOn = extra.filter(k => st.k.includes(k)), exOff = extra.filter(k => !st.k.includes(k));
     $('cxk').innerHTML = `<div class="cxkg">${regs.map(chip).join('')}${exOn.map(chip).join('')}${exOff.length ? `<select class="cxadd" id="cxadd" aria-label="Add a ${S.id === 'inc' ? 'type or practice area' : 'type'}"><option value="">+ ${S.id === 'inc' ? 'Type or practice area' : 'Type'}\u2026</option>${exOff.map(k => `<option value="${esc(k)}">${esc(label(k))}</option>`).join('')}</select>` : ''}</div><p class="cxhint">Compare up to ${MAXK}.</p>`;
     const ad = $('cxadd'); if (ad) ad.addEventListener('change', () => ad.value && toggleKey(ad.value));
@@ -169,7 +172,7 @@
   function render() { const S = ser(); st.k = st.k.filter(k => S.by[k]); if (!st.k.length) st.k = [S.by.UK ? 'UK' : Object.keys(S.by)[0]]; Object.keys(colorOf).forEach(k => { if (!st.k.includes(k)) delete colorOf[k]; }); st.k.forEach(slotFor); controls(); drawTrend(); drawRegions(); drawPie(); writeHash(); }
   const toggleKey = k => { if (st.k.includes(k)) { if (st.k.length > 1) st.k = st.k.filter(x => x !== k); } else if (st.k.length < MAXK) st.k = [...st.k, k]; else st.k = [...st.k.slice(1), k]; render(); };
 
-  root.addEventListener('click', e => {
+  document.addEventListener('click', e => {
     const c = e.target.closest('.cxc,.cxr'); if (c) { toggleKey(c.dataset.k); return; }
     const s = e.target.closest('[data-set]'); if (s && !s.disabled) { const [k, v] = s.dataset.set.split(':'); st[k] = k === 'fc' ? v === 'true' : v; render(); return; }
     const t = e.target.closest('#cxview'); if (t) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', String(on)); t.textContent = on ? 'Show chart' : 'Show table'; $('cxtbl').hidden = !on; $('cxtrend').hidden = on; }

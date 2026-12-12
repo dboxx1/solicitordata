@@ -1737,13 +1737,6 @@ function chartsPage() {
   const body = `<main class="hp bpg">${dhead({kicker:'Dashboard', h1:'UK legal market trends', lede:`Chart and compare ${NAME}’s monthly records with the regulator’s and Land Registry’s: new law firms, takeovers, borrowing, solicitor numbers and home sales, for the UK and each region, with a trend projection. Every view can be shared and downloaded.`})}
 <div class="wrap"><div class="cx cxload" id="cx">
 <section class="card cxmain"><header class="cxh"><h2 id="cxtitle" style="font-size:16px">Loading…</h2><span class="cxhb"><button type="button" class="chip" id="cxview" aria-pressed="false">Show table</button><a class="chip" id="cxcsv" href="#" download>Download CSV</a></span></header>
-<div class="cxctl"><label class="cxf"><span>Measure</span><select id="cxm"></select></label>
-<div class="cxf"><span>Period</span>${seg('range', [['1y', '1Y'], ['3y', '3Y'], ['5y', '5Y'], ['10y', '10Y'], ['all', 'All']])}</div>
-<div class="cxf"><span>Group by</span>${seg('per', [['m', 'Month'], ['q', 'Quarter'], ['y', 'Year']])}</div>
-<div class="cxf"><span>Show</span>${seg('mode', [['v', 'Values'], ['pc', 'Per 100k people'], ['idx', 'Index']])}</div>
-<div class="cxf"><span>Chart</span>${seg('type', [['line', 'Line'], ['bar', 'Bars']])}</div>
-<div class="cxf"><span>Projection</span>${seg('fc', [['true', 'On'], ['false', 'Off']])}</div></div>
-<div class="cxkeys" id="cxk"></div>
 <div class="cxleg" id="cxleg"></div>
 <div class="cxplot"><div id="cxtrend" class="cxtrend"></div><div class="cxtip" id="cxtip" role="status" hidden></div><div id="cxtbl" class="tblw cxtbl" hidden></div></div>
 <div class="cxkpis" id="cxkpi"></div>
@@ -1754,7 +1747,15 @@ function chartsPage() {
 </div>
 <noscript><p class="card" style="padding:16px">This dashboard needs JavaScript. The same figures are on the <a href="${L('research/')}">research page</a> and in our <a href="${L('data/')}">datasets</a>.</p></noscript>
 </div></div></main>`;
-  const side = ['Dashboard', sideList(L, p, 'Dashboards', [['charts/', 'Trends and forecasts'], ['insights/', 'Market overview'], ['regions/', 'Regions'], ['index/', 'Market Monitor'], ['research/', 'Market research'], ['rankings/', 'Rankings']])];
+  const op = h => h.replace('<details class="sacc">', '<details class="sacc" open>');
+  const ctl = `<div class="xf xfs cxside">
+<label class="cxf"><span>Measure</span><select id="cxm"></select></label>
+<div class="cxf"><span>Period</span>${seg('range', [['1y', '1Y'], ['3y', '3Y'], ['5y', '5Y'], ['10y', '10Y'], ['all', 'All']])}</div>
+<div class="cxf"><span>Group by</span>${seg('per', [['m', 'Month'], ['q', 'Quarter'], ['y', 'Year']])}</div>
+<div class="cxf"><span>Show</span>${seg('mode', [['v', 'Values'], ['pc', 'Per 100k'], ['idx', 'Index']])}</div>
+<div class="cxf"><span>Chart</span>${seg('type', [['line', 'Line'], ['bar', 'Bars']])}</div>
+<div class="cxf"><span>Projection</span>${seg('fc', [['true', 'On'], ['false', 'Off']])}</div></div>`;
+  const side = ['Chart', op(acc('chart', 'Chart settings', ctl)) + op(acc('pin', 'Compare', `<div class="xf xfs cxside"><div class="cxkeys" id="cxk"></div></div>`)) + acc('grid', 'Dashboards', `<nav class="cxnav">${[['charts/', 'Trends and forecasts'], ['insights/', 'Market overview'], ['regions/', 'Regions'], ['index/', 'Market Monitor'], ['research/', 'Market research'], ['rankings/', 'Rankings']].map(([u, t]) => `<a href="${L(u)}"${u === p ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`)];
   return page({dash:true, side, p, depth, title:'UK legal market trends dashboard: charts, comparisons and forecasts', desc:'Interactive charts of new UK law firms, takeovers, borrowing, solicitor numbers and home sales by region, with trend projections, table view and CSV download.', active:'insights', body, crumbs:[['Trends dashboard']],
     scripts:`<script>window.CHARTS={data:'${L('assets/series.json')}'}</script><script src="${L('assets/charts.js')}" defer></script>`});
 }
