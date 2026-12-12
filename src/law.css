@@ -715,7 +715,7 @@
 @media(max-width:640px){.bcb .crumbs li:not(:last-child){display:none}.bcb .crumbs li:last-child::before{display:none}}
 /* homepage: the logo and one way in */
 .gtop.ghome{justify-content:space-between}
-.gtop.ghome .gcta{display:inline-flex!important;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:8px;background:#fff;color:#111113;font:600 14px Inter,sans-serif;text-decoration:none;flex:none}
-.gtop.ghome .gcta:hover{background:#e4e4e7}
+.gtop.ghome .gcta{display:inline-flex!important;align-items:center;gap:6px;height:auto;padding:0;border-radius:0;background:none;color:#d4d4d8;font:500 14px Inter,sans-serif;text-decoration:none;flex:none}
+.gtop.ghome .gcta:hover{background:none;color:#fff;text-decoration:underline;text-underline-offset:4px}
 .gtop.ghome .gbrand{display:flex}
 .gtop.ghome .gbrand{width:auto;min-width:0}
