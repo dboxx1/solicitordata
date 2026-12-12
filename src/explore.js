@@ -97,7 +97,7 @@
   // ---------- run ----------
   const run = (keep = false) => {
     V = D.filter(pass); if (!keep) pg = 1;
-    countEl.textContent = gb(V.length); ofEl.textContent = `of ${gb(C.total)} ${ds === 'prices' ? 'firms · ' + gb(D.filter(r => r[P]).length) + ' publish prices' : 'firms'}`;
+    countEl.textContent = gb(V.length); const ap = $('xapply'); if (ap) ap.textContent = `Show ${gb(V.length)} ${V.length === 1 ? 'firm' : 'firms'}`; ofEl.textContent = `of ${gb(C.total)} ${ds === 'prices' ? 'firms · ' + gb(D.filter(r => r[P]).length) + ' publish prices' : 'firms'}`;
     draw(); save(); savedChips();
   };
   const qs = () => {
@@ -147,7 +147,7 @@
     clearTimeout(tm); tm = setTimeout(run, el.type === 'search' || el.type === 'number' ? 250 : 0); });
   $('xreset').addEventListener('click', () => { F = BLANK(); sync(); run(); });
   if (dsSel) dsSel.addEventListener('change', () => { ds = dsSel.value; sortK = 'rank'; run(); });
-  document.querySelector('.xviews').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; view = b.dataset.v; draw(); save(); });
+  document.querySelector('.xviews').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; view = b.dataset.v; draw(); save(); if (window.sdFilters && matchMedia('(max-width:980px)').matches) sdFilters(false); });
   body.addEventListener('click', e => {
     const s = e.target.closest('[data-sort]'); if (s) { const k = s.dataset.sort; if (sortK === k) sortD = -sortD; else { sortK = k; sortD = ['emp', 'net', 'sc'].includes(k) ? -1 : 1; } pg = 1; draw(); save(); return; }
     const p = e.target.closest('[data-pg]'); if (p && !p.disabled) { pg = +p.dataset.pg; draw(); $('xbody').scrollIntoView({block: 'start', behavior: 'smooth'}); return; }

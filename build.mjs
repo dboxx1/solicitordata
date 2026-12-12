@@ -351,7 +351,7 @@ function directory() {
   const body = `<main class="hp bpg">${dhead({h1:'Every UK law firm on Companies House', lede:`${gb(LIVE.length)} law firms on the register: companies that list their business as solicitors, firms with \u201Csolicitors\u201D in their name, and LLPs whose names say law or legal. Search by name, company number, town, postcode or owner.`, stats:[[gb(LIVE.length), 'Law firms'], [gb(llp), 'LLPs'], [gb(TOWN_LIST.length), 'Towns'], [n(f => f.sc === 6), 'Pass all 6 checks']]})}
 <div class="wrap xp xp1">
 <section class="panel xres dirp" id="register" aria-label="Directory">
-<div class="tb"><button type="button" class="fbtn xfb" id="dfb" aria-controls="side" data-sidef>Filters<b id="fcount" hidden></b></button><span class="cnt" id="cnt">${gb(LIVE.length)} firms</span><div class="chipsx" id="chips"></div><div class="tbc"><label class="tsel"><span class="tl">Sort</span> <select id="fs"><option value="rank:1">Biggest first</option><option value="name:1">A to Z</option><option value="t:1">Oldest first</option><option value="t:-1">Newest first</option><option value="sc:-1">Most checks passed</option><option value="town:1">Town</option></select></label></div></div>
+<div class="tb"><span class="cnt" id="cnt">${gb(LIVE.length)} firms</span><div class="chipsx" id="chips"></div><div class="tbc"><label class="tsel"><span class="tl">Sort</span> <select id="fs"><option value="rank:1">Biggest first</option><option value="name:1">A to Z</option><option value="t:1">Oldest first</option><option value="t:-1">Newest first</option><option value="sc:-1">Most checks passed</option><option value="town:1">Town</option></select></label></div></div>
 <table class="dt lawd"><thead><tr><th class="c-b" scope="col">Firm</th><th class="c-rg" scope="col">Town</th><th class="c-yr" scope="col">Founded</th><th class="c-sz" scope="col">Accounts</th><th class="c-ck" scope="col">Checks</th><th class="c-st" scope="col">Status</th></tr></thead>
 <tbody id="rows"><tr><td colspan="6" class="ld">Loading ${gb(LIVE.length)} firms\u2026</td></tr></tbody></table>
 <div class="pf"><span id="showing"></span><div class="pager" id="pager"></div><a href="${L('solicitors-in/')}">Law firms by town \u2192</a></div>
@@ -1163,6 +1163,7 @@ function explorerPage() {
   const opt = (v, l) => `<option value="${v}">${esc(l)}</option>`;
   const ck = (f, v, l) => `<label class="xo"><input type="checkbox" data-f="${f}" value="${v}"><span>${esc(l)}</span></label>`;
   const side = `<div class="xf xfs" id="xf" role="search" aria-label="Filters">
+<div class="xl xvl"><span>View</span><div class="xviews" role="tablist" aria-label="View"><button type="button" role="tab" data-v="table" aria-selected="true">Table</button><button type="button" role="tab" data-v="chart" aria-selected="false">Chart</button><button type="button" role="tab" data-v="compare" aria-selected="false">Compare <span id="xcn"></span></button></div></div>
 <label class="xl">Geography<select data-f="rg">${opt('', 'All United Kingdom')}${REG_ON.map(r => opt(REGIONS.indexOf(r), r)).join('')}</select></label>
 <fieldset class="xg"><legend>Firm status</legend>${ck('st', 'ok', 'Active, filings on time')}${ck('st', 'od', 'Filings overdue')}${ck('st', 'so', 'Strike-off proposed')}</fieldset>
 <fieldset class="xg"><legend>Type</legend>${ck('ty', 'C', 'Limited company')}${ck('ty', 'L', 'LLP')}</fieldset>
@@ -1179,8 +1180,7 @@ function explorerPage() {
   const body = `<main class="hp bpg">${dhead({kicker:'Directory \u00B7 Advanced search', h1:'Data Explorer', lede:`Build your own dataset from ${gb(LIVE.length)} UK law firms: filter, then view as a table or chart, compare firms side by side, save the search or download it as CSV.`, tools:`<div class="dtools"><label class="dsel"><span>Dataset</span><select id="xds" aria-label="Dataset">${opt('firms', 'Law firms')}${opt('prices', 'Published prices')}</select></label><span class="dsnap">Updated ${esc(UPD)}</span></div>`})}
 <div class="wrap xp xp1">
 <section class="xres" aria-label="Results">
-<div class="xbar"><button type="button" class="fbtn xfb" id="xfb" aria-controls="side" data-sidef>Filters</button><p class="xcount"><b id="xcount">\u2026</b> <span id="xof">of ${gb(LIVE.length)} firms</span></p>
-<div class="xviews" role="tablist" aria-label="View"><button type="button" role="tab" data-v="table" aria-selected="true">Table</button><button type="button" role="tab" data-v="chart" aria-selected="false">Chart</button><button type="button" role="tab" data-v="compare" aria-selected="false">Compare <span id="xcn"></span></button></div>
+<div class="xbar"><p class="xcount"><b id="xcount">\u2026</b> <span id="xof">of ${gb(LIVE.length)} firms</span></p>
 <div class="xact"><button type="button" id="xsave">Save search</button><button type="button" id="xcsv" class="xpri">Download CSV</button></div></div>
 <div class="xsaved" id="xsaved" hidden></div>
 <div id="xbody" class="xbody"><p class="dload">Loading ${gb(LIVE.length)} firms\u2026</p></div>
