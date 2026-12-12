@@ -691,3 +691,15 @@
 /* firm pages: sections after the checks run the full width under the two columns */
 .dsh .pgc>main>.wrap>.pfull{margin:0!important;background:none!important;box-shadow:none!important;display:flex;flex-direction:column;gap:var(--sep)}
 .dsh .pgc .pfull>*{margin:0!important}
+/* date range presets and date inputs in the sidebar */
+.dsh>.aside .trf .prs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.dsh>.aside .trf .prs button{font:500 12.5px Inter,sans-serif;color:#d4d4d8;background:#1c1c20;border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:6px 11px;cursor:pointer}
+.dsh>.aside .trf .prs button:hover{color:#fff;border-color:rgba(255,255,255,.25)}
+.dsh>.aside .trf .prs button[aria-pressed=true]{background:#fff;color:#111113;border-color:#fff}
+.dsh>.aside .trf input[type=date]{height:38px;width:100%;min-width:0;background:#1c1c20;border:1px solid rgba(255,255,255,.1);border-radius:var(--r);color:#f4f4f5;font:400 13px Inter,sans-serif;padding:0 8px;color-scheme:dark}
+.dsh>.aside .trf .xr2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dsh>.aside .trf .xr2 .xl{display:flex;flex-direction:column;gap:6px;margin:0}
+.dsh>.aside .trf .xo{display:flex;align-items:center;gap:8px;padding:4px 0}
+#tchart .yc .ycp{height:220px}
+.rke{padding:0 var(--s);font-size:14px}.ic[hidden]{display:none!important}
+.rk li[hidden],.rke[hidden]{display:none!important}
