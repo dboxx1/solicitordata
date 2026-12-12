@@ -358,11 +358,9 @@ ${MODE === 'preview' ? `<meta name="claude:search" content="${esc((NAME + ': ' +
 </head>
 ${site ? `<body class="site">
 <a class="skip" href="#content">Skip to content</a>
-${gtop(L, p)}
-${subnav(L, p)}
+<header class="gtop ghome" id="gtop"><a class="gbrand" href="${L('')}" aria-label="${NAME} home"><b>${NAME}</b><small>Intelligence</small></a><a class="gcta" href="${L('insights/')}">Open dashboard <span aria-hidden="true">\u2192</span></a></header>
 <main id="content">${body}</main>
 ${footer(L, false)}
-${navDrawer(L, p)}
 <div class="scrim" id="scrim" hidden></div>` : `<body class="app${app ? '' : ' shell'}">
 ${app ? body : shell(L, active, p, body, crumbs, dash, side)}`}
 <script>{const r=document.documentElement,B=[...document.querySelectorAll('.mode')];if(B.length){const lab=()=>B.forEach(b=>b.setAttribute('aria-label',r.dataset.mode==='dark'?'Switch to light mode':'Switch to dark mode'));lab();B.forEach(b=>b.addEventListener('click',()=>{r.dataset.mode=r.dataset.mode==='dark'?'light':'dark';lab();try{localStorage.setItem('sd-mode',r.dataset.mode)}catch(e){}}))}}</script>
