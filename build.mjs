@@ -272,11 +272,11 @@ const gtop = (L, p, lab) => { const [cur] = secOf(p); const claim = /^(directory
   return `<header class="gtop" id="gtop">
 <button type="button" class="gbtn gmenu" data-open="navd" aria-controls="navd" aria-expanded="false" aria-label="Menu">${BURGER}</button>
 <a class="gbrand" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><b>${NAME}</b><small>Intelligence</small></a>
-<nav class="gnav" aria-label="Sections">${SECTIONS.map(([s, subs]) => `<div class="gni"><a href="${L(subs[0][0])}"${s === cur ? ' aria-current="true"' : ''}>${s}</a><div class="gdd">${subLinks(L, p, subs)}</div></div>`).join('')}</nav>
+<nav class="gnav" aria-label="Sections">${SECTIONS.map(([s, subs], i) => `<a href="${L(subs[0][0])}" data-sec aria-controls="sb${i}" aria-expanded="${s === cur}"${s === cur ? ' class="on" aria-current="true"' : ''}>${s}</a>`).join('')}</nav>
 <form class="gsearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="tq">Search law firms</label><input id="tq" name="q" type="search" placeholder="Search firms, numbers, towns or postcodes" autocomplete="off"></form>
 ${lab ? `<button type="button" class="gbtn gctl" data-open="side" aria-controls="side" aria-expanded="false">${esc(lab)}</button>` : ''}${MODEBTN}
 ${claim ? `<a class="gcta" href="mailto:${EMAIL}?subject=Claim%20a%20listing">Claim your firm</a>` : `<a class="gcta" href="${L('api/')}">Get the data</a>`}</header>`; };
-const subnav = (L, p) => { const [s, subs] = secOf(p); return `<nav class="ssub" aria-label="${s}">${subLinks(L, p, subs)}</nav>`; };
+const subnav = (L, p) => { const [cur] = secOf(p); return `<div class="ssubw">${SECTIONS.map(([s, subs], i) => `<nav class="ssub" id="sb${i}" aria-label="${s}"${s === cur ? '' : ' hidden'}>${subLinks(L, p, subs)}</nav>`).join('')}</div>`; };
 const navDrawer = (L, p) => `<div class="navd" id="navd" aria-label="Menu"><div class="ah"><a class="sdmark" href="${L('insights/')}"><span>${NAME}<small>Intelligence</small></span></a><button type="button" class="sclose" data-close aria-label="Close menu">×</button></div>
 <a class="dback" href="${L('')}"><span aria-hidden="true">‹</span> Home</a>
 ${SECTIONS.map(([s, subs]) => `<nav class="slist" aria-label="${s}"><div class="sgh">${s}</div>${subLinks(L, p, subs)}</nav>`).join('')}
@@ -293,10 +293,10 @@ const SIDE_DATA = (L, p) => ['Datasets', sideList(L, p, 'Datasets', [['data/', '
 const shell = (L, active, p, body, crumbs, dash, side = '') => { const lab = side ? (Array.isArray(side) ? side[0] : 'Filters') : '';
   return `<a class="skip" href="#content">Skip to content</a>
 ${gtop(L, p, lab)}
+${subnav(L, p)}
 <div class="appx dsh${side ? '' : ' noside'}">
 ${side ? sidePanel(side) : ''}
 <div class="amain">
-${subnav(L, p)}
 <div class="pgc" id="content">
 ${/<main[\s>]/.test(body) ? body : `<main>${body}</main>`}
 ${footer(L, true)}
@@ -308,6 +308,7 @@ const hide=()=>{if(!cur)return;cur.classList.remove('open');ex(cur,false);k.hidd
 const show=(el,b)=>{if(!el)return;if(cur)hide();cur=el;from=b||null;el.classList.add('open');ex(el,true);k.hidden=false;document.body.style.overflow='hidden';const c=el.querySelector('[data-close]');if(c)c.focus()};
 window.sdFilters=v=>v?show($('side')):hide();
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){show($(o.dataset.open),o);return}if(e.target.closest('[data-close]')||e.target===k)hide()});
+const T=[...document.querySelectorAll('.gnav [data-sec]')];T.forEach(t=>t.addEventListener('click',e=>{const b=$(t.getAttribute('aria-controls'));if(!b||!b.hidden)return;e.preventDefault();T.forEach(x=>{const on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-expanded',on);$(x.getAttribute('aria-controls')).hidden=!on})}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});matchMedia('(min-width:981px)').addEventListener('change',e=>{if(e.matches)hide()})}</script>`;
 const page = ({p, depth, title, desc, active, body, ld = [], scripts = '', type = 'website', robots = '', app = false, site = false, crumbs = null, main = null, dash = false, side = ''}) => {
   const L = linker(depth), canon = SITE + '/' + p;
