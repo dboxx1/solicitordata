@@ -251,13 +251,7 @@ const nav = (L, active) => `<header class="nav"><div class="wrap">
 ${MENU.map(([u, , , , l]) => `<a href="${L(u)}">${esc(l)} <span aria-hidden="true">\u203A</span></a>`).join('')}<a href="${L('about/')}">About the data <span aria-hidden="true">\u203A</span></a>
 <p class="nh">Biggest towns</p><div class="cats">${TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).slice(0, 8).map(([t]) => `<a href="${L(townPath(t))}">Solicitors in ${esc(t)} <span aria-hidden="true">\u203A</span></a>`).join('')}</div>
 </div></nav></header>`;
-const footer = (L, shell) => `${shell ? '' : `<footer class="foot2"><div class="wrap">
-<div><p class="nh">Directory</p><ul><li><a href="${L('directory/')}">All law firms</a></li>${Object.keys(NAT).map(n => `<li><a href="${L('directory/?nat=' + NAT[n])}">${esc(n)}</a></li>`).join('')}</ul></div>
-<div><p class="nh">Biggest towns</p><ul>${TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).slice(0, 8).map(([t]) => `<li><a href="${L(townPath(t))}">Solicitors in ${esc(t)}</a></li>`).join('')}</ul></div>
-<div><p class="nh">Biggest firms</p><ul>${RANKED.filter(hasPage).slice(0, 8).map(f => `<li><a href="${L(firmPath(f))}">${esc(f.nm)}</a></li>`).join('')}</ul></div>
-<div><p class="nh">Intelligence</p><ul>${MENU.filter(m => m[1] !== 'dir').map(([u, , , , l]) => `<li><a href="${L(u)}">${esc(l)}</a></li>`).join('')}<li><a href="${L('about/')}">About the data</a></li><li><a href="${L('about/#checks')}">How the checks work</a></li><li><a href="mailto:${EMAIL}?subject=Claim%20a%20listing">Claim a listing</a></li></ul></div>
-</div></footer>`}
-<div class="foot"><div class="wrap">${shell ? '' : MODEBTN}<span>${NAME}, the UK law firm directory. Company data from the Companies House register (${esc(SYNC)} snapshot). Contains public sector information licensed under the Open Government Licence v3.0. Not legal advice, and not a register of regulated firms.</span></div></div>`;
+const footer = () => `<footer class="foot"><div class="wrap"><span>\u00A9 ${NOW.getUTCFullYear()} ${NAME}. Company data from Companies House, licensed under the Open Government Licence v3.0. Facts only: not legal advice, and not a register of regulated firms.</span></div></footer>`;
 const ORG_ID = SITE + '/#org', WEB_ID = SITE + '/#website';
 const graphLD = ({canon, title, desc, main, crumbs}) => ld => {
   const nodes = ld.map(({['@context']: _, ...n}) => n);
@@ -290,7 +284,6 @@ const dashSide = (L, p) => {
 <nav class="sgrp dg" aria-label="Research tools"><div class="sgh">Research tools</div>${a('data/', 'Datasets', String(DATASETS.length), 'db')}${a('api/', 'API & MCP', null, 'code')}${a('about/', 'About the data', null, 'info')}</nav>
 <div class="dsoon"><div class="sgh">Coming soon</div><span>Ask SolicitorData AI</span><span>Regulatory data</span><span>Saved research and alerts</span></div>`;
 };
-const CLAIM = `<a class="sad" href="mailto:${EMAIL}?subject=Claim%20a%20listing"><small>For firms</small><b>Claim your listing</b>Add your website, logo and practice areas, or tell us if something is wrong.<span>Email us \u2192</span></a>`;
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 2.5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.7a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"/><path d="M15.4 17.3l1.9-1.9 4.3 4.3a1.35 1.35 0 0 1-1.9 1.9z"/></svg>';
 // ---------- app shell: sections along the top, the page's own controls down the side ----------
 const SECTIONS = [
@@ -494,7 +487,6 @@ function home() {
     card('Towns', 'Where law firms are based', 'Registered offices by post town.', `<ul class="bars">${towns.map(([t, l]) => `<li>${TOWN_PAGED.has(t) ? `<a href="${L(townPath(t))}">${esc(t)}</a>` : `<span>${esc(t)}</span>`}<span class="bar"><i style="width:${(l.length / towns[0][1].length * 100).toFixed(1)}%"></i></span><b>${gb(l.length)}</b></li>`).join('')}</ul>`, [L('solicitors-in/'), 'All towns']),
     card('LLPs', 'Biggest LLPs', 'Limited liability partnerships, the usual structure for larger firms.', ul(llps.map((f, i) => li(f, i, esc(f.town))).join('')), [L('directory/?ty=L'), 'All LLPs']),
     card('Nations', 'Across the UK', 'Law firms by nation of the registered office.', `<ul class="bars">${nats.map(([r, c]) => `<li><a href="${L('directory/?nat=' + NAT[r])}">${esc(r)}</a><span class="bar"><i style="width:${(c / natMax * 100).toFixed(1)}%"></i></span><b>${gb(c)}</b></li>`).join('')}</ul>`, null),
-    `<a class="mc sp" href="mailto:${EMAIL}?subject=Claim%20a%20listing"><span class="k">For firms</span><h2>Claim your listing</h2><p>Add your website, practice areas and logo to your ${NAME} page, or tell us if something on it is wrong.</p><span class="more">Email us \u2192</span></a>`,
   ];
   const cols = [[], [], []]; cards.forEach((c, i) => cols[i % 3].push(c.replace(/^<(article|a) class="mc/, `<$1 style="order:${i}" class="mc`)));
   const tiles = RANKED.slice(0, 320).map((f, i) => `<span${f.accR >= 4 ? ' class="on"' : ''}${i % 23 === 7 ? ' data-p' : ''}>${esc(mono(f))}</span>`).join('');
@@ -526,7 +518,6 @@ ${stBar}
 <p class="mute">Companies House doesn\u2019t say whether a firm is authorised to practise. Before you instruct a firm, check it on <a href="${REG.England[1]}" rel="noopener">the SRA register</a> in England and Wales, <a href="${REG.Scotland[1]}" rel="noopener">the Law Society of Scotland</a> or <a href="${REG['Northern Ireland'][1]}" rel="noopener">the Law Society of Northern Ireland</a>. Sole practitioners and traditional partnerships aren\u2019t on Companies House, so they aren\u2019t here yet.</p>
 <p class="mute" style="margin-top:18px;font-size:14px">No firm pays to be listed. Nothing here is legal advice. <a href="${L('about/')}">How the data works</a></p>
 </div>
-<div class="suggest"><h3>Is this your firm?</h3><p class="mute" style="margin:0">Claim your listing to add your website, practice areas and logo, or tell us if something is wrong.</p><a class="btn" href="mailto:${EMAIL}?subject=Claim%20a%20listing">Email ${EMAIL}</a></div>
 </div></section>`;
   const ld = [{'@context':'https://schema.org', '@type':'WebSite', description:'Directory of UK law firms built from the Companies House register.', potentialAction:{'@type':'SearchAction', target:{'@type':'EntryPoint', urlTemplate:SITE + '/directory/?q={search_term_string}'}, 'query-input':'required name=search_term_string'}}];
   return page({p:'', depth, site:true, title:`${NAME}: every UK law firm, checked against Companies House`, desc:`${gb(LIVE.length)} UK law firms and solicitors from Companies House: who owns them, how long they\u2019ve traded, whether filings are on time, and six checks for each.`, active:'home', body, ld, scripts:`<script src="${L('assets/home.js')}"></script>`});
@@ -850,7 +841,6 @@ function firmPage(f) {
     `<section class="card"><header><h2 style="font-size:16px">Before you instruct a firm</h2></header><ul class="tips"><li>Check it on <a href="${reg[1]}" rel="noopener">${esc(reg[2])}</a>.</li><li>Ask for its costs in writing and who will handle your matter.</li><li>If something goes wrong, complain to the firm first. In England and Wales you can then go to the <a href="https://www.legalombudsman.org.uk/" rel="noopener">Legal Ombudsman</a>.</li></ul></section>`,
     sameAddr.length ? `<section class="card"><header><h2 style="font-size:16px">Same address</h2></header><p>Other firms registered at this office:</p><div class="chips" style="padding-top:0">${sameAddr.map(x => firmHref(x, L) ? `<a class="chip" href="${firmHref(x, L)}">${esc(x.nm)}</a>` : `<span class="chip">${esc(x.nm)}</span>`).join('')}</div></section>` : '',
     f.town && TOWN_PAGED.has(f.town) ? `<section class="card"><header><h2 style="font-size:16px">Solicitors in ${esc(f.town)}</h2></header><p>${gb(TOWNS[f.town].length)} law firms have a registered office in ${esc(f.town)}. <a href="${L(townPath(f.town))}">See them all</a></p></section>` : '',
-    `<section class="card"><header><h2 style="font-size:16px">Is this your firm?</h2></header><p>Claim this listing to add your website, practice areas and logo, or tell us if something is wrong. <a href="mailto:${EMAIL}?subject=${encodeURIComponent('Claim listing: ' + f.nm + ' (' + f.n + ')')}">Email ${EMAIL}</a></p></section>`,
   ].join('');
   const rel = nearby(f);
   const pl = RANKED.filter(hasPage), i = pl.indexOf(f), pv = pl[(i - 1 + pl.length) % pl.length], nx = pl[(i + 1) % pl.length];
