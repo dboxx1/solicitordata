@@ -8,7 +8,7 @@
   const nice = d => `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
   const href = k => !k ? '' : k[0] === '#' ? D.link[2] + k.slice(1) : D.link[0] + k + D.link[1];
   const KPIS = C.kpis || [['New firms', ['n']], ['New owners', ['o', 'c']], ['Gained a company owner', ['c']], ['Renamed', ['r']]];
-  const WHAT = {n:(x) => `New ${x === 'L' ? 'LLP' : 'law firm'} incorporated`, o:() => 'New owner named (a person)', c:x => `Company owner: ${x}`, x:x => x ? `Owner left: ${x}` : 'An owner left', r:x => `Renamed (was ${x})`, w:x => `Website found: ${x}`, p:() => 'Prices found on its website'};
+  const WHAT = {n:(x) => `New ${x === 'L' ? 'LLP' : 'law firm'} incorporated`, o:() => 'New owner named (a person)', c:x => `Company owner: ${x}`, x:x => x ? `Owner left: ${x}` : 'An owner left', r:x => `Renamed (was ${x})`, w:x => `Website found: ${x}`, p:() => 'Prices found on its website', g:x => x ? `New charge, held by ${x}` : 'New charge registered', q:() => 'Charge satisfied'};
   const from = $('tfrom'), to = $('tto'), rg = $('trg'), boxes = [...document.querySelectorAll('[data-t]')], pres = [...document.querySelectorAll('[data-pr]')];
   let D = null, pre = 365, shown = 50;
   const setPre = d => { pre = d; pres.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pr === d))); to.value = D.today; from.value = d ? iso(ms(D.today) - (d - 1) * DAY) : D.from; };
@@ -24,7 +24,7 @@
     const cur = D.ev.filter(e => e[0] >= a && e[0] <= b && inR(e)), prev = cmp ? D.ev.filter(e => e[0] >= pa && e[0] <= pb && inR(e)) : [];
     const place = R === '' ? 'All of the UK' : D.regions[+R];
     $('tline').textContent = `${pre ? pres.find(x => +x.dataset.pr === pre)?.textContent === 'All' ? 'Since ' + a.slice(0, 4) : 'Last ' + pres.find(x => +x.dataset.pr === pre).textContent : nice(a) + ' to ' + nice(b)} · ${place}`;
-    const val = (l, ks, mode) => { const own = {}; for (const e of l) if (ks.includes(e[1])) (own[e[3]] ||= new Set()).add(e[2]);
+    const val = (l, ks, mode) => { const own = {}; for (const e of l) if (ks.includes(e[1]) && e[3]) (own[e[3]] ||= new Set()).add(e[2]);
       return mode === 'buyers' ? Object.keys(own).length : mode === 'repeat' ? Object.values(own).filter(s => s.size >= 2).length : l.filter(e => ks.includes(e[1])).length; };
     $('tk').innerHTML = KPIS.map(([l, ks, mode, fixed, fsub]) => { if (!ks) return `<div class="kpi"><dt>${esc(l)}</dt><dd>${esc(fixed)}</dd>${fsub ? `<span class="ks">${esc(fsub)}</span>` : ''}</div>`;
       const n = val(cur, ks, mode), m = val(prev, ks, mode);
@@ -40,9 +40,9 @@
     $('tcv').innerHTML = `<figure class="yc"><div class="ycp" role="img" aria-label="Changes by ${u}: ${keys.map((k, i) => lab(k, u) + ' ' + vals[i]).join(', ')}"><div class="ygr">${[top, top * 2 / 3, top / 3, 0].map(t => `<span>${gb(t)}</span>`).join('')}</div><div class="ycols">${keys.map((k, i) => `<div class="ycol${partial && i === keys.length - 1 ? ' now' : ''}" tabindex="0" data-tip="<b>${gb(vals[i])}</b> ${u === 'week' ? 'week of ' : ''}${esc(lab(k, u))}${partial && i === keys.length - 1 ? ' (to date)' : ''}"><i style="height:${(vals[i] / top * 100).toFixed(1)}%"></i><span>${i % every === 0 ? esc(lab(k, u)) : ''}</span></div>`).join('')}</div></div></figure>`;
     $('tcs').textContent = `${gb(sel.length)} ${C.unit || 'changes'} from ${nice(a)} to ${nice(b)}${R === '' ? '' : ' in ' + place}.`;
     const tb = $('tbuy');
-    if (tb) { const own = {}; for (const e of sel) if (e[1] === 'c') (own[e[3]] ||= new Map()).set(e[2], e);
+    if (tb) { const own = {}; const who = C.who || 'c', wu = C.whoUnit || ['firm', 'firms']; for (const e of sel) if (e[1] === who && e[3]) (own[e[3]] ||= new Map()).set(e[2], e);
       const top = Object.entries(own).sort((x, z) => z[1].size - x[1].size || x[0].localeCompare(z[0])).slice(0, 10);
-      tb.innerHTML = top.length ? `<ol class="rk">${top.map(([nm, fs], i) => { const l = [...fs.keys()].map(k => D.firms[k][0]); return `<li><span class="rn">${i + 1}</span><span class="mvt"><span class="nm">${esc(nm)}</span><small>${esc(l.slice(0, 2).join(', '))}${l.length > 2 ? ` and ${l.length - 2} more` : ''}</small></span><span class="rv">${gb(fs.size)} ${fs.size === 1 ? 'firm' : 'firms'}</span></li>`; }).join('')}</ol>` : '<p class="mute" style="padding:0 var(--s)">No deals in this range.</p>'; }
+      tb.innerHTML = top.length ? `<ol class="rk">${top.map(([nm, fs], i) => { const l = [...fs.keys()].map(k => D.firms[k][0]); return `<li><span class="rn">${i + 1}</span><span class="mvt"><span class="nm">${esc(nm)}</span><small>${esc(l.slice(0, 2).join(', '))}${l.length > 2 ? ` and ${l.length - 2} more` : ''}</small></span><span class="rv">${gb(fs.size)} ${fs.size === 1 ? wu[0] : wu[1]}</span></li>`; }).join('')}</ol>` : `<p class="mute" style="padding:0 var(--s)">${esc(C.none || 'No deals in this range.')}</p>`; }
     // the list
     if (!keepShown) shown = 50;
     $('tln').textContent = `${gb(sel.length)} ${sel.length === 1 ? (C.one || 'change') : (C.unit || 'changes')}, newest first`;

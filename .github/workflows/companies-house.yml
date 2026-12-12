@@ -22,7 +22,7 @@ concurrency:
 jobs:
   pull:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,6 +37,11 @@ jobs:
       - name: New accounts filed since the last run
         continue-on-error: true
         run: node tools/accounts-pull.mjs --daily
+      - name: Registers of charges (secured borrowing), needs the CH_API_KEY secret
+        continue-on-error: true
+        run: node tools/charges-pull.mjs
+        env:
+          CH_API_KEY: ${{ secrets.CH_API_KEY }}
       - name: This month's figures for the UK Legal Market Index
         continue-on-error: true
         run: node build.mjs --snapshot

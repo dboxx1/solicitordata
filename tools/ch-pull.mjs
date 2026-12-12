@@ -6,6 +6,7 @@
 //   - it is an LLP (LLPs cannot file SIC codes) whose name says LAW, LAWYERS, LEGAL or SOLICITOR(S).
 // Owners: the "People with significant control" snapshot, cut down to those firms, current and ceased (for history).
 //   Kept: kind, name, nature of control, date notified, date ceased. Not kept: dates of birth, nationality, addresses.
+// Charges: how many secured charges each firm has registered, outstanding and satisfied (details: tools/charges-pull.mjs).
 // Changes: each pull is compared with the last one and the differences are added to data/events.json.
 //
 // Writes data/firms.json, data/psc.json and data/source.json.
@@ -106,6 +107,8 @@ async function companies(file) {
       acc: { cat: clean(r['Accounts.AccountCategory']) || null, last: iso(clean(r['Accounts.LastMadeUpDate'])), due: iso(clean(r['Accounts.NextDueDate'])) },
       cs: { last: iso(clean(r.ConfStmtLastMadeUpDate)), due: iso(clean(r.ConfStmtNextDueDate)) },
       charges: +clean(r['Mortgages.NumMortOutstanding']) || 0,
+      chT: +clean(r['Mortgages.NumMortCharges']) || 0,
+      chS: (+clean(r['Mortgages.NumMortSatisfied']) || 0) + (+clean(r['Mortgages.NumMortPartSatisfied']) || 0),
       ...(prev.length ? { prev } : {}),
     });
   }
@@ -157,6 +160,9 @@ function diffFirms(prev, next) {
     if (o.acc.last !== f.acc.last && f.acc.last) ev(n, 'accounts', o.acc.last, f.acc.last);
     if (o.acc.cat !== f.acc.cat && f.acc.cat && o.acc.cat) ev(n, 'accounts-type', o.acc.cat, f.acc.cat);
     if (o.cs.last !== f.cs.last && f.cs.last) ev(n, 'statement', o.cs.last, f.cs.last);
+    // charges: only once both pulls carry the totals (older pulls had the outstanding count only)
+    if (o.chT != null && f.chT > o.chT) ev(n, 'charge-new', String(o.chT), String(f.chT));
+    if (o.chS != null && f.chS > o.chS) ev(n, 'charge-satisfied', String(o.chS), String(f.chS));
     if ((o.sic || []).join() !== (f.sic || []).join()) ev(n, 'sic', (o.sic || []).join(' '), (f.sic || []).join(' '));
   }
   for (const [n, o] of P) if (!N.has(n)) ev(n, 'delisted', o.st, o.name);
