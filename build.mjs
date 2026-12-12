@@ -312,7 +312,7 @@ ${scripts}
 };
 const heroTiles = (list, on) => list.slice(0, 160).map((f, i) => `<span${on && on(f) ? ' class="on"' : ''}${i % 19 === 5 ? ' data-p' : ''}>${esc(mono(f))}</span>`).join('');
 const statBar = st => `<div class="pbar"><dl class="pstats wrap">${st.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`;
-const dhead = ({kicker = '', h1, lede = '', stats = [], tools = ''}) => `<div class="wrap dtop"><header class="dhd"><div class="dht"><p class="dk">${esc(kicker)}</p><h1>${h1}</h1>${lede ? `<p class="dl">${lede}</p>` : ''}</div>${tools || `<span class="dsnap">Updated ${esc(UPD)}</span>`}</header>${stats.length ? `<dl class="kpis">${stats.map(([v, l, s]) => `<div class="kpi"><dt>${esc(l)}</dt><dd>${v}</dd>${s ? `<span class="ks">${s}</span>` : ''}</div>`).join('')}</dl>` : ''}</div>`;
+const dhead = ({kicker = '', h1, lede = '', stats = [], tools = ''}) => `<div class="wrap dtop"><header class="dhd"><div class="dht"><h1>${h1}</h1>${lede ? `<p class="dl">${lede}</p>` : ''}</div>${tools || `<span class="dsnap">Updated ${esc(UPD)}</span>`}</header>${stats.length ? `<dl class="kpis">${stats.map(([v, l, s]) => `<div class="kpi"><dt>${esc(l)}</dt><dd>${v}</dd>${s ? `<span class="ks">${s}</span>` : ''}</div>`).join('')}</dl>` : ''}</div>`;
 const phero = ({kicker = '', h1, lede = '', stats = [], tiles = RANKED, dash = false}) => dash ? dhead({kicker, h1, lede, stats}) : `<header class="phero${stats.length ? ' hb' : ''}"><div class="ptiles" aria-hidden="true"><div>${heroTiles(tiles, f => f.accR >= 4)}</div></div><div class="wrap">
 ${kicker ? `<p class="pk"><i></i>${esc(kicker)}</p>` : ''}
 <h1>${h1}</h1>${lede ? `<p class="pl">${lede}</p>` : ''}
