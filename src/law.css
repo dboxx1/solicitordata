@@ -730,3 +730,11 @@
 }
 @media(max-width:1180px) and (min-width:981px){.gbrand{width:auto}.gsearch{width:200px}}
 @media(max-width:1180px) and (min-width:981px){.gnav{padding-left:12px}}
+
+/* firm accounts: one small chart per figure */
+#money{position:relative}
+.fcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--sep);padding:0 var(--s) var(--s)}
+.fch h3{font-size:13px;font-weight:500;color:var(--mute,#666);margin:0 0 6px}
+.fch .yc{margin:0}.fch .yc .ycp{height:130px}
+.fch .yc figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fch .ycol span{white-space:nowrap;font-size:11px}

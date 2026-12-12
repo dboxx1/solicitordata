@@ -783,13 +783,19 @@ function firmPage(f) {
       + `<p class="note">Found because the site shows company number ${esc(f.n)}. Facts read from the firm\u2019s own pages; practice areas are the services its menus and headings name. <a href="${L('about/#crawler')}">How we read websites</a></p></section>`;
   }
   main += priceCard(f, L);
-  // accounts figures
+  // accounts figures: a small chart per figure over the years, then the table
   if (f.fin.length) {
-    const cols = [['emp', 'Employees', v => gb(v)], ['turn', 'Turnover', money], ['profit', 'Profit', money], ['net', 'Net assets', money], ['cash', 'Cash', money]].filter(([k]) => f.fin.some(r => r[k] != null));
+    const cols = [['emp', 'Employees', v => gb(v)], ['turn', 'Turnover', money], ['profit', 'Profit', money], ['net', 'Net assets', money], ['cash', 'Cash', money], ['nca', 'Net current assets', money], ['debt', 'Owed to the firm', money]].filter(([k]) => f.fin.some(r => r[k] != null));
     const rows = [...f.fin].reverse().slice(0, 6);
     const e = f.fin.filter(r => r.emp != null), n = f.fin.filter(r => r.net != null);
     const trend = [e.length > 1 ? (e[e.length - 1].emp === e[e.length - 2].emp ? `Average employees stayed at ${gb(e[e.length - 1].emp)} in the year to ${shortD(e[e.length - 1].d)}.` : `Average employees went from ${gb(e[e.length - 2].emp)} to ${gb(e[e.length - 1].emp)} in the year to ${shortD(e[e.length - 1].d)}.`) : '', n.length > 1 ? `Net assets ${n[n.length - 1].net >= n[n.length - 2].net ? 'rose' : 'fell'} from ${money(n[n.length - 2].net)} to ${money(n[n.length - 1].net)}.` : ''].filter(Boolean).join(' ');
-    main += `<section class="card" id="money"><header><h2 style="font-size:16px">${esc(f.nm)} accounts</h2><span class="mute" style="font-size:13px">From filed accounts</span></header>${trend ? `<p>${esc(trend)}</p>` : ''}<div class="tblw"><table class="tbl lawt fin"><thead><tr><th scope="col">Year to</th>${cols.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(shortD(r.d))}</td>${cols.map(([k, , fm]) => `<td>${r[k] != null ? fm(r[k]) : '<span class="na">\u2014</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Read from the accounts ${esc(f.nm)} filed at Companies House. Small firms can file shortened accounts, so turnover and profit are often not shown. <a href="${chUrl(f.n)}/filing-history" rel="nofollow noopener">Filed accounts \u2197</a></p></section>`;
+    // charts: figures with two or more years, all zero or above (one axis from zero), most useful first
+    const yrs = f.fin.slice(-6), yl = d => 'YE ' + shortD(d).replace(/^\d+ /, '');
+    const charts = [['emp', 'Employees', v => gb(v)], ['turn', 'Turnover', money], ['net', 'Net assets', money], ['cash', 'Cash', money], ['debt', 'Owed to the firm', money], ['nca', 'Net current assets', money]]
+      .map(([k, l, fm]) => [l, fm, yrs.filter(r => r[k] != null).map(r => [yl(r.d), r[k], `<b>${fm(r[k])}</b> ${esc(l.toLowerCase())}, year to ${esc(shortD(r.d))}`])])
+      .filter(([, , d]) => d.length >= 2 && d.every(x => x[1] >= 0)).slice(0, 4);
+    const viz = charts.length ? `<div class="fcharts">${charts.map(([l, fm, d]) => `<div class="fch"><h3>${esc(l)}</h3>${colChart(`${l} by year`, d, {fmt:fm})}</div>`).join('')}</div>` : '';
+    main += `<section class="card" id="money"><header><h2 style="font-size:16px">${esc(f.nm)} accounts</h2><span class="mute" style="font-size:13px">From filed accounts</span></header>${trend ? `<p>${esc(trend)}</p>` : ''}${viz}<div class="tblw"><table class="tbl lawt fin"><thead><tr><th scope="col">Year to</th>${cols.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(shortD(r.d))}</td>${cols.map(([k, , fm]) => `<td>${r[k] != null ? fm(r[k]) : '<span class="na">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Read from the accounts ${esc(f.nm)} filed at Companies House. Small firms can file shortened accounts, so turnover and profit are often not shown. “Owed to the firm” is debtors: mostly fees billed and work in progress. <a href="${chUrl(f.n)}/filing-history" rel="nofollow noopener">Filed accounts ↗</a></p></section>`;
   }
   // company
   main += `<section class="card" id="company"><header><h2 style="font-size:16px">${esc(f.nm)} on Companies House</h2>${statusPill(f)}</header>` + kv([
@@ -868,7 +874,7 @@ function firmPage(f) {
   const p1 = `${f.nm} is ${isLLP(f) ? 'an LLP' : 'a law firm'}${f.town ? ' in ' + f.town : ''}${f.inc ? `, set up in ${monYr(f.inc)}` : ''}.`;
   const d = [`Owners, filings, company number ${f.n} and ${f.sc}/6 ${NAME} checks.`, `Owners, filings and ${f.sc}/6 checks.`, 'Owners and checks.'].map(x => p1 + ' ' + x).find(x => x.length <= 158) || p1;
   const thin = f.stKey === 'ins' || f.sc < 3;
-  return page({dash:true, side:['On this page', acc('list', 'On this page', `<div class="slist">${secnav(main)}</div>`)], p:firmPath(f), depth, title:t, desc:d, active:'dir', body, scripts:SECNAV_JS + COPY_JS, robots:thin ? 'noindex,follow' : '', ld:[org, faqLD], main:canon + '#org',
+  return page({dash:true, side:['On this page', acc('list', 'On this page', `<div class="slist">${secnav(main)}</div>`)], p:firmPath(f), depth, title:t, desc:d, active:'dir', body, scripts:SECNAV_JS + COPY_JS + (f.fin.length ? `<script src="${L('assets/home.js')}"></script>` : ''), robots:thin ? 'noindex,follow' : '', ld:[org, faqLD], main:canon + '#org',
     crumbs:[['Directory', 'directory/'], ...(f.town && TOWN_PAGED.has(f.town) ? [[`Solicitors in ${f.town}`, townPath(f.town)]] : []), [f.nm]]});
 }
 
