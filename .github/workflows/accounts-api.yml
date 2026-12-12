@@ -1,0 +1,43 @@
+name: Accounts from the API
+
+# Every evening: fills in past accounts for law firms from the Companies House API, a few hours at a time,
+# finishing well before the nightly Companies House job so the two never share the rate limit.
+on:
+  schedule:
+    - cron: '7 21 * * *'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: How long to run for
+        default: '320'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read accounts from the API
+        run: node tools/accounts-api.mjs --minutes ${{ inputs.minutes || '320' }}
+        env:
+          CH_API_KEY: ${{ secrets.CH_API_KEY }}
+      - name: Commit if anything changed
+        if: always()
+        run: |
+          git config user.name "SolicitorData bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Data: accounts from the API $(date -u +%F)"
+          git pull --rebase origin main
+          git push
