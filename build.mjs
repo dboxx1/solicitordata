@@ -1163,6 +1163,7 @@ function explorerPage() {
   const opt = (v, l) => `<option value="${v}">${esc(l)}</option>`;
   const ck = (f, v, l) => `<label class="xo"><input type="checkbox" data-f="${f}" value="${v}"><span>${esc(l)}</span></label>`;
   const side = `<div class="xf xfs" id="xf" role="search" aria-label="Filters">
+<label class="xl">Dataset<select id="xds">${opt('firms', 'Law firms')}${opt('prices', 'Published prices')}</select></label>
 <div class="xl xvl"><span>View</span><div class="xviews" role="tablist" aria-label="View"><button type="button" role="tab" data-v="table" aria-selected="true">Table</button><button type="button" role="tab" data-v="chart" aria-selected="false">Chart</button><button type="button" role="tab" data-v="compare" aria-selected="false">Compare <span id="xcn"></span></button></div></div>
 <label class="xl">Geography<select data-f="rg">${opt('', 'All United Kingdom')}${REG_ON.map(r => opt(REGIONS.indexOf(r), r)).join('')}</select></label>
 <fieldset class="xg"><legend>Firm status</legend>${ck('st', 'ok', 'Active, filings on time')}${ck('st', 'od', 'Filings overdue')}${ck('st', 'so', 'Strike-off proposed')}</fieldset>
@@ -1177,7 +1178,7 @@ function explorerPage() {
 <div class="xl">Published fee<select data-f="pk">${EXK.map(k => opt(k, PK[k][0].replace(/, per hour$/, ' (hourly)'))).join('')}</select><div class="xr2"><input data-f="pmin" type="number" min="0" inputmode="numeric" placeholder="\u00A3 min" aria-label="Lowest fee"><input data-f="pmax" type="number" min="0" inputmode="numeric" placeholder="\u00A3 max" aria-label="Highest fee"></div></div>
 <div class="xfoot"><button type="button" class="xapply" id="xapply">Show results</button><button type="button" class="xrst" id="xreset">Reset filters</button></div>
 </div>`;
-  const body = `<main class="hp bpg">${dhead({kicker:'Directory \u00B7 Advanced search', h1:'Data Explorer', lede:`Build your own dataset from ${gb(LIVE.length)} UK law firms: filter, then view as a table or chart, compare firms side by side, save the search or download it as CSV.`, tools:`<div class="dtools"><label class="dsel"><span>Dataset</span><select id="xds" aria-label="Dataset">${opt('firms', 'Law firms')}${opt('prices', 'Published prices')}</select></label><span class="dsnap">Updated ${esc(UPD)}</span></div>`})}
+  const body = `<main class="hp bpg">${dhead({kicker:'Directory \u00B7 Advanced search', h1:'Data Explorer', lede:`Build your own dataset from ${gb(LIVE.length)} UK law firms: filter, then view as a table or chart, compare firms side by side, save the search or download it as CSV.`})}
 <div class="wrap xp xp1">
 <section class="xres" aria-label="Results">
 <div class="xbar"><p class="xcount"><b id="xcount">\u2026</b> <span id="xof">of ${gb(LIVE.length)} firms</span></p>
