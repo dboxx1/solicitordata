@@ -1,0 +1,11 @@
+{
+  "name": "solicitordata",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pull": "node tools/ch-pull.mjs"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3"
+  }
+}
