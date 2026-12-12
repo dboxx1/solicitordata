@@ -255,6 +255,10 @@ export function summarise(items, urls) {
     const r = {lo: Math.min(...l.map(x => x.v)), hi: Math.max(...l.map(x => x.hi)), n: l.length, vat, pg: l[0].pg ?? 0};
     const banded = l.filter(x => x.band && x.band[0] <= 250000 && x.band[1] >= 250000);
     if (banded.length) r.b250 = Math.min(...banded.map(x => x.v));
+    // conveyancing: keep the firm's fee table by property price, so a fee can be looked up for any price
+    if (k.startsWith('conv.')) { const tb = {}; for (const x of l) if (x.band) { const id = x.band[0] + '-' + x.band[1]; tb[id] = Math.min(tb[id] ?? 1e9, x.v); }
+      const rows = Object.entries(tb).map(([id, v]) => [...id.split('-').map(Number), v]).sort((a, z) => a[0] - z[0] || a[1] - z[1]);
+      if (rows.length >= 2 && rows.length <= 30) r.bands = rows.map(([a, b, v]) => [a, b >= 1e9 ? null : b, Math.round(v)]); }
     p[k] = r;
   }
   return {pages: urls, ...(Object.keys(p).length ? {p} : {})};

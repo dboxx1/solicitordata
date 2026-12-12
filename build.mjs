@@ -277,7 +277,7 @@ const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="t
 const SECTIONS = [
   ['Overview', [['insights/', 'Dashboard'], ['regions/', 'Regions'], ['index/', 'Legal Market Index']]],
   ['Directory', [['directory/', 'Law firms'], ['solicitors-in/', 'Towns'], ['explorer/', 'Data Explorer']]],
-  ['Intelligence', [['pricing/', 'Pricing'], ['changes/', 'Market trends'], ['rankings/', 'Rankings'], ['explorer/?view=compare', 'Compare firms']]],
+  ['Intelligence', [['pricing/', 'Pricing'], ['changes/', 'Market trends'], ['consolidation/', 'Consolidation'], ['rankings/', 'Rankings'], ['explorer/?view=compare', 'Compare firms']]],
   ['Research', [['data/', 'Datasets'], ['api/', 'API & MCP'], ['about/', 'About the data']]],
 ];
 const SUB_RX = {'directory/': /^(directory|firms|firm)\//, 'regions/': /^regions\//, 'index/': /^index\//, 'solicitors-in/': /^solicitors-in\//, 'pricing/': /^pricing\//, 'data/': /^data\//};
@@ -301,7 +301,7 @@ ${SECTIONS.map(([s, subs]) => `<nav class="slist" aria-label="${s}"><div class="
 // a page's own controls: [label, html] (a bare string is a filter panel)
 const sidePanel = side => { const [lab, html] = Array.isArray(side) ? side : ['Filters', side];
   return `<aside class="aside" id="side" aria-label="${esc(lab)}"><div class="ah"><b>${esc(lab)}</b><button type="button" class="sclose" data-close aria-label="Close ${esc(lab.toLowerCase())}">×</button></div><div class="sbody">${html.replace('<details class="sacc">', '<details class="sacc" open>')}</div></aside>`; };
-const SIDE_ICO = {Regions:'map', Editions:'pulse', Services:'tag', Towns:'home', Datasets:'db', Rankings:'podium', 'Market analysis, UK':'chart'};
+const SIDE_ICO = {Regions:'map', Editions:'pulse', Services:'tag', Towns:'home', Datasets:'db', Rankings:'podium', Consolidation:'key', 'Market analysis, UK':'chart'};
 const sideList = (L, p, head, items) => acc(SIDE_ICO[head] || 'list', esc(head), `<nav class="slist" aria-label="${esc(head)}">${items.map(([u, l, em, at = '']) => `<a href="${/^[#?]/.test(u) ? u : L(u)}"${u === p ? ' aria-current="page"' : ''}${at}>${esc(l)}${em != null ? `<em>${em}</em>` : ''}</a>`).join('')}</nav>`);
 const SIDE_REG = (L, p) => ['Regions', sideList(L, p, 'Regions', [['regions/', 'All regions', null], ...REG_ON.map(r => [regPath(r), r, gb(REGF[r].length)])])];
 const SIDE_IDX = (L, p) => ['Editions', sideList(L, p, 'Editions', EDITIONS.map(m => [idxPath(m), mLabel(m), idxOf(m)]))];
@@ -997,6 +997,56 @@ function rankingsPage() {
   return page({dash:true, side, p:'rankings/', depth, title:'UK law firm rankings: biggest, fastest-growing and oldest firms', desc:`UK law firms ranked by employees, net assets, headcount growth, offices, group size and age, from filed accounts and the Companies House register.`, active:'rankings', body, crumbs:[['Rankings']]});
 }
 
+// ---------- who's buying law firms ----------
+// From the register of people with significant control: each time a company becomes a controlling owner of a law
+// firm that already existed (more than 60 days after it was set up, and after the register began in mid-2016).
+function ownershipPage() {
+  const depth = 1, L = linker(depth), p = 'consolidation/', days = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
+  const okey = o => o.reg ? 'r' + o.reg.replace(/^0+/, '') : 'n' + o.name.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const ownerLink = (name, reg) => { const x = reg && (BYN[reg.padStart(8, '0')] || BYN[reg]); return x && firmHref(x, L) ? `<a href="${firmHref(x, L)}">${esc(name)}</a>` : reg ? `<a href="${chUrl(reg.padStart(8, '0'))}" rel="nofollow noopener">${esc(name)}</a>` : esc(name); };
+  const ev = [];
+  for (const f of LIVE) for (const o of [...f.own, ...f.exOwn]) if (o.kind === 'corporate-entity' && o.since && o.since > '2016-06-30' && o.since <= ISO && f.inc && days(f.inc, o.since) > 60) ev.push({f, o, d:o.since, key:okey(o)});
+  ev.sort((a, z) => z.d.localeCompare(a.d) || a.f.nm.localeCompare(z.f.nm));
+  const back = n => new Date(Date.parse(ISO) - n * 864e5).toISOString().slice(0, 10);
+  const c12 = back(365), c24 = back(730);
+  const n12 = new Set(ev.filter(e => e.d > c12).map(e => e.f)).size, p12 = new Set(ev.filter(e => e.d > c24 && e.d <= c12).map(e => e.f)).size;
+  // groups: companies that control two or more law firms now
+  const owners = {};
+  for (const f of LIVE) for (const o of f.own) if (o.kind === 'corporate-entity') { const g = owners[okey(o)] ||= {name:ownerName(o), reg:o.reg, firms:new Map()}; if (!g.firms.has(f)) g.firms.set(f, o.since || ''); }
+  const groups = Object.values(owners).filter(g => g.firms.size >= 2).sort((a, z) => z.firms.size - a.firms.size || a.name.localeCompare(z.name));
+  const corpOwned = LIVE.filter(f => f.own.some(o => o.kind === 'corporate-entity'));
+  const inGroups = new Set(groups.flatMap(g => [...g.firms.keys()])).size;
+  // by year
+  const Y2 = +ISO.slice(0, 4), years = [];
+  for (let y = 2017; y <= Y2; y++) { const l = ev.filter(e => +e.d.slice(0, 4) === y); years.push([y, new Set(l.map(e => e.f)).size, new Set(l.map(e => e.key)).size]); }
+  const top = Math.max(...years.map(y => y[1]), 1), yMax = Math.ceil(top / 30) * 30;
+  const chart = `<figure class="yc"><div class="ycp" role="img" aria-label="Law firms gaining a company owner by year: ${years.map(([y, n]) => y + ' ' + n).join(', ')}"><div class="ygr">${[yMax, yMax * 2 / 3, yMax / 3, 0].map(t => `<span>${gb(Math.round(t))}</span>`).join('')}</div><div class="ycols">${years.map(([y, n, b], i) => `<div class="ycol${i === years.length - 1 ? ' now' : ''}" tabindex="0" data-tip="<b>${gb(n)}</b> firms gained a company owner in ${y}${i === years.length - 1 ? ' (to date)' : ''}, ${gb(b)} ${b === 1 ? 'owner' : 'owners'}"><i style="height:${(n / yMax * 100).toFixed(1)}%">${i >= years.length - 2 ? `<em>${gb(n)}</em>` : ''}</i><span>’${String(y).slice(2)}</span></div>`).join('')}</div></div></figure>`;
+  // most active owners over the last three years
+  const since3 = `${Y2 - 2}-01-01`, act = {};
+  for (const e of ev) if (e.d >= since3) { const a = act[e.key] ||= {name:ownerName(e.o), reg:e.o.reg, firms:new Set()}; a.firms.add(e.f); }
+  const active = Object.values(act).filter(a => a.firms.size >= 2).sort((a, z) => z.firms.size - a.firms.size || a.name.localeCompare(z.name)).slice(0, 8);
+  const regs = REG_ON.map(r => { const l = LIVE.filter(f => f.region === r); return [r, pctOf(l.filter(f => f.own.some(o => o.kind === 'corporate-entity')).length, l.length), L(regPath(r))]; }).sort((a, z) => z[1] - a[1]);
+  const recent = ev.slice(0, 40);
+  const ppl = LIVE.filter(f => f.own.length && f.own.every(o => o.kind === 'individual')).length, stm = LIVE.filter(f => !f.own.length && f.stmt).length;
+  const mix = [['Only people', ppl], ['A company', corpOwned.length], ['Statement filed', stm], ['None on record', LIVE.length - ppl - corpOwned.length - stm]].map(([l, n]) => [`${l} \u00B7 ${pctOf(n, LIVE.length)}%`, n, null, gb(n)]);
+  const cards = [
+    ins('by-year', 'Deals', 'Firms gaining a company owner, by year', `${gb(n12)} law firms gained a company as a controlling owner in the last 12 months, against ${gb(p12)} in the 12 months before.`, chart, 'Counted when a company is added as a person with significant control more than 60 days after the firm was set up.'),
+    ins('regions', 'Regions', 'Company-owned firms by region', 'Share of each region’s law firms with a company among their controlling owners.', barRows(regs, {unit:'%', max:Math.max(...regs.map(r => r[1]), 1)}), 'By the region of each firm’s registered office.'),
+    active.length ? ins('active', 'Buyers', `Most active since ${Y2 - 2}`, 'Companies that became a controlling owner of the most law firms.', `<ol class="rk">${active.map((a, i) => `<li><span class="rn">${i + 1}</span><span class="mvt"><span class="nm">${ownerLink(a.name, a.reg)}</span><small>${esc([...a.firms].slice(0, 2).map(f => f.nm).join(', '))}${a.firms.size > 2 ? ` and ${a.firms.size - 2} more` : ''}</small></span><span class="rv">${gb(a.firms.size)} firms</span></li>`).join('')}</ol>`, 'From the register of people with significant control.') : '',
+    ins('mix', 'Owners', 'Who owns UK law firms', `${pctOf(corpOwned.length, LIVE.length)}% of law firms have a company among their controlling owners; ${gb(inGroups)} sit in a group of two or more firms.`, barRows(mix, {max:LIVE.length}), 'From the register of people with significant control, for all firms on the register.'),
+    ins('latest', 'Latest', 'Latest firms to gain a company owner', '', `<div class="tblw"><table class="tbl lawt"><thead><tr><th scope="col">Date</th><th scope="col">Law firm</th><th scope="col">Company owner</th><th scope="col">Where</th></tr></thead><tbody>${recent.map(e => `<tr><td>${esc(longD(e.d))}</td><td>${fname(e.f, L)}</td><td>${ownerLink(ownerName(e.o), e.o.reg)}${e.f.exOwn.includes(e.o) ? ' <small>(since ceased)</small>' : ''}</td><td>${esc(e.f.town || e.f.nation || '—')}</td></tr>`).join('')}</tbody></table></div>`, 'The date is when the company became a controlling owner, as notified to Companies House. Notices can be filed late.'),
+    ins('groups', 'Groups', `Every law firm group: ${gb(groups.length)} companies`, `Companies named as a controlling owner of two or more law firms on the register today. Together they control ${gb(inGroups)} firms.`, `<div class="tblw"><table class="tbl lawt"><thead><tr><th scope="col">Company owner</th><th scope="col">Law firms</th><th scope="col">Where</th><th scope="col">Latest added</th></tr></thead><tbody>${groups.map(g => { const fl = [...g.firms.keys()].sort((a, z) => (g.firms.get(z) || '').localeCompare(g.firms.get(a) || '')), where = Object.entries(fl.reduce((m, f) => (m[f.region || f.nation] = (m[f.region || f.nation] || 0) + 1, m), {})).sort((a, z) => z[1] - a[1]).map(x => x[0]).filter(Boolean), last = fl.map(f => g.firms.get(f)).filter(Boolean).sort().pop();
+      return `<tr><td>${ownerLink(g.name, g.reg)}</td><td><details class="gfl"><summary>${gb(g.firms.size)} firms</summary><ul>${fl.map(f => `<li>${fname(f, L)}</li>`).join('')}</ul></details></td><td>${esc(where.slice(0, 2).join(', '))}${where.length > 2 ? ` +${where.length - 2}` : ''}</td><td>${last ? esc(longD(last)) : '—'}</td></tr>`; }).join('')}</tbody></table></div>`, 'Owners are matched by company number where the register gives one, otherwise by name.'),
+  ].filter(Boolean);
+  const body = `<main class="hp bpg">${phero({dash:1, kicker:'Consolidation', h1:'Who’s buying UK law firms', lede:`Every time a company becomes a controlling owner of a UK law firm on the Companies House register: who’s buying, how many firms each group owns, where and how fast. Facts from the register, updated nightly.`, stats:[[gb(corpOwned.length), 'Firms owned by a company', `${pctOf(corpOwned.length, LIVE.length)}% of all firms`], [gb(groups.length), 'Groups with 2+ firms'], [gb(n12), 'Gained a company owner, 12 months', p12 ? `${n12 >= p12 ? '+' : '−'}${Math.abs(pctOf(n12 - p12, p12))}% on the year before` : ''], [gb(groups[0] ? groups[0].firms.size : 0), 'Most firms in one group']]})}
+<div class="wrap ins-w"><div class="insg">${cards.join('')}</div>
+<p class="mute">A company becoming a controlling owner usually means a sale, but it can also be a restructure, such as the same owners putting a firm under a new holding company. The register doesn’t say which. Firms set up by a company from day one are not counted as deals.</p>
+<div class="tip" id="tip" role="status" hidden></div></div></main>`;
+  const side = ['Consolidation', sideList(L, p, 'Consolidation', cards.map(c => { const m = c.match(/id="([a-z-]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>/); return ['#' + m[1], m[2].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/: \d[\d,]* companies$/, '')]; }))];
+  return page({dash:true, side, p, depth, title:'Who’s buying UK law firms: law firm consolidation tracker', desc:`${gb(n12)} UK law firms gained a company owner in the last 12 months. Every law firm group, the most active buyers and the latest deals, from the Companies House register.`, active:'rankings', body, crumbs:[['Consolidation']],
+    scripts:`<script src="${L('assets/home.js')}"></script>`});
+}
+
 // ---------- API & MCP ----------
 function apiPage() {
   const depth = 1, L = linker(depth);
@@ -1186,7 +1236,7 @@ function dataHub() {
 }
 function dataPage(x) {
   const depth = 2, L = linker(depth);
-  const use = {'law-firms':[['Explore the firms', 'explorer/'], ['Open the directory', 'directory/']], owners:[['Biggest groups', 'rankings/#groups'], ['Company-owned firms', 'explorer/?own=c']], accounts:[['Firms with headcounts', 'explorer/?sort=emp'], ['Rankings', 'rankings/']], websites:[['Firms with a website', 'explorer/?web=1'], ['Market overview', 'insights/']], prices:[['Pricing intelligence', 'pricing/'], ['Firms that publish prices', 'explorer/?ds=prices']], 'change-log':[['Market trends', 'changes/']], 'legal-market-index':[['Latest edition', 'index/']]}[x.s] || [];
+  const use = {'law-firms':[['Explore the firms', 'explorer/'], ['Open the directory', 'directory/']], owners:[['Who\u2019s buying law firms', 'consolidation/'], ['Company-owned firms', 'explorer/?own=c']], accounts:[['Firms with headcounts', 'explorer/?sort=emp'], ['Rankings', 'rankings/']], websites:[['Firms with a website', 'explorer/?web=1'], ['Market overview', 'insights/']], prices:[['Pricing intelligence', 'pricing/'], ['Firms that publish prices', 'explorer/?ds=prices']], 'change-log':[['Market trends', 'changes/']], 'legal-market-index':[['Latest edition', 'index/']]}[x.s] || [];
   const body = `<main class="hp bpg">${dhead({kicker:`Dataset \u00B7 ${x.kind}`, h1:esc(x.h), lede:esc(x.what), stats:[[gb(x.records), x.unit.charAt(0).toUpperCase() + x.unit.slice(1)], [esc(x.updated.replace(/ \d{4}$/, '')), 'Last updated'], [LV[x.acc], 'Accuracy'], [LV[x.cov], 'Coverage']]})}
 <div class="wrap ins-w"><div class="dsd">
 <section class="card"><header><h2 style="font-size:16px">How far to trust it</h2></header><div class="confs">${confMeter('Accuracy', x.acc, x.accWhy)}${confMeter('Coverage', x.cov, x.covWhy)}</div></section>
@@ -1314,6 +1364,7 @@ for (const sec of PSEC_ON) put(pricePath(sec.s) + 'index.html', pricingPage(sec)
 put('regions/index.html', regionsHub());
 for (const r of REG_ON) put(regPath(r) + 'index.html', regionPage(r));
 put('rankings/index.html', rankingsPage());
+put('consolidation/index.html', ownershipPage());
 put('api/index.html', apiPage());
 for (const m of EDITIONS) put(idxPath(m) + 'index.html', indexPage(m));
 put('data/index.html', dataHub());
@@ -1332,7 +1383,7 @@ for (const t of TOWN_PAGED) put(townPath(t) + 'index.html', townPage(t));
 for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', firmPage(f));
 if (MODE === 'prod') {
   for (const f of F) if (hasPage(f) && hasBadge(f)) { const a = {brand:f.nm, sc:f.sc, min:BADGE_MIN, month:BADGE_MONTH}; put('badge/' + f.slug + '.svg', badgeBar(a)); put('badge/' + f.slug + '-seal.svg', badgeSeal(a)); }
-  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
+  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].map(townPath), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
   put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}/${u}</loc><lastmod>${ISO}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   put('404.html', page({p:'404.html', depth:0, title:'Page not found', desc:'This page does not exist.', active:'', robots:'noindex', site:true, body:`<section class="gh"><div class="wrap"><h1>Page not found</h1><p class="lede">Try the <a href="/directory/">directory</a> or <a href="/solicitors-in/">law firms by town</a>.</p></div></section>`}));

@@ -658,3 +658,6 @@
 .dsh>.aside .xfs .sacc .xg{margin:0;padding:0;border:0}
 .dsh>.aside .xfs .sacc .xl{margin:0}
 .dirs .sacc .fg{gap:2px}
+/* group firm lists on the consolidation page */
+.gfl summary{cursor:pointer;color:var(--ink);font-weight:500;white-space:nowrap}
+.gfl ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:13.5px}
