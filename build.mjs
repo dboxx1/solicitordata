@@ -127,7 +127,7 @@ const rank = f => f.accR * 100 + f.sc * 10 + Math.min(9, Math.floor((f.yrs || 0)
 const LIVE = F.filter(f => f.stKey !== 'ins' && !f.out);
 const RANKED = [...LIVE].sort((a, z) => rank(z) - rank(a) || (a.inc || '9').localeCompare(z.inc || '9') || a.nm.localeCompare(z.nm));
 // The claude.ai preview holds at most 512 files, so it builds pages for the best-documented firms only. Production builds every firm.
-const PREVIEW_FIRMS = 316, PREVIEW_TOWNS = 48;
+const PREVIEW_FIRMS = 315, PREVIEW_TOWNS = 48;
 const PAGED = new Set(MODE === 'prod' ? LIVE : RANKED.filter(f => f.stKey === 'ok').map(f => [f, rank(f) + (f.web ? 150 : 0) + (f.fin.length ? 40 : 0)]).sort((a, z) => z[1] - a[1]).slice(0, PREVIEW_FIRMS).map(x => x[0]));
 const hasPage = f => PAGED.has(f);
 // towns: by registered office post town; spelling variants (Stoke-on-Trent, Stoke on Trent) share the commonest spelling
@@ -277,7 +277,7 @@ const dashSide = (L, p) => {
 <nav class="sgrp dg" aria-label="Overview"><div class="sgh">Overview</div>${a('insights/', 'Dashboard', null, 'chart')}${a('charts/', 'Trends and forecasts', null, 'pulse')}${a('regions/', 'Regional intelligence', null, 'map')}${sub(p.startsWith('regions/'), REG_ON.map(r => [regPath(r), r, gb(REGF[r].length)]))}${a('index/', 'Market Monitor', null, 'doc')}${sub(p.startsWith('index/'), EDITIONS.map(m => [idxPath(m), mLabel(m), idxOf(m)]))}</nav>
 <nav class="sgrp dg" aria-label="Directory"><div class="sgh">Directory</div>${a('directory/', 'Law firms', gb(LIVE.length), 'grid')}${a('solicitors-in/', 'Towns', gb(TOWN_LIST.filter(([, l]) => l.length >= TOWN_MIN).length), 'pin')}${a('explorer/', 'Data Explorer', null, 'filter')}</nav>
 <nav class="sgrp dg" aria-label="Data intelligence"><div class="sgh">Data intelligence</div>${a('pricing/', 'Pricing intelligence', gb(PRICED.length), 'tag')}${sub(p.startsWith('pricing/'), PSEC_ON.map(sec => [pricePath(sec.s), sec.short, gb(PRICED.filter(f => sec.keys.some(k => pv(f, k) != null)).length)]))}${a('changes/', 'Market trends', null, 'pulse')}${a('rankings/', 'Rankings', null, 'podium')}${a('explorer/?view=compare', 'Compare firms', null, 'cmp')}</nav>
-<nav class="sgrp dg" aria-label="Research tools"><div class="sgh">Research tools</div>${a('research/', 'Market research', null, 'chart')}${a('data/', 'Datasets', String(DATASETS.length), 'db')}${a('api/', 'API & MCP', null, 'code')}${a('about/', 'About the data', null, 'info')}</nav>
+<nav class="sgrp dg" aria-label="Research tools"><div class="sgh">Research tools</div>${a('research/', 'Market research', null, 'chart')}${a('reports/', 'Reports', null, 'doc')}${a('data/', 'Datasets', String(DATASETS.length), 'db')}${a('api/', 'API & MCP', null, 'code')}${a('about/', 'About the data', null, 'info')}</nav>
 <div class="dsoon"><div class="sgh">Coming soon</div><span>Ask SolicitorData AI</span><span>Regulatory data</span><span>Saved research and alerts</span></div>`;
 };
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 2.5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.7a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"/><path d="M15.4 17.3l1.9-1.9 4.3 4.3a1.35 1.35 0 0 1-1.9 1.9z"/></svg>';
@@ -286,7 +286,7 @@ const SECTIONS = [
   ['Overview', [['insights/', 'Dashboard'], ['charts/', 'Trends'], ['regions/', 'Regions'], ['index/', 'Market Monitor']]],
   ['Directory', [['directory/', 'Law firms'], ['solicitors-in/', 'Towns'], ['solicitors/', 'Practice areas'], ['explorer/', 'Data Explorer']]],
   ['Intelligence', [['pricing/', 'Pricing'], ['changes/', 'Market trends'], ['consolidation/', 'Consolidation'], ['borrowing/', 'Borrowing'], ['rankings/', 'Rankings'], ['explorer/?view=compare', 'Compare firms']]],
-  ['Research', [['research/', 'Market research'], ['data/', 'Datasets'], ['api/', 'API & MCP'], ['about/', 'About the data']]],
+  ['Research', [['research/', 'Market research'], ['reports/', 'Reports'], ['data/', 'Datasets'], ['api/', 'API & MCP'], ['about/', 'About the data']]],
 ];
 const SUB_RX = {'rankings/': /^rankings\//, 'directory/': /^(directory|firms|firm)\//, 'regions/': /^regions\//, 'index/': /^index\//, 'solicitors-in/': /^solicitors-in\//, 'solicitors/': /^solicitors\//, 'pricing/': /^pricing\//, 'data/': /^data\//};
 const subOn = (u, p) => u === p || !!(SUB_RX[u] && SUB_RX[u].test(p));
@@ -308,7 +308,7 @@ ${SECTIONS.map(([s, subs]) => `<nav class="slist" aria-label="${s}"><div class="
 <div class="nfoot"><button type="button" class="mode mode2" aria-label="Switch to dark mode">Light or dark mode</button></div></div>`;
 const SIDE_SEARCH = (L, id = 'tq') => `<form class="gsearch ssearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="${id}">Search law firms</label><input id="${id}" name="q" type="search" placeholder="Search law firms" autocomplete="off"></form>`;
 // the section's pages, at the top of the sidebar: the page you're on, with a back button to the others
-const SUB_ICO = {'charts/':'pulse', 'solicitors/':'case', 'insights/':'chart', 'regions/':'map', 'index/':'pulse', 'directory/':'grid', 'solicitors-in/':'home', 'explorer/':'filter', 'pricing/':'tag', 'changes/':'pulse', 'consolidation/':'key', 'borrowing/':'building', 'rankings/':'podium', 'explorer/?view=compare':'cmp', 'research/':'chart', 'data/':'db', 'api/':'code', 'about/':'info'};
+const SUB_ICO = {'reports/':'doc', 'charts/':'pulse', 'solicitors/':'case', 'insights/':'chart', 'regions/':'map', 'index/':'pulse', 'directory/':'grid', 'solicitors-in/':'home', 'explorer/':'filter', 'pricing/':'tag', 'changes/':'pulse', 'consolidation/':'key', 'borrowing/':'building', 'rankings/':'podium', 'explorer/?view=compare':'cmp', 'research/':'chart', 'data/':'db', 'api/':'code', 'about/':'info'};
 const secNav = (L, p) => { const [sec, subs] = secOf(p), cur = subs.find(([u]) => subOn(u, p)) || subs[0];
   const item = ([u, l], on) => `<a href="${L(u)}"${on ? ' aria-current="page"' : ''}>${ico(SUB_ICO[u] || 'list')}<span>${esc(l)}</span></a>`;
   return `<div class="snav"><button type="button" class="snback" aria-expanded="false" aria-controls="snl"><span aria-hidden="true">\u2039</span> ${esc(sec)}</button><div class="snv-cur">${item(cur, true)}</div>${SECTIONS.map(([s, ss], i) => `<nav class="snl" id="snl${s === sec ? '' : i}" data-sec="${i}" aria-label="${esc(s)}" hidden><div class="snl-h">${esc(s)}</div>${ss.map(x => item(x, x === cur)).join('')}</nav>`).join('')}</div>`; };
@@ -1758,6 +1758,37 @@ function chartsPage() {
   return page({dash:true, side, p, depth, title:'UK legal market trends dashboard: charts, comparisons and forecasts', desc:'Interactive charts of new UK law firms, takeovers, borrowing, solicitor numbers and home sales by region, with trend projections, table view and CSV download.', active:'insights', body, crumbs:[['Trends dashboard']],
     scripts:`<script>window.CHARTS={data:'${L('assets/series.json')}'}</script><script src="${L('assets/charts.js')}" defer></script>`});
 }
+// ---------- paid reports: coming soon, with register-interest links (no accounts or checkout yet) ----------
+const REPORTS = [
+  {s:'uk-legal-market', t:'UK Legal Market Report', price:395, sub:'The whole UK law firm market in one report',
+    pts:['Firms by region, town, legal form and size, with firms per 100,000 people', 'New firms, closures and entry rates, month by month', 'Ownership, groups and consolidation', 'Accounts benchmarks: headcount, net assets and growth', 'Borrowing secured on law firms and who lends', 'Published fees by service and region', 'The regulator’s figures and a trend outlook'], bars:() => RESEARCH.regs.filter(x => x.per).sort((a, z) => z.per - a.per).slice(0, 5).map(x => x.per)},
+  {s:'ireland-legal-market', t:'Ireland Legal Market Report', price:295, sub:'Law firms in the Republic of Ireland', ie:true,
+    pts:['Firms by county, legal form and age', 'New firms and closures', 'Ownership and groups', 'Published fees where firms show them', 'How Ireland compares with Northern Ireland and the UK'], bars:() => [8, 5, 4, 3, 2]},
+  {s:'uk-conveyancing-market', t:'UK Conveyancing Market', price:295, sub:'Conveyancing firms set against the housing market',
+    pts:['Conveyancing firms by region and town', 'Home sales and prices by region (Land Registry)', 'Home sales per conveyancing firm', 'Published conveyancing fees by region and price band', 'New entrants, groups and takeovers'], bars:() => RESEARCH.regs.filter(x => x.perConv).sort((a, z) => z.perConv - a.perConv).slice(0, 5).map(x => x.perConv)},
+  {s:'uk-personal-injury-market', t:'UK Personal Injury Market', price:245, sub:'Personal injury and clinical negligence firms',
+    pts:['Personal injury firms by region and size', 'Ownership, groups and outside investment', 'Accounts benchmarks for the biggest firms', 'New entrants and firms leaving the market', 'Borrowing secured on personal injury firms'], bars:() => REG_ON.map(r => (AREA_FIRMS.injury || []).filter(f => f.region === r).length).sort((a, z) => z - a).slice(0, 5)},
+  {s:'uk-law-firm-growth-rankings', t:'UK Law Firm Growth & Rankings', price:195, sub:'Who is growing, who is biggest and who is new',
+    pts:['Largest firms by headcount and net assets', 'Fastest-growing firms on filed accounts', 'New law firms of the year', 'Biggest groups and acquirers', 'Leaders in every region', 'Full ranked tables as a spreadsheet'], bars:() => RANKS.defs[0].list.slice(0, 5).map(f => f.emp)},
+];
+function reportsPage() {
+  const depth = 1, L = linker(depth), p = 'reports/', yr = +ISO.slice(0, 4) + 1;
+  const ask = (t, what) => `mailto:${EMAIL}?subject=${encodeURIComponent(`${what}: ${t}`)}&body=${encodeURIComponent(`I'd like to hear when the ${t} is available.\n\nName:\nOrganisation:\nWhat I'd use it for:\n`)}`;
+  const cover = r => { const v = r.bars().filter(x => x > 0), m = Math.max(...v, 1); return `<div class="rcov"><span class="rck">${NAME} · ${yr}</span><b>${esc(r.t.replace(/ Report$/, ''))}</b><div class="rcb">${(v.length ? v : [5, 4, 3, 2, 1]).map(x => `<i style="height:${(x / m * 100).toFixed(0)}%"></i>`).join('')}</div></div>`; };
+  const cards = REPORTS.map(r => `<article class="hcard rcard" id="${r.s}"><div class="hct"><span class="rsoon">Coming soon</span><h3>${esc(r.t)}</h3><p>${esc(r.sub)}${r.ie ? '. Our Irish coverage is being built now.' : '.'}</p><ul class="rpts">${r.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="rbuy"><span class="rpr">£${r.price}<small>single licence</small></span><a class="chip" href="${ask(r.t, 'Report interest')}">Register interest</a></div></div><div class="mk" aria-hidden="true">${cover(r)}</div></article>`).join('');
+  const body = `<main class="hp bpg">${dhead({kicker:'Reports', h1:'UK legal market reports', lede:`In-depth reports built from ${NAME}’s records of ${gb(LIVE.length)} law firms, the regulator’s figures and Land Registry data, written for law firms, lenders, investors, recruiters and suppliers. The first five are in preparation.`})}
+<div class="wrap"><div class="tfull"><div class="rgrid">${cards}</div>
+<section class="card" id="licences"><header><h2 style="font-size:16px">Licences</h2></header><div class="rlic">
+<div><h3>Single licence</h3><p>For one person. The price shown on each report.</p></div>
+<div><h3>Team licence</h3><p>Share a report with colleagues across your organisation’s internal systems.</p><a href="${ask('Team licence', 'Licence enquiry')}">Ask about team licences →</a></div>
+<div><h3>Commercial and data licence</h3><p>Use the figures in your own products, client work or presentations, with the underlying data.</p><a href="${ask('Commercial licence', 'Licence enquiry')}">Ask about commercial licences →</a></div>
+</div></section>
+<section class="card"><header><h2 style="font-size:16px">More to follow</h2></header><div class="about" style="padding:0 16px 16px"><p>Regional reports (London, the North West, Scotland and others) and specialist reports on areas such as family, immigration and wills will follow as our records build up. <a href="${ask('Regional or specialist report', 'Report suggestion')}">Tell us what you’d want covered →</a></p><p class="mute">In the meantime, our <a href="${L('research/')}">market research</a>, <a href="${L('rankings/')}">rankings</a> and <a href="${L('charts/')}">trends dashboard</a> are free.</p></div></section>
+</div></div></main>`;
+  const side = ['Reports', sideList(L, p, 'Reports', [...REPORTS.map(r => [p + '#' + r.s, r.t]), [p + '#licences', 'Licences']])];
+  return page({dash:true, side, p, depth, title:'UK legal market reports: market, conveyancing, personal injury and rankings', desc:'Upcoming UK legal market reports from SolicitorData: the UK and Irish legal markets, conveyancing, personal injury, and law firm growth and rankings. Register interest.', active:'data', body, crumbs:[['Reports']]});
+}
+
 // ---------- Research: original datasets SolicitorData builds by combining its sources ----------
 // Population: HM Treasury Country and regional analysis, November 2026 (ONS, NRS and NISRA mid-2025 estimates), thousands
 const POP = {'North East':2763, 'North West':7773, 'Yorkshire and the Humber':5672, 'East Midlands':5086, 'West Midlands':6206, 'East of England':6614, 'London':9123, 'South East':9692, 'South West':5907, 'Scotland':5546, 'Wales':3175, 'Northern Ireland':1928};
@@ -1990,6 +2021,7 @@ put('pricing/calculator/index.html', calculatorPage());
 put('api/index.html', apiPage());
 for (const m of EDITIONS) put(idxPath(m) + 'index.html', indexPage(m));
 put('research/index.html', researchPage());
+put('reports/index.html', reportsPage());
 put('charts/index.html', chartsPage());
 put('assets/series.json', JSON.stringify(seriesData()));
 put('assets/charts.js', fs.readFileSync('src/charts.js', 'utf8'));
@@ -2029,7 +2061,7 @@ for (const k of AREA_PAGED) put(pracPath(k) + 'index.html', practiceHub(k));
 for (const [k, t] of PRAC_ALL) if (PRAC_PAGED.has(k + '|' + t)) put(pracPath(k, t) + 'index.html', practiceTown(k, t));
 for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', firmPage(f));
 if (MODE === 'prod') {
-  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'borrowing/', 'pricing/calculator/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'research/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].filter(t => TOWNS[t].length >= TOWN_INDEX_MIN).map(townPath), 'solicitors/', ...[...AREA_PAGED].map(k => pracPath(k)), ...PRAC_ALL.filter(([k, t]) => PRAC_PAGED.has(k + '|' + t)).map(([k, t]) => pracPath(k, t)), ...PREG_ALL.filter(([x, y]) => PREG_ON.has(x.s + '|' + y)).map(([x, y]) => pregPath(x, y)), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
+  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'borrowing/', 'pricing/calculator/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'research/', 'reports/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].filter(t => TOWNS[t].length >= TOWN_INDEX_MIN).map(townPath), 'solicitors/', ...[...AREA_PAGED].map(k => pracPath(k)), ...PRAC_ALL.filter(([k, t]) => PRAC_PAGED.has(k + '|' + t)).map(([k, t]) => pracPath(k, t)), ...PREG_ALL.filter(([x, y]) => PREG_ON.has(x.s + '|' + y)).map(([x, y]) => pregPath(x, y)), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
   // sitemaps by type (so Search Console reports each kind of page separately); a firm page's date is the last time its facts changed
   const firmMod = new Map();
   for (const f of LIVE) { const ds = [f.inc, f.acc.last, f.cs.last, ...(EV_BY[f.n] || []).map(e => e.d), f.web && f.web.first, ...f.chg.flatMap(c => [c.d, c.s]), ...[...f.own, ...f.exOwn].flatMap(o => [o.since, typeof o.ceased === 'string' ? o.ceased : null])].filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d)).map(d => d.slice(0, 10)).filter(d => d <= ISO).sort(); firmMod.set(firmPath(f), ds.pop() || ISO); }
