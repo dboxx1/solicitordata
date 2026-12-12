@@ -10,6 +10,13 @@ on:
       recheck_days:
         description: Retry firms with no site found after this many days
         default: '28'
+      limit:
+        description: Test run - only this many firms per shard (0 for all)
+        default: '0'
+      commit:
+        description: Save the results
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -29,7 +36,10 @@ jobs:
       - run: node tools/web-crawl.mjs --shard ${{ matrix.shard }} --of 6 --out part
         env:
           RECHECK_DAYS: ${{ inputs.recheck_days || '28' }}
+          LIMIT: ${{ inputs.limit || '0' }}
           CONCURRENCY: '40'
+      - name: Sample
+        run: node -e "const r=require('./part/web-${{ matrix.shard }}.json');const v=Object.entries(r);console.log(v.filter(x=>x[1].url).length+' found of '+v.length);for(const [n,w] of v.filter(x=>x[1].url).slice(0,8))console.log(n,JSON.stringify(w).slice(0,400))"
       - uses: actions/upload-artifact@v4
         with:
           name: web-${{ matrix.shard }}
@@ -37,7 +47,7 @@ jobs:
           retention-days: 3
   merge:
     needs: crawl
-    if: always()
+    if: always() && (github.event_name == 'schedule' || inputs.commit)
     runs-on: ubuntu-latest
     concurrency:
       group: data

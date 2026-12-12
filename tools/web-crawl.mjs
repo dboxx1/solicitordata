@@ -215,6 +215,7 @@ if (opt('--firm')) {
   const shard = +opt('--shard'), of = +opt('--of'), dir = opt('--out') || 'part', web = loadWeb();
   const recheck = +(process.env.RECHECK_DAYS || 28);
   const todo = firmsAll().filter((f, i) => i % of === shard).filter(f => { const w = web[f.n]; return !w || w.url || !w.miss || (Date.parse(TODAY) - Date.parse(w.miss)) / 864e5 >= recheck; });
+  if (+process.env.LIMIT) todo.splice(+process.env.LIMIT);
   log('shard', shard, 'of', of + ':', todo.length, 'firms');
   const res = {}; let found = 0;
   await pool(todo, +(process.env.CONCURRENCY || 32), async f => { try { res[f.n] = await crawl(f, web[f.n]); if (res[f.n].url) found++; } catch (e) { res[f.n] = {miss: TODAY, err: String(e).slice(0, 80)}; } });
