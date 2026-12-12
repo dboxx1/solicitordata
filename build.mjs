@@ -286,7 +286,7 @@ const subOn = (u, p) => u === p || !!(SUB_RX[u] && SUB_RX[u].test(p));
 const secOf = p => SECTIONS.find(([, subs]) => subs.some(([u]) => subOn(u, p))) || SECTIONS[0];
 const BURGER = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="5.5" width="18" height="2.6" rx="1"/><rect x="3" y="10.7" width="18" height="2.6" rx="1"/><rect x="3" y="15.9" width="18" height="2.6" rx="1"/></svg>';
 const subLinks = (L, p, subs) => subs.map(([u, l]) => `<a href="${L(u)}"${subOn(u, p) ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('');
-const gtop = (L, p, lab) => { const [cur] = secOf(p); const claim = /^(directory|firms|firm|solicitors-in)\//.test(p);
+const gtop = (L, p, lab) => { const [cur] = p === '' ? [null] : secOf(p); const claim = /^(directory|firms|firm|solicitors-in)\//.test(p);
   return `<header class="gtop" id="gtop">
 <button type="button" class="gbtn gmenu" data-open="navd" aria-controls="navd" aria-expanded="false" aria-label="Menu">${BURGER}</button>
 <a class="gbrand" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><b>${NAME}</b><small>Intelligence</small></a>
@@ -294,7 +294,7 @@ const gtop = (L, p, lab) => { const [cur] = secOf(p); const claim = /^(directory
 <form class="gsearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="tq">Search law firms</label><input id="tq" name="q" type="search" placeholder="Search firms, numbers, towns or postcodes" autocomplete="off"></form>
 ${lab ? `<button type="button" class="gbtn gctl" data-open="side" aria-controls="side" aria-expanded="false">${esc(lab)}</button>` : ''}${MODEBTN}
 ${claim ? `<a class="gcta" href="mailto:${EMAIL}?subject=Claim%20a%20listing">Claim your firm</a>` : ''}</header>`; };
-const subnav = (L, p) => { const [cur] = secOf(p); return `<div class="ssubw">${SECTIONS.map(([s, subs], i) => `<nav class="ssub" id="sb${i}" aria-label="${s}"${s === cur ? '' : ' hidden'}>${subLinks(L, p, subs)}</nav>`).join('')}</div>`; };
+const subnav = (L, p) => { const [cur] = p === '' ? [null] : secOf(p); return `<div class="ssubw">${SECTIONS.map(([s, subs], i) => `<nav class="ssub" id="sb${i}" aria-label="${s}"${s === cur ? '' : ' hidden'}>${subLinks(L, p, subs)}</nav>`).join('')}</div>`; };
 const navDrawer = (L, p) => `<div class="navd" id="navd" aria-label="Menu"><div class="ah"><a class="sdmark" href="${L('insights/')}"><span>${NAME}<small>Intelligence</small></span></a><button type="button" class="sclose" data-close aria-label="Close menu">×</button></div>
 <a class="dback" href="${L('')}"><span aria-hidden="true">‹</span> Home</a>
 ${SECTIONS.map(([s, subs]) => `<nav class="slist" aria-label="${s}"><div class="sgh">${s}</div>${subLinks(L, p, subs)}</nav>`).join('')}
@@ -353,13 +353,17 @@ ${MODE === 'preview' ? `<meta name="claude:search" content="${esc((NAME + ': ' +
 <script type="application/ld+json">${JSON.stringify(graph(ld)).replace(/</g, '\\u003c')}</script>
 </head>
 ${site ? `<body class="site">
-${nav(L, active)}
+<a class="skip" href="#content">Skip to content</a>
+${gtop(L, p)}
+${subnav(L, p)}
 <main id="content">${body}</main>
-${footer(L, false)}` : `<body class="app${app ? '' : ' shell'}">
+${footer(L, false)}
+${navDrawer(L, p)}
+<div class="scrim" id="scrim" hidden></div>` : `<body class="app${app ? '' : ' shell'}">
 ${app ? body : shell(L, active, p, body, crumbs, dash, side)}`}
 <script>{const r=document.documentElement,B=[...document.querySelectorAll('.mode')];if(B.length){const lab=()=>B.forEach(b=>b.setAttribute('aria-label',r.dataset.mode==='dark'?'Switch to light mode':'Switch to dark mode'));lab();B.forEach(b=>b.addEventListener('click',()=>{r.dataset.mode=r.dataset.mode==='dark'?'light':'dark';lab();try{localStorage.setItem('sd-mode',r.dataset.mode)}catch(e){}}))}}</script>
 <script>{const b=document.getElementById('mbtn'),n=document.getElementById('mnav');if(b&&n){const set=o=>{b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Menu');n.classList.toggle('open',o)};b.addEventListener('click',()=>set(b.getAttribute('aria-expanded')!=='true'));n.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open')){set(false);b.focus()}})}}</script>
-${site ? '' : SHELL_JS}
+${SHELL_JS}
 ${scripts}
 </body>
 </html>`;
