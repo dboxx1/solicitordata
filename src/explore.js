@@ -2,7 +2,7 @@
 // firms, save the search in this browser or download it as CSV. Everything is kept in the address, so a search can be shared.
 (() => {
   const C = window.XP, $ = id => document.getElementById(id);
-  const body = $('xbody'), side = $('xf'), countEl = $('xcount'), ofEl = $('xof'), dsSel = $('xds');
+  const tq = $('tq'), body = $('xbody'), side = $('xf'), countEl = $('xcount'), ofEl = $('xof'), dsSel = $('xds');
   if (!C || !body) return;
   // row fields (see exploreData in build.mjs)
   const N = 0, NM = 1, HREF = 2, TOWN = 3, RG = 4, INC = 6, ST = 7, ACC = 8, TY = 9, EMP = 10, NET = 11, CORP = 12, OWN = 13, WEB = 14, BY = 15, OFF = 16, AREAS = 17, SC = 20, P = 21, B250 = 22, PC = 23;
@@ -121,6 +121,7 @@
   const sync = () => {
     side.querySelectorAll('[data-f]').forEach(el => { const v = F[el.dataset.f]; if (el.type === 'checkbox') el.checked = Array.isArray(v) && v.includes(el.value); else el.value = v ?? ''; });
     if (dsSel) dsSel.value = ds;
+    if (tq) tq.value = F.q || '';
   };
 
   // ---------- saved searches (this browser only) ----------
@@ -161,12 +162,9 @@
   $('xsave').addEventListener('click', () => { const l = store.get(), q = qs(); if (!l.some(s => s.q === q)) l.unshift({n: label(), q}); const ok = store.set(l.slice(0, 12)); const b = $('xsave'); b.textContent = ok ? 'Saved' : 'Can’t save here'; setTimeout(() => { b.textContent = 'Save search'; }, 1800); savedChips(); });
   $('xsaved').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { const l = store.get(); l.splice(+d.dataset.del, 1); store.set(l); savedChips(); return; } const a = e.target.closest('[data-load]'); if (a) { e.preventDefault(); history.replaceState(null, '', location.pathname + '?' + store.get()[+a.dataset.load].q); load(); run(); } });
   $('xcsv').addEventListener('click', csv);
-  // filters slide in on small screens
-  // on small screens the sidebar (filters tab) slides in
-  const tabs = [...document.querySelectorAll('[data-st]')], tab = w => tabs.forEach(b => { const on = b.dataset.st === w; b.setAttribute('aria-selected', String(on)); $('sp-' + b.dataset.st).hidden = !on; });
-  tabs.forEach(b => b.addEventListener('click', () => tab(b.dataset.st)));
-  const fb = $('xfb'), ap = $('xapply'), open = v => { tab('f'); const sd = $('side'); if (sd && sd.classList.contains('open') !== v) $(v ? 'menu' : 'sclose').click(); fb.setAttribute('aria-expanded', String(v)); };
-  fb.addEventListener('click', () => open(true)); ap.addEventListener('click', () => { open(false); $('xbody').scrollIntoView({block: 'start'}); });
+  // the top bar searches the explorer; on small screens the sidebar's Filters tab slides in
+  if (tq) { tq.addEventListener('input', () => { F.q = tq.value; clearTimeout(tm); tm = setTimeout(run, 250); }); tq.form && tq.form.addEventListener('submit', e => { e.preventDefault(); tq.blur(); }); }
+  $('xapply').addEventListener('click', () => { if (window.sdFilters) sdFilters(false); $('xbody').scrollIntoView({block: 'start'}); });
 
   fetch(C.data).then(r => r.json()).then(rows => { rows.forEach((r, i) => { r._i = i; }); D = rows; load(); run(true); })
     .catch(() => { body.innerHTML = '<p class="xempty">The firm data didn’t load. Refresh to try again.</p>'; });

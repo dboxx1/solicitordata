@@ -2,7 +2,7 @@
 // Row: [slug, name, number, town, nation, incorporated, checks, status, accounts rank, type, postcode, extra search text, icon, practice areas, employees, website, publishes prices (1), region]
 (() => {
   const S = window.SD || {}, $ = id => document.getElementById(id);
-  const rows = $('rows'), cnt = $('cnt'), showing = $('showing'), pager = $('pager'), q = $('q'), fs = $('fs'), chips = $('chips'), fcount = $('fcount'), side = $('dfilt') || $('side');
+  const rows = $('rows'), cnt = $('cnt'), showing = $('showing'), pager = $('pager'), q = $('q') || $('tq'), fs = $('fs'), chips = $('chips'), fcount = $('fcount'), side = $('dfilt') || $('side');
   const NATN = {E:'England', S:'Scotland', W:'Wales', N:'Northern Ireland'};
   const STL = {ok:['', 'Active'], od:[' warn', 'Filings overdue'], so:[' warn', 'Strike-off proposed']};
   const ACC = ['Dormant or none', 'Micro-entity', 'Small', 'Small', 'Medium', 'Full', 'Group'];
@@ -83,6 +83,7 @@
   }).catch(() => { rows.innerHTML = '<tr><td colspan="6" class="ld">The firm list didn’t load. Refresh to try again.</td></tr>'; });
   // events
   let tm; q.addEventListener('input', () => { run(); clearTimeout(tm); tm = setTimeout(toTable, 450); });
+  if (q.form) q.form.addEventListener('submit', e => e.preventDefault());
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); q.blur(); toTable(); } });
   fs.addEventListener('change', () => { [k, d] = [fs.value.split(':')[0], +fs.value.split(':')[1]]; run(); });
   side.addEventListener('change', e => { const i = e.target.closest('[data-f]'); if (!i) return; const f = i.dataset.f;

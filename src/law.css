@@ -409,3 +409,22 @@
 .xp1 .xfb{display:none!important}
 @media(max-width:980px){.xp1 .xfb{display:inline-flex!important}.dsh>.aside .xfs .xapply{display:block;font:600 14px Inter,sans-serif;padding:11px;border-radius:8px;border:0;background:#fff;color:#111113;margin:0}}
 .xsaved[hidden]{display:none}
+/* sidebar filters: one look for the directory and the explorer */
+.dsh>.aside .xfs .xl,.dsh>.aside .xfs .xg legend,.dsh>.aside .xfs .fg .nh{font:600 11px/1.3 Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#8e8e96;margin:0}
+.dsh>.aside .xfs .xg legend{margin-bottom:8px}
+.dsh>.aside .xfs .xl{gap:8px}
+.dsh>.aside .xfs select{appearance:none;-webkit-appearance:none;height:38px;padding:0 30px 0 10px;background:#1c1c20 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 4.2h6.8a.5.5 0 0 1 .38.82L6.38 8.6a.5.5 0 0 1-.76 0L2.22 5.02a.5.5 0 0 1 .38-.82z' fill='%23a1a1aa'/%3E%3C/svg%3E") no-repeat right 10px center/11px;border:1px solid rgba(255,255,255,.1);border-radius:var(--r);color:#f4f4f5;font:400 13.5px Inter,sans-serif;width:100%;box-shadow:none;cursor:pointer}
+.dsh>.aside .xfs input[type=number]{height:38px}
+.dirs .fg{border:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.dirs .fg .nh{margin-bottom:6px}
+.dirs .fg select{margin-bottom:6px}
+.dsh>.aside .dirs .opt{color:#d4d4d8;font-size:13.5px;padding:5px 8px;margin:0 -8px}
+.dsh>.aside .dirs .opt:hover{background:rgba(255,255,255,.06)}
+.dsh>.aside .dirs .opt input{accent-color:#fff}
+.dsh>.aside .dirs .opt em{color:#71717a}
+.dsh>.aside .dirs .fgl{color:#8e8e96;font-size:12px;margin-top:4px}
+.dsh>.aside .dirs .fgl:hover{color:#fff}
+.tb .xfb{display:none}
+.tb .xfb b{margin-left:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:11px;display:inline-grid;place-items:center}
+.tb .xfb b[hidden]{display:none}
+@media(max-width:980px){.tb .xfb{display:inline-flex;align-items:center;height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);font:500 14px Inter,sans-serif;color:var(--ink);width:auto}}
