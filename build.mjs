@@ -286,14 +286,14 @@ const subOn = (u, p) => u === p || !!(SUB_RX[u] && SUB_RX[u].test(p));
 const secOf = p => SECTIONS.find(([, subs]) => subs.some(([u]) => subOn(u, p))) || SECTIONS[0];
 const BURGER = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="5.5" width="18" height="2.6" rx="1"/><rect x="3" y="10.7" width="18" height="2.6" rx="1"/><rect x="3" y="15.9" width="18" height="2.6" rx="1"/></svg>';
 const subLinks = (L, p, subs) => subs.map(([u, l]) => `<a href="${L(u)}"${subOn(u, p) ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('');
-const gtop = (L, p, lab) => { const [cur] = p === '' ? [null] : secOf(p); const claim = /^(directory|firms|firm|solicitors-in)\//.test(p);
+const gtop = (L, p, lab) => { const [cur] = p === '' ? [null] : secOf(p);
   return `<header class="gtop" id="gtop">
 <button type="button" class="gbtn gmenu" data-open="navd" aria-controls="navd" aria-expanded="false" aria-label="Menu">${BURGER}</button>
 <a class="gbrand" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><b>${NAME}</b><small>Intelligence</small></a>
 <nav class="gnav" aria-label="Sections">${SECTIONS.map(([s, subs], i) => `<a href="${L(subs[0][0])}" data-sec aria-controls="sb${i}" aria-expanded="${s === cur}"${s === cur ? ' class="on" aria-current="true"' : ''}>${s}</a>`).join('')}</nav>
 <form class="gsearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="tq">Search law firms</label><input id="tq" name="q" type="search" placeholder="Search firms, numbers, towns or postcodes" autocomplete="off"></form>
 ${lab ? `<button type="button" class="gbtn gctl" data-open="side" aria-controls="side" aria-expanded="false">${esc(lab)}</button>` : ''}${MODEBTN}
-${claim ? `<a class="gcta" href="mailto:${EMAIL}?subject=Claim%20a%20listing">Claim your firm</a>` : ''}</header>`; };
+</header>`; };
 const subnav = (L, p) => { const [cur] = p === '' ? [null] : secOf(p); return `<div class="ssubw">${SECTIONS.map(([s, subs], i) => `<nav class="ssub" id="sb${i}" aria-label="${s}"${s === cur ? '' : ' hidden'}>${subLinks(L, p, subs)}</nav>`).join('')}</div>`; };
 const navDrawer = (L, p) => `<div class="navd" id="navd" aria-label="Menu"><div class="ah"><a class="sdmark" href="${L('insights/')}"><span>${NAME}<small>Intelligence</small></span></a><button type="button" class="sclose" data-close aria-label="Close menu">×</button></div>
 <a class="dback" href="${L('')}"><span aria-hidden="true">‹</span> Home</a>
@@ -764,6 +764,8 @@ function firmPage(f) {
   qa.push([`Is ${f.nm} still trading?`, f.stKey === 'ok' ? `Companies House lists ${f.nm} as active, with its accounts and confirmation statement up to date (${NAME} snapshot ${SYNC}).` : f.stKey === 'od' ? `Companies House lists ${f.nm} as active, but shows ${[past(f.acc.due) && 'its accounts', past(f.cs.due) && 'its confirmation statement'].filter(Boolean).join(' and ')} as overdue.` : f.stKey === 'so' ? `Companies House has proposed striking ${f.nm} off the register.` : `Companies House shows ${f.nm} as \u201C${f.st.toLowerCase()}\u201D.`]);
   main += `<section class="card" id="faq"><header><h2 style="font-size:16px">Quick answers about ${esc(f.nm)}</h2></header><div class="qa">${qa.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>`;
   main = `<section class="card" id="overview"><header><h2 style="font-size:16px">About ${esc(f.nm)}</h2><span class="mute" style="font-size:13px">Updated ${esc(monYr(ISO))}</span></header><div class="ovw">${overview(f).map(t => `<p>${esc(t)}</p>`).join('')}</div><p class="ovn">Written from the Companies House register. Facts only, no opinions.</p></section>` + main;
+  // the overview and the checks sit beside the side column; every section after them runs full width
+  const sAt = main.indexOf('<section class="card" id="score"'), sEnd = main.indexOf('</section>', sAt >= 0 ? sAt : 0) + 10, rest = main.slice(sEnd);
   const sameAddr = F.filter(x => x !== f && x.pc && x.pc === f.pc && x.addr[0] === f.addr[0]).slice(0, 6);
   const side = [
     `<section class="card"><header><h2 style="font-size:16px">Before you instruct a firm</h2></header><ul class="tips"><li>Check it on <a href="${reg[1]}" rel="noopener">${esc(reg[2])}</a>.</li><li>Ask for its costs in writing and who will handle your matter.</li><li>If something goes wrong, complain to the firm first. In England and Wales you can then go to the <a href="https://www.legalombudsman.org.uk/" rel="noopener">Legal Ombudsman</a>.</li></ul></section>`,
@@ -782,7 +784,7 @@ function firmPage(f) {
 <p class="abt">${esc(isLLP(f) ? `Limited liability partnership registered in ${f.nation}.` : `${f.why === 'sic' ? 'Registered as solicitors' : 'Law firm'} at Companies House, based in ${f.town || f.nation}.`)}</p>
 <div class="acts">${W ? `<a class="b1" href="${esc(W.url)}" rel="nofollow noopener">Visit ${esc(W.host)} \u2197</a>` : `<a class="b1" href="${chUrl(f.n)}" rel="nofollow noopener">View on Companies House \u2197</a>`}<a class="b2" href="${reg[1]}" rel="noopener">Check the regulator \u2197</a></div></div>
 <aside class="glance"><h2>At a glance</h2>${glance.map(([k, v]) => `<div><span>${esc(k)}</span><b style="font-weight:500">${v}</b></div>`).join('')}</aside></div></div>${statBar(hst)}</header><div class="wrap">
-<div class="pb"><div class="main">${main}</div><div class="side">${side}</div></div>
+<div class="pb"><div class="main">${main.slice(0, main.length - rest.length)}</div><div class="side">${side}</div></div>${rest ? `<div class="pfull">${rest}</div>` : ''}
 <section class="rel" id="related"><h2>${f.town && rel.some(x => x.town === f.town) ? 'More law firms in ' + esc(f.town) : 'More law firms in ' + esc(f.nation)}</h2><div class="minis">${rel.map(mini).join('')}</div></section>
 <nav class="pn" aria-label="Next and previous firms"><a href="${L(firmPath(pv))}">\u2039 <b>${esc(pv.nm)}</b></a><a href="${L(firmPath(nx))}" style="text-align:right"><b>${esc(nx.nm)}</b> \u203A</a></nav>
 </div></main>`;

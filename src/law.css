@@ -688,3 +688,6 @@
 .aside .slist a.sl2::before{content:"";width:8px;height:8px;margin-right:8px;border-left:1px solid #52525b;border-bottom:1px solid #52525b;flex:none;transform:translateY(-3px)}
 .aside .slist a.sl2{justify-content:flex-start}
 .aside .slist a.sl2[aria-current]{color:#fff}
+/* firm pages: sections after the checks run the full width under the two columns */
+.dsh .pgc>main>.wrap>.pfull{margin:0!important;background:none!important;box-shadow:none!important;display:flex;flex-direction:column;gap:var(--sep)}
+.dsh .pgc .pfull>*{margin:0!important}
