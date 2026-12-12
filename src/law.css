@@ -921,3 +921,13 @@ tr.rtot th,tr.rtot td{font-weight:600;background:color-mix(in srgb,var(--mute) 8
 .cxnav a:hover{background:rgba(255,255,255,.06);color:#fff}
 .cxnav a[aria-current]{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
 .cxln.cxfc{stroke-dasharray:2 4;opacity:.55}
+/* sidebar controls: even spacing */
+.dsh>.aside .cxside{gap:18px!important;padding:4px 16px 22px!important}
+.dsh>.aside .cxside .cxf{gap:7px}
+.dsh>.aside .cxside .cxf>span{letter-spacing:.07em}
+.dsh>.aside .cxside .cxs button{height:34px}
+.dsh>.aside .cxside .cxkg{margin:0 0 10px}
+.dsh>.aside .cxside .cxkg:empty{display:none}
+.dsh>.aside .cxside .cxadd{height:36px;border-radius:8px;border-style:solid}
+.dsh>.aside .cxside .cxhint{margin-top:8px;font-size:12px}
+.dsh>.aside .xf.xfs.cxside{display:flex!important;flex-direction:column;gap:18px!important;padding:4px 0 22px!important}

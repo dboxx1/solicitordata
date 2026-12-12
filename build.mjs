@@ -1748,11 +1748,12 @@ function chartsPage() {
 <noscript><p class="card" style="padding:16px">This dashboard needs JavaScript. The same figures are on the <a href="${L('research/')}">research page</a> and in our <a href="${L('data/')}">datasets</a>.</p></noscript>
 </div></div></main>`;
   const op = h => h.replace('<details class="sacc">', '<details class="sacc" open>');
+  const sel = (k, l, opts) => `<label class="cxf"><span>${l}</span><select data-sel="${k}">${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
   const ctl = `<div class="xf xfs cxside">
 <label class="cxf"><span>Measure</span><select id="cxm"></select></label>
-<div class="cxf"><span>Period</span>${seg('range', [['1y', '1Y'], ['3y', '3Y'], ['5y', '5Y'], ['10y', '10Y'], ['all', 'All']])}</div>
-<div class="cxf"><span>Group by</span>${seg('per', [['m', 'Month'], ['q', 'Quarter'], ['y', 'Year']])}</div>
-<div class="cxf"><span>Show</span>${seg('mode', [['v', 'Values'], ['pc', 'Per 100k'], ['idx', 'Index']])}</div>
+${sel('range', 'Period', [['1y', 'Last year'], ['3y', 'Last 3 years'], ['5y', 'Last 5 years'], ['10y', 'Last 10 years'], ['all', 'All years']])}
+${sel('per', 'Group by', [['m', 'Month'], ['q', 'Quarter'], ['y', 'Year']])}
+${sel('mode', 'Show', [['v', 'Values'], ['pc', 'Per 100,000 people'], ['idx', 'Index (first period = 100)']])}
 <div class="cxf"><span>Chart</span>${seg('type', [['line', 'Line'], ['bar', 'Bars']])}</div>
 <div class="cxf"><span>Projection</span>${seg('fc', [['true', 'On'], ['false', 'Off']])}</div></div>`;
   const side = ['Chart', op(acc('chart', 'Chart settings', ctl)) + op(acc('pin', 'Compare', `<div class="xf xfs cxside"><div class="cxkeys" id="cxk"></div></div>`)) + acc('grid', 'Dashboards', `<nav class="cxnav">${[['charts/', 'Trends and forecasts'], ['insights/', 'Market overview'], ['regions/', 'Regions'], ['index/', 'Market Monitor'], ['research/', 'Market research'], ['rankings/', 'Rankings']].map(([u, t]) => `<a href="${L(u)}"${u === p ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`)];

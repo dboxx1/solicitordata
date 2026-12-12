@@ -160,12 +160,14 @@
     $('cxm').value = st.m;
     const regs = D.keys.filter(k => opts.includes(k)), extra = opts.filter(k => !D.keys.includes(k));
     const chip = k => `<button type="button" class="cxc${st.k.includes(k) ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${st.k.includes(k)}"${st.k.includes(k) ? ` style="--cc:${col(k)}"` : ''}>${st.k.includes(k) ? swatch(k) : ''}${esc(k === 'UK' ? 'UK' : label(k))}</button>`;
-    const exOn = extra.filter(k => st.k.includes(k)), exOff = extra.filter(k => !st.k.includes(k));
-    $('cxk').innerHTML = `<div class="cxkg">${regs.map(chip).join('')}${exOn.map(chip).join('')}${exOff.length ? `<select class="cxadd" id="cxadd" aria-label="Add a ${S.id === 'inc' ? 'type or practice area' : 'type'}"><option value="">+ ${S.id === 'inc' ? 'Type or practice area' : 'Type'}\u2026</option>${exOff.map(k => `<option value="${esc(k)}">${esc(label(k))}</option>`).join('')}</select>` : ''}</div><p class="cxhint">Compare up to ${MAXK}.</p>`;
+    const on = [...regs, ...extra].filter(k => st.k.includes(k)), offR = regs.filter(k => !st.k.includes(k)), offX = extra.filter(k => !st.k.includes(k));
+    $('cxk').innerHTML = `<div class="cxkg">${on.map(chip).join('')}</div>${offR.length || offX.length ? `<select class="cxadd" id="cxadd" aria-label="Add to the chart"><option value="">+ Add to compare\u2026</option>${offR.length ? `<optgroup label="Regions">${offR.map(k => `<option value="${esc(k)}">${esc(label(k))}</option>`).join('')}</optgroup>` : ''}${offX.length ? `<optgroup label="${S.id === 'inc' ? 'Type and practice area' : 'Type'}">${offX.map(k => `<option value="${esc(k)}">${esc(label(k))}</option>`).join('')}</optgroup>` : ''}</select>` : ''}<p class="cxhint">${st.k.length > 1 ? 'Tap one to remove it. ' : ''}Compare up to ${MAXK}.</p>`;
     const ad = $('cxadd'); if (ad) ad.addEventListener('change', () => ad.value && toggleKey(ad.value));
     document.querySelectorAll('[data-set]').forEach(b => { const [k, v] = b.dataset.set.split(':'); b.setAttribute('aria-pressed', String(st[k] === v || (k === 'fc' && String(st.fc) === v))); b.classList.toggle('on', st[k] === v || (k === 'fc' && String(st.fc) === v)); });
     const pcOk = S.unit !== '£' && opts.some(k => D.pop[k] || k === 'UK');
-    const pcb = document.querySelector('[data-set="mode:pc"]'); pcb.disabled = !pcOk; if (!pcOk && st.mode === 'pc') st.mode = 'v';
+    if (!pcOk && st.mode === 'pc') st.mode = 'v';
+    const pco = document.querySelector('[data-sel="mode"] option[value="pc"]'); if (pco) pco.disabled = !pcOk;
+    document.querySelectorAll('[data-sel]').forEach(x => { x.value = st[x.dataset.sel]; });
     $('cxrg').innerHTML = D.keys.map(k => `<option value="${esc(k)}"${k === st.rg ? ' selected' : ''}>${esc(label(k))}</option>`).join('');
     $('cxdim').value = st.dim;
   }
@@ -177,6 +179,7 @@
     const s = e.target.closest('[data-set]'); if (s && !s.disabled) { const [k, v] = s.dataset.set.split(':'); st[k] = k === 'fc' ? v === 'true' : v; render(); return; }
     const t = e.target.closest('#cxview'); if (t) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', String(on)); t.textContent = on ? 'Show chart' : 'Show table'; $('cxtbl').hidden = !on; $('cxtrend').hidden = on; }
   });
+  document.addEventListener('change', e => { const x = e.target.closest('[data-sel]'); if (x) { st[x.dataset.sel] = x.value; render(); } });
   $('cxm').addEventListener('change', e => { st.m = e.target.value; const S = ser(); if (S.agg !== 'sum' && st.per === 'm' && st.range === 'all') st.range = '10y'; render(); });
   $('cxrg').addEventListener('change', e => { st.rg = e.target.value; drawPie(); writeHash(); });
   $('cxdim').addEventListener('change', e => { st.dim = e.target.value; drawPie(); writeHash(); });
