@@ -162,8 +162,11 @@
   $('xsaved').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { const l = store.get(); l.splice(+d.dataset.del, 1); store.set(l); savedChips(); return; } const a = e.target.closest('[data-load]'); if (a) { e.preventDefault(); history.replaceState(null, '', location.pathname + '?' + store.get()[+a.dataset.load].q); load(); run(); } });
   $('xcsv').addEventListener('click', csv);
   // filters slide in on small screens
-  const fb = $('xfb'), ap = $('xapply'), open = v => { side.classList.toggle('open', v); fb.setAttribute('aria-expanded', String(v)); };
-  fb.addEventListener('click', () => open(!side.classList.contains('open'))); ap.addEventListener('click', () => { open(false); $('xbody').scrollIntoView({block: 'start'}); });
+  // on small screens the sidebar (filters tab) slides in
+  const tabs = [...document.querySelectorAll('[data-st]')], tab = w => tabs.forEach(b => { const on = b.dataset.st === w; b.setAttribute('aria-selected', String(on)); $('sp-' + b.dataset.st).hidden = !on; });
+  tabs.forEach(b => b.addEventListener('click', () => tab(b.dataset.st)));
+  const fb = $('xfb'), ap = $('xapply'), open = v => { tab('f'); const sd = $('side'); if (sd && sd.classList.contains('open') !== v) $(v ? 'menu' : 'sclose').click(); fb.setAttribute('aria-expanded', String(v)); };
+  fb.addEventListener('click', () => open(true)); ap.addEventListener('click', () => { open(false); $('xbody').scrollIntoView({block: 'start'}); });
 
   fetch(C.data).then(r => r.json()).then(rows => { rows.forEach((r, i) => { r._i = i; }); D = rows; load(); run(true); })
     .catch(() => { body.innerHTML = '<p class="xempty">The firm data didn’t load. Refresh to try again.</p>'; });

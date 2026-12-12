@@ -256,11 +256,13 @@ const dashSide = (L, p) => {
 };
 const CLAIM = `<a class="sad" href="mailto:${EMAIL}?subject=Claim%20a%20listing"><small>For firms</small><b>Claim your listing</b>Add your website, logo and practice areas, or tell us if something is wrong.<span>Email us \u2192</span></a>`;
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 2.5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.7a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"/><path d="M15.4 17.3l1.9-1.9 4.3 4.3a1.35 1.35 0 0 1-1.9 1.9z"/></svg>';
-const shell = (L, active, p, body, crumbs, dash) => `<a class="skip" href="#content">Skip to content</a>
+const shell = (L, active, p, body, crumbs, dash, xside = '') => `<a class="skip" href="#content">Skip to content</a>
 <div class="appx${dash ? ' dsh' : ''}">
 <aside class="aside" id="side" aria-label="${dash ? 'Dashboard' : 'Site'}">
 <div class="ah">${dash ? `<a class="sdmark" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><span>${NAME}<small>Intelligence</small></span></a>` : `<a class="brand" href="${L('')}" aria-label="${NAME} home">${NAME}</a>`}<button type="button" class="sclose" id="sclose" aria-label="Close menu">\u00D7</button></div>
-${dash ? dashSide(L, p) : sideNav(L, active, p) + `
+${dash && xside ? `<div class="stabs" role="tablist" aria-label="Sidebar"><button type="button" role="tab" id="st-f" data-st="f" aria-controls="sp-f" aria-selected="true">Filters</button><button type="button" role="tab" id="st-m" data-st="m" aria-controls="sp-m" aria-selected="false">Menu</button></div>
+<div class="spane" id="sp-f" role="tabpanel" aria-labelledby="st-f">${xside}</div>
+<div class="spane" id="sp-m" role="tabpanel" aria-labelledby="st-m" hidden>${dashSide(L, p)}</div>` : dash ? dashSide(L, p) : sideNav(L, active, p) + `
 <nav class="sgrp" aria-label="Regions"><div class="sgh">Regions</div>${REG_ON.map(r => `<a href="${L(regPath(r))}"${cur(p === regPath(r), true)}>${esc(r)}<em>${gb(REGF[r].length)}</em></a>`).join('')}</nav>
 <nav class="sgrp" aria-label="Biggest towns"><div class="sgh">Biggest towns</div>${TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).slice(0, 10).map(([t, l]) => `<a href="${L(townPath(t))}"${cur(p === townPath(t), true)}>${esc(t)}<em>${gb(l.length)}</em></a>`).join('')}</nav>
 ${CLAIM}`}
@@ -277,7 +279,7 @@ ${/<main[\s>]/.test(body) ? body : `<main>${body}</main>`}
 ${footer(L, true)}
 </div></div></div>`;
 const SHELL_JS = `<script>{const s=document.getElementById('side'),k=document.getElementById('scrim'),m=document.getElementById('menu')||document.getElementById('fbtn'),c=document.getElementById('sclose');if(s&&k&&m&&c){const d=v=>{s.classList.toggle('open',v);k.hidden=!v;document.body.style.overflow=v?'hidden':'';m.setAttribute('aria-expanded',v);(v?c:m).focus()};m.addEventListener('click',()=>d(true));c.addEventListener('click',()=>d(false));k.addEventListener('click',()=>d(false));const a=document.getElementById('sapply');if(a)a.addEventListener('click',()=>d(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&s.classList.contains('open'))d(false)});matchMedia('(min-width:981px)').addEventListener('change',e=>{if(e.matches&&s.classList.contains('open'))d(false)})}}</script>`;
-const page = ({p, depth, title, desc, active, body, ld = [], scripts = '', type = 'website', robots = '', app = false, site = false, crumbs = null, main = null, dash = false}) => {
+const page = ({p, depth, title, desc, active, body, ld = [], scripts = '', type = 'website', robots = '', app = false, site = false, crumbs = null, main = null, dash = false, side = ''}) => {
   const L = linker(depth), canon = SITE + '/' + p;
   if (crumbs) ld = [...ld, crumbLD([['Home', ''], ...crumbs.map(([n, u], i) => [n, i === crumbs.length - 1 ? p : u.split('#')[0]])].filter((c, i, a) => a.findIndex(d => d[1] === c[1]) === i))];
   const graph = graphLD({canon, title, desc, main, crumbs: !!crumbs});
@@ -302,7 +304,7 @@ ${site ? `<body class="site">
 ${nav(L, active)}
 <main id="content">${body}</main>
 ${footer(L, false)}` : `<body class="app${app ? '' : ' shell'}">
-${app ? body : shell(L, active, p, body, crumbs, dash)}`}
+${app ? body : shell(L, active, p, body, crumbs, dash, side)}`}
 <script>{const r=document.documentElement,b=document.getElementById('mode');if(b){const lab=()=>b.setAttribute('aria-label',r.dataset.mode==='dark'?'Switch to light mode':'Switch to dark mode');lab();b.addEventListener('click',()=>{r.dataset.mode=r.dataset.mode==='dark'?'light':'dark';lab();try{localStorage.setItem('sd-mode',r.dataset.mode)}catch(e){}})}}</script>
 <script>{const b=document.getElementById('mbtn'),n=document.getElementById('mnav');if(b&&n){const set=o=>{b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Menu');n.classList.toggle('open',o)};b.addEventListener('click',()=>set(b.getAttribute('aria-expanded')!=='true'));n.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&n.classList.contains('open')){set(false);b.focus()}})}}</script>
 ${site ? '' : SHELL_JS}
@@ -1157,9 +1159,7 @@ function explorerPage() {
   const depth = 1, L = linker(depth);
   const opt = (v, l) => `<option value="${v}">${esc(l)}</option>`;
   const ck = (f, v, l) => `<label class="xo"><input type="checkbox" data-f="${f}" value="${v}"><span>${esc(l)}</span></label>`;
-  const body = `<main class="hp bpg">${dhead({kicker:'Directory \u00B7 Advanced search', h1:'Data Explorer', lede:`Build your own dataset from ${gb(LIVE.length)} UK law firms: filter, then view as a table or chart, compare firms side by side, save the search or download it as CSV.`, tools:`<div class="dtools"><label class="dsel"><span>Dataset</span><select id="xds" aria-label="Dataset">${opt('firms', 'Law firms')}${opt('prices', 'Published prices')}</select></label><span class="dsnap">Updated ${esc(UPD)}</span></div>`})}
-<div class="wrap xp">
-<aside class="xf" id="xf" aria-label="Filters"><div class="xfh"><b>Filters</b><button type="button" id="xreset">Reset</button></div>
+  const side = `<div class="xf xfs" id="xf" role="search" aria-label="Filters">
 <label class="xl">Search<input id="xq" data-f="q" type="search" placeholder="Name, town, postcode or number" autocomplete="off"></label>
 <label class="xl">Geography<select data-f="rg">${opt('', 'All United Kingdom')}${REG_ON.map(r => opt(REGIONS.indexOf(r), r)).join('')}</select></label>
 <fieldset class="xg"><legend>Firm status</legend>${ck('st', 'ok', 'Active, filings on time')}${ck('st', 'od', 'Filings overdue')}${ck('st', 'so', 'Strike-off proposed')}</fieldset>
@@ -1172,8 +1172,10 @@ function explorerPage() {
 <label class="xl">Checks passed<select data-f="sc">${opt('', 'Any')}${opt('4', '4 or more')}${opt('5', '5 or more')}${opt('6', 'All 6')}</select></label>
 <fieldset class="xg"><legend>Online</legend>${ck('web', '1', 'Website found')}${ck('fee', '1', 'Publishes prices')}</fieldset>
 <div class="xl">Published fee<select data-f="pk">${EXK.map(k => opt(k, PK[k][0].replace(/, per hour$/, ' (hourly)'))).join('')}</select><div class="xr2"><input data-f="pmin" type="number" min="0" inputmode="numeric" placeholder="\u00A3 min" aria-label="Lowest fee"><input data-f="pmax" type="number" min="0" inputmode="numeric" placeholder="\u00A3 max" aria-label="Highest fee"></div></div>
-<button type="button" class="xapply" id="xapply">Show results</button>
-</aside>
+<div class="xfoot"><button type="button" class="xapply" id="xapply">Show results</button><button type="button" class="xrst" id="xreset">Reset filters</button></div>
+</div>`;
+  const body = `<main class="hp bpg">${dhead({kicker:'Directory \u00B7 Advanced search', h1:'Data Explorer', lede:`Build your own dataset from ${gb(LIVE.length)} UK law firms: filter, then view as a table or chart, compare firms side by side, save the search or download it as CSV.`, tools:`<div class="dtools"><label class="dsel"><span>Dataset</span><select id="xds" aria-label="Dataset">${opt('firms', 'Law firms')}${opt('prices', 'Published prices')}</select></label><span class="dsnap">Updated ${esc(UPD)}</span></div>`})}
+<div class="wrap xp xp1">
 <section class="xres" aria-label="Results">
 <div class="xbar"><button type="button" class="fbtn xfb" id="xfb" aria-controls="xf">Filters</button><p class="xcount"><b id="xcount">\u2026</b> <span id="xof">of ${gb(LIVE.length)} firms</span></p>
 <div class="xviews" role="tablist" aria-label="View"><button type="button" role="tab" data-v="table" aria-selected="true">Table</button><button type="button" role="tab" data-v="chart" aria-selected="false">Chart</button><button type="button" role="tab" data-v="compare" aria-selected="false">Compare <span id="xcn"></span></button></div>
@@ -1182,7 +1184,7 @@ function explorerPage() {
 <div id="xbody" class="xbody"><p class="dload">Loading ${gb(LIVE.length)} firms\u2026</p></div>
 </section></div>
 <div class="tip" id="tip" role="status" hidden></div></main>`;
-  return page({dash:true, p:'explorer/', depth, title:`Data Explorer: filter, chart, compare and export UK law firms | ${NAME}`, desc:`Filter ${gb(LIVE.length)} UK law firms by region, size, ownership, practice area, age and published fees, then chart, compare and download the results.`, active:'explorer', body, crumbs:[['Data Explorer']],
+  return page({dash:true, side, p:'explorer/', depth, title:`Data Explorer: filter, chart, compare and export UK law firms | ${NAME}`, desc:`Filter ${gb(LIVE.length)} UK law firms by region, size, ownership, practice area, age and published fees, then chart, compare and download the results.`, active:'explorer', body, crumbs:[['Data Explorer']],
     scripts:`<script>window.XP=${JSON.stringify({data:L('assets/explore.json'), regions:REGIONS, areas:AREA, pk:Object.fromEntries(EXK.map(k => [k, PK[k][0].replace(/, per hour$/, ' (hourly)')])), keys:EXK, total:LIVE.length, sraTowns:0}).replace(/</g, '\\u003c')}</script><script src="${L('assets/explore.js')}"></script><script src="${L('assets/home.js')}"></script>`});
 }
 
