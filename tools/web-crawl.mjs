@@ -17,11 +17,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import dns from 'node:dns';
+import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const OUT = 'data', WEB = path.join(OUT, 'web.json');
-const UA = 'Mozilla/5.0 (compatible; SolicitorDataBot/1.0; +https://solicitordata.com/about/#crawler)';
+export const UA = 'Mozilla/5.0 (compatible; SolicitorDataBot/1.0; +https://solicitordata.com/about/#crawler)';
 const TODAY = new Date().toISOString().slice(0, 10);
 const log = (...a) => console.error(new Date().toISOString().slice(11, 19), ...a);
 const resolver = new dns.promises.Resolver({timeout: 4000, tries: 2});
@@ -59,7 +60,7 @@ export function candidates(name) {
 const resolves = d => dnsSlot(async () => { for (const h of [d, 'www.' + d]) { try { if ((await resolver.resolve4(h)).length) return true; } catch { /* try the next */ } } return false; });
 
 // ---------- fetching ----------
-async function get(url, max = 1_500_000, ms = 10000) {
+export async function get(url, max = 1_500_000, ms = 10000) {
   try {
     const res = await fetch(url, {redirect: 'follow', signal: AbortSignal.timeout(ms), headers: {'user-agent': UA, accept: 'text/html,application/xhtml+xml', 'accept-language': 'en-GB,en;q=0.8'}});
     if (!res.ok || !/text\/html|xhtml/i.test(res.headers.get('content-type') || 'text/html')) { res.body?.cancel().catch(() => {}); return null; }
@@ -70,7 +71,7 @@ async function get(url, max = 1_500_000, ms = 10000) {
   } catch { return null; }
 }
 const ROBOTS = new Map();
-async function allowed(u) {
+export async function allowed(u) {
   const {origin, pathname} = new URL(u);
   if (!ROBOTS.has(origin)) ROBOTS.set(origin, (async () => {
     try {
@@ -96,13 +97,13 @@ async function allowed(u) {
   }
   return !best || best[0];
 }
-async function page(u) { return (await allowed(u)) ? get(u) : null; }
+export async function page(u) { return (await allowed(u)) ? get(u) : null; }
 
 // ---------- reading a page ----------
-const text = html => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
-const attrOf = (tag, k) => (tag.match(new RegExp('\\s' + k + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i')) || []).slice(1).find(x => x !== undefined);
-const abs = (h, base) => { try { const u = new URL(h.trim().replace(/&amp;/g, '&'), base); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; } };
-const anchors = html => [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map(m => ({href: attrOf(m[1], 'href') || '', text: text(m[2]).trim()}));
+export const text = html => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+export const attrOf = (tag, k) => (tag.match(new RegExp('\\s' + k + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i')) || []).slice(1).find(x => x !== undefined);
+export const abs = (h, base) => { try { const u = new URL(h.trim().replace(/&amp;/g, '&'), base); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; } };
+export const anchors = html => [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map(m => ({href: attrOf(m[1], 'href') || '', text: text(m[2]).trim()}));
 export function numberRe(n) {
   const m = n.match(/^([A-Z]{2})?(\d+)$/i); if (!m) return null;
   return m[1] ? new RegExp(`\\b${m[1]}\\s?0*${m[2].replace(/^0+/, '')}\\b`, 'i') : new RegExp(`(?<![\\d])0*${m[2].replace(/^0+/, '')}(?![\\d])`);
@@ -223,11 +224,13 @@ export async function crawl(f, known) {
 }
 
 // ---------- runs ----------
-async function pool(items, n, fn) { let i = 0, done = 0; const t0 = Date.now(); await Promise.all(Array.from({length: n}, async () => { while (i < items.length) { const k = i++; await fn(items[k], k); if (++done % 200 === 0) log(done, 'of', items.length, Math.round((Date.now() - t0) / 1000) + 's'); } })); }
+export async function pool(items, n, fn) { let i = 0, done = 0; const t0 = Date.now(); await Promise.all(Array.from({length: n}, async () => { while (i < items.length) { const k = i++; await fn(items[k], k); if (++done % 200 === 0) log(done, 'of', items.length, Math.round((Date.now() - t0) / 1000) + 's'); } })); }
 const loadWeb = () => fs.existsSync(WEB) ? JSON.parse(fs.readFileSync(WEB, 'utf8')) : {};
-const writeMap = (file, map) => fs.writeFileSync(file, '{\n' + Object.keys(map).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(map[k])).join(',\n') + '\n}\n');
+export const writeMap = (file, map) => fs.writeFileSync(file, '{\n' + Object.keys(map).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(map[k])).join(',\n') + '\n}\n');
 
-if (opt('--firm')) {
+const MAIN = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (!MAIN) { /* imported by another tool */ }
+else if (opt('--firm')) {
   const f = JSON.parse(fs.readFileSync(path.join(OUT, 'firms.json'), 'utf8')).find(x => x.n === opt('--firm'));
   console.log(candidates(f.name)); console.log(JSON.stringify(await crawl(f, loadWeb()[f.n]), null, 1));
 } else if (opt('--shard')) {
