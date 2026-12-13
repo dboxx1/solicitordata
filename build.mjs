@@ -480,7 +480,7 @@ function homeCards(L) {
     ['research/', 'Market research', `Firms per head of population, new entrants, ownership and financial health for every region, with official figures.`, `<p class="mk-t">Firms per 100,000 people</p>${bars(R, v => v.toFixed(1))}`],
     ['index/', 'Market Monitor', `What changed last month: new firms, owner changes, takeovers, borrowing and the regulator’s figures.`, `<div class="mk-k"><b>${idxOf(LASTM) ?? '—'}</b><span>activity index, ${esc(mLabel(LASTM))}</span></div>${cols}`],
   ];
-  return `<section class="hcards" aria-labelledby="hc-h"><div class="wrap"><h2 id="hc-h">Explore the UK legal market</h2><div class="hcg">${C.map(([u, t, d, mk]) => `<a class="hcard" href="${L(u)}"><div class="hct"><h3>${t}</h3><p>${d}</p><span class="hcm">Open →</span></div><div class="mk" aria-hidden="true">${mk}</div></a>`).join('')}</div></div></section>`;
+  return `<section class="hcards" aria-label="Explore the UK legal market"><div class="wrap"><div class="hcg">${C.map(([u, t, d, mk]) => `<a class="hcard" href="${L(u)}"><div class="hct"><h3>${t}</h3><p>${d}</p><span class="hcm">Open →</span></div><div class="mk" aria-hidden="true">${mk}</div></a>`).join('')}</div></div></section>`;
 }
 function home() {
   const depth = 0, L = linker(depth);
@@ -540,8 +540,8 @@ function home() {
   const tryQ = [RANKED[0] && RANKED[0].nm.split(' ')[0], 'Manchester', RANKED[3] && RANKED[3].n, 'LS1', 'Cardiff'].filter(Boolean);
   const body = `<section class="hero2 hfull"><div class="h2bg" aria-hidden="true"><div>${tiles}</div></div><div class="wrap"><div class="h2c">
 <p class="live"><i></i>Register snapshot ${esc(SYNC)}</p>
-<h1>Search every UK law firm</h1>
-<p class="lede">${gb(LIVE.length)} firms from Companies House: who owns them, their accounts, prices and borrowing, and how the market around them is moving.</p>
+<h1>Explore the UK legal market</h1>
+<p class="lede">Search ${gb(LIVE.length)} law firms from Companies House: who owns them, their accounts, prices and borrowing, and how the market around them is moving.</p>
 <form class="hsearch" action="${L('directory/')}" method="get" role="search" id="hs" data-idx="${L('assets/firms.json')}" data-dir="${L('directory/')}" data-firm="${MODE === 'prod' ? '/firms/' : 'firms/'}" data-end="${MODE === 'prod' ? '/' : '/index.html'}" data-dyn="${MODE === 'preview' ? 'firm/index.html?n=' : ''}"><label class="search" for="hq">${SEARCH_ICON}<span hidden>Search</span><input id="hq" name="q" type="search" placeholder="Firm name, company number, town or postcode" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hsug"></label><button class="btn" type="submit">Search</button><ul class="hsug" id="hsug" role="listbox" hidden></ul></form>
 <div class="try"><span>Try</span>${tryQ.map(t => `<button type="button" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 </div>

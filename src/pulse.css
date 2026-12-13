@@ -227,3 +227,4 @@
 /* the dark hero is exactly one screen tall, under the header */
 .hero2.hfull{box-sizing:border-box;height:calc(100svh - var(--hdr,56px));min-height:0;overflow:hidden}
 @media (max-height:640px),(max-width:600px){.hero2.hfull{height:auto;min-height:calc(100svh - var(--hdr,56px))}}
+.hcards{padding:24px 0 clamp(32px,4vw,48px)}
