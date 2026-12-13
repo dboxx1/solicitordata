@@ -284,10 +284,11 @@ const dashSide = (L, p) => {
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 2.5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.7a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"/><path d="M15.4 17.3l1.9-1.9 4.3 4.3a1.35 1.35 0 0 1-1.9 1.9z"/></svg>';
 // ---------- app shell: sections along the top, the page's own controls down the side ----------
 const SECTIONS = [
-  ['Overview', [['insights/', 'Dashboard'], ['charts/', 'Trends'], ['regions/', 'Regions'], ['index/', 'Market Monitor']]],
-  ['Directory', [['directory/', 'Law firms'], ['solicitors-in/', 'Towns'], ['solicitors/', 'Practice areas'], ['explorer/', 'Data Explorer']]],
-  ['Intelligence', [['pricing/', 'Pricing'], ['changes/', 'Market trends'], ['consolidation/', 'Consolidation'], ['borrowing/', 'Borrowing'], ['rankings/', 'Rankings'], ['explorer/?view=compare', 'Compare firms']]],
-  ['Research', [['research/', 'Market research'], ['reports/', 'Reports'], ['guides/', 'Guides'], ['data/', 'Datasets'], ['api/', 'API & MCP'], ['about/', 'About the data']]],
+  ['Overview', [['insights/', 'Dashboard'], ['charts/', 'Trends'], ['regions/', 'Regions']]],
+  ['Directory', [['directory/', 'Law firms'], ['solicitors-in/', 'Towns'], ['solicitors/', 'Practice areas'], ['explorer/', 'Data Explorer'], ['explorer/?view=compare', 'Compare firms']]],
+  ['Intelligence', [['pricing/', 'Pricing'], ['changes/', 'Market moves'], ['consolidation/', 'Consolidation'], ['borrowing/', 'Borrowing'], ['rankings/', 'Rankings']]],
+  ['Research', [['index/', 'Market Monitor'], ['research/', 'Market research'], ['reports/', 'Reports'], ['guides/', 'Guides']]],
+  ['Data', [['data/', 'Datasets'], ['api/', 'API & MCP'], ['about/', 'About the data']]],
 ];
 const SUB_RX = {'rankings/': /^rankings\//, 'directory/': /^(directory|firms|firm)\//, 'regions/': /^regions\//, 'index/': /^index\//, 'solicitors-in/': /^solicitors-in\//, 'solicitors/': /^solicitors\//, 'pricing/': /^pricing\//, 'data/': /^data\//, 'guides/': /^guides\//};
 const subOn = (u, p) => u === p || !!(SUB_RX[u] && SUB_RX[u].test(p));
@@ -599,7 +600,7 @@ const trendSide = (pre = 365, types = TR_TYPES.map(t => t[0])) => acc('cal', 'Da
 <div class="xfoot"><button type="button" class="xapply" id="tapply">Show changes</button></div></div>`);
 function changesPage() {
   const depth = 1, L = linker(depth), p = 'changes/';
-  const body = `<main class="hp bpg">${phero({dash:1, kicker:'Market trends', h1:'What\u2019s changing among UK law firms', lede:`New firms, new owners, firms bought by companies, renames, and new websites and prices, from the Companies House register and firms\u2019 own sites. Pick any date range, back to ${new Date(TR_FROM).getUTCFullYear()}.`})}
+  const body = `<main class="hp bpg">${phero({dash:1, kicker:'Market moves', h1:'What\u2019s changing among UK law firms', lede:`New firms, new owners, firms bought by companies, renames, and new websites and prices, from the Companies House register and firms\u2019 own sites. Pick any date range, back to ${new Date(TR_FROM).getUTCFullYear()}.`})}
 <div class="wrap ins-w">
 <div class="csum"><span id="tline">Last 12 months \u00B7 All of the UK</span><button type="button" class="gbtn cchg" data-open="side" aria-controls="side">Change</button></div>
 <dl class="kpis" id="tk"></dl>
@@ -1635,7 +1636,7 @@ const dataPath = s => `data/${s}/`;
 const confMeter = (label, v, why) => `<div class="conf"><span class="cl">${label}</span><span class="cm c${v}" role="img" aria-label="${label}: ${LV[v]}"><i></i><i></i><i></i></span><b>${LV[v]}</b><small>${esc(why)}</small></div>`;
 function dataHub() {
   const depth = 1, L = linker(depth);
-  const body = `<main class="hp bpg">${dhead({kicker:'Research tools', h1:'Datasets', lede:`Everything in ${NAME} comes from ${DATASETS.length} datasets. Each page says what it measures, where it comes from, how fresh it is, what\u2019s missing and how far to trust it.`, stats:[[String(DATASETS.length), 'Datasets'], [gb(LIVE.length), 'Law firms'], [gb(EVENTS.length), 'Changes logged'], [esc(UPD), 'Last updated']]})}
+  const body = `<main class="hp bpg">${dhead({kicker:'Data', h1:'Datasets', lede:`Everything in ${NAME} comes from ${DATASETS.length} datasets. Each page says what it measures, where it comes from, how fresh it is, what\u2019s missing and how far to trust it.`, stats:[[String(DATASETS.length), 'Datasets'], [gb(LIVE.length), 'Law firms'], [gb(EVENTS.length), 'Changes logged'], [esc(UPD), 'Last updated']]})}
 <div class="wrap ins-w"><div class="dsgrid">${DATASETS.map(x => `<a class="dscard" href="${L(dataPath(x.s))}"><span class="dkind">${esc(x.kind)}</span><h2>${esc(x.h)}</h2><p>${esc(x.what.split(/(?<=\.)\s/)[0])}</p><dl><div><dt>Records</dt><dd>${gb(x.records)} <small>${esc(x.unit)}</small></dd></div><div><dt>Updated</dt><dd>${esc(x.updated)}</dd></div></dl>${confMeter('Accuracy', x.acc, '')}${confMeter('Coverage', x.cov, '')}</a>`).join('')}</div>
 <p class="mute" style="font-size:14px;margin-top:var(--s)">Reported: as filed or published by the source. Read automatically: taken from firms\u2019 own websites by our crawler. Derived: calculated by ${NAME} from other datasets.</p></div></main>`;
   return page({dash:true, side:SIDE_DATA(L, 'data/'), p:'data/', depth, title:`${NAME} datasets: sources, coverage and confidence`, desc:`The ${DATASETS.length} datasets behind ${NAME}: law firms, owners, accounts, websites, published prices, the change log and the UK Legal Market Monitor, with sources, coverage and limits.`, active:'data', body, crumbs:[['Datasets']]});
