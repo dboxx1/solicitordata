@@ -10,7 +10,8 @@ import XLSX from 'xlsx';
 
 const OUT = 'data/ashe.json', DEBUG = process.argv.includes('--debug');
 const UA = 'SolicitorDataBot/1.0 (+https://solicitordata.com/about/)';
-const base = (y, e) => `https://www.ons.gov.uk/file?uri=/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/regionbyoccupation4digitsoc2010ashetable15/${y}${e}/ashetable15${y}${e}.zip`;
+const DS = {15:'regionbyoccupation4digitsoc2010ashetable15', 14:'occupation4digitsoc2010ashetable14'};
+const base = (y, e, t = 15) => `https://www.ons.gov.uk/file?uri=/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/${DS[t]}/${y}${e}/ashetable${t}${y}${e}.zip`;
 const LEGAL = /solicitor|barrister|legal|judge|lawyer/i;
 const REGIONS = ['North East', 'North West', 'Yorkshire and The Humber', 'East Midlands', 'West Midlands', 'East', 'London', 'South East', 'South West', 'Wales', 'Scotland', 'Northern Ireland', 'United Kingdom', 'England'];
 const regionOf = s => { const t = String(s || '').trim().replace(/^Yorkshire and the Humber$/i, 'Yorkshire and The Humber'); return REGIONS.find(r => t.toLowerCase() === r.toLowerCase() || t.toLowerCase() === (r + ' of England').toLowerCase()) || (/^east of england$/i.test(t) ? 'East' : null); };
@@ -20,18 +21,18 @@ const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {yea
 const now = new Date().getUTCFullYear(), years = [];
 for (let y = now; y >= now - 6; y--) years.push(y);
 
-async function download(y, e, file) {
-  const r = await fetch(base(y, e), {headers:{'user-agent':UA}, redirect:'follow', signal:AbortSignal.timeout(300000)});
+async function download(y, e, file, t = 15) {
+  const r = await fetch(base(y, e, t), {headers:{'user-agent':UA}, redirect:'follow', signal:AbortSignal.timeout(300000)});
   if (!r.ok) return false;
   const b = Buffer.from(await r.arrayBuffer());
   if (b.length < 1e5 || b[0] !== 0x50) return false; // not a zip
   fs.writeFileSync(file, b); return true;
 }
-function parse(dir) {
+function parse(dir, t = 15) {
   const files = fs.readdirSync(dir, {recursive:true}).map(String).filter(f => /\.xlsx?$/i.test(f));
   if (DEBUG) console.log('files:', files.length);
   // annual gross pay table (15.7a)
-  const f = files.find(x => /\(4\)/.test(x) && /15\.7a/i.test(x)) || files.find(x => /15\.7a/i.test(x)) || files.find(x => /annual pay.*gross/i.test(x));
+  const re7 = new RegExp(`${t}(\\s*\\(4\\))?\\s*\\.7a`, 'i'), f = files.find(x => /\(4\)/.test(x) && re7.test(x) && !/CV/.test(x)) || files.find(x => re7.test(x) && !/CV/.test(x));
   if (!f) return null;
   const wb = XLSX.readFile(path.join(dir, f));
   const sheet = wb.SheetNames.find(s => /full.?time/i.test(s) && !/male|female/i.test(s)) || wb.SheetNames.find(s => /^all$/i.test(s)) || wb.SheetNames[0];
@@ -42,7 +43,7 @@ function parse(dir) {
   const col = re => H.findIndex(h => re.test(h));
   const C = {desc:0, code:col(/^code$/), jobs:col(/number of jobs/), med:col(/^median$/), mean:col(/^mean$/), p10:col(/^10$/), p25:col(/^25$/), p75:col(/^75$/), p90:col(/^90$/)};
   if (DEBUG) { console.log('file:', f, 'sheet:', sheet, 'sheets:', JSON.stringify(wb.SheetNames)); rows.slice(0, hi + 1).forEach((r, i) => console.log('H' + i, JSON.stringify(r))); rows.slice(hi + 1).filter(r => LEGAL.test(JSON.stringify(r)) || /north east|london/i.test(JSON.stringify(r).slice(0, 40))).slice(0, 30).forEach(r => console.log('R', JSON.stringify(r))); }
-  let region = null; const out = [];
+  let region = t === 14 ? 'United Kingdom' : null; const out = [];
   for (const r of rows.slice(hi + 1)) {
     const d = String(r[0] || '').trim(); if (!d) continue;
     // region rows: either a region on its own, or "Region, Occupation" in one cell
@@ -69,7 +70,13 @@ for (const y of years) {
     fs.mkdirSync(dir, {recursive:true}); execSync(`unzip -qq -o "${zip}" -d "${dir}"`);
     const p = parse(dir);
     console.log(y, e, p ? `${p.rows.length} legal rows from ${p.file} (${p.sheet})` : 'could not read the annual pay table');
-    if (p && p.rows.length) { res.years[y] = {edition:e, file:p.file, rows:p.rows}; }
+    if (p && p.rows.length) {
+      // UK totals: Table 14, same year and edition
+      const z14 = path.join(tmp, `${y}${e}-14.zip`), d14 = path.join(tmp, `${y}${e}-14`);
+      let uk = [];
+      try { if (await download(y, e, z14, 14)) { fs.mkdirSync(d14, {recursive:true}); execSync(`unzip -qq -o "${z14}" -d "${d14}"`); const q = parse(d14, 14); uk = q ? q.rows.filter(r => r.region === 'United Kingdom') : []; console.log(y, e, 'UK rows:', uk.length); } } catch (err) { console.log(y, e, 'table 14 failed', String(err).slice(0, 80)); }
+      res.years[y] = {edition:e, file:p.file, rows:[...p.rows.filter(r => r.region !== 'United Kingdom'), ...uk]};
+    }
     break;
   }
 }
