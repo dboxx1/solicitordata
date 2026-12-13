@@ -11,7 +11,7 @@
   const gb = n => Math.round(n).toLocaleString('en-GB'), pct = (a, b) => b ? (a / b - 1) * 100 : 0, sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%';
   const SIZE = ['1 person', '2 to 9', '10 to 49', '50 to 249', '250 or more'], AGE = ['Under 3 years', '3 to 9 years', '10 to 24 years', '25 years or more'];
   // firm: [name, href, town, region index, size band, age band, llp, [area indexes], [[accounts date, employees], ...]]
-  const F = D.firms, st = {rg:'', town:'', size:new Set(), age:new Set(), str:new Set(), area:'', sort:'abs', more:25};
+  const F = D.firms, st = {rg:'', town:'', size:new Set(), age:new Set(), str:new Set(), car:new Set(), area:'', sort:'abs', more:25};
   const pass = (f, skip) => {
     if (skip !== 'rg' && st.rg !== '' && f[3] !== +st.rg) return false;
     if (st.town && !(f[2] || '').toLowerCase().startsWith(st.town.toLowerCase())) return false;
@@ -19,6 +19,7 @@
     if (skip !== 'age' && st.age.size && !st.age.has(String(f[5]))) return false;
     if (skip !== 'str' && st.str.size && !st.str.has(String(f[6]))) return false;
     if (skip !== 'area' && st.area !== '' && !f[7].includes(+st.area)) return false;
+    if (st.car.size && ![...st.car].every(c => (f[9] || '').includes(c))) return false;
     return true;
   };
   // year-on-year pairs: consecutive filings 9 to 15 months apart
@@ -39,7 +40,7 @@
     const list = F.filter(f => pass(f)), all = lfl(F), L = lfl(list), withP = list.filter(f => latest(f));
     const up = withP.filter(f => { const p = latest(f); return p[2] > p[1]; }).length, dn = withP.filter(f => { const p = latest(f); return p[2] < p[1]; }).length;
     const now = list.reduce((a, f) => a + f[8][f[8].length - 1][1], 0), meds = list.map(f => f[8][f[8].length - 1][1]).sort((a, z) => a - z);
-    const chips = [st.rg !== '' && D.regions[+st.rg], st.town && 'Town: ' + st.town, st.area !== '' && D.areas[+st.area], ...[...st.size].map(i => SIZE[i]), ...[...st.age].map(i => AGE[i]), ...[...st.str].map(i => i === '1' ? 'LLPs' : 'Companies')].filter(Boolean);
+    const chips = [st.rg !== '' && D.regions[+st.rg], st.town && 'Town: ' + st.town, st.area !== '' && D.areas[+st.area], ...[...st.size].map(i => SIZE[i]), ...[...st.age].map(i => AGE[i]), ...[...st.str].map(i => i === '1' ? 'LLPs' : 'Companies'), ...[...st.car].map(c => ({o:'Advertising vacancies', t:'Training contracts', q:'SQE / QWE', a:'Apprenticeships', p:'Paralegal roles'}[c]))].filter(Boolean);
     let h = `<div class="pisum"><div><b>Law firm headcount</b> · ${gb(list.length)} firms reporting${chips.length ? ' · ' + chips.map(esc).join(' · ') : ' · All of the UK'}</div>${chips.length ? '<button type="button" class="gbtn" id="tireset">Clear filters</button>' : ''}</div>`;
     const kp = [['People employed', gb(now), `at ${gb(list.length)} firms, latest accounts`], ['Like-for-like change', L.n ? sgn(L.g) : '—', L.n ? `${gb(L.n)} firms, year on year` : 'not enough filings'], ['Firms growing', withP.length ? Math.round(up / withP.length * 100) + '%' : '—', `${gb(up)} added staff`], ['Firms shrinking', withP.length ? Math.round(dn / withP.length * 100) + '%' : '—', `${gb(dn)} lost staff`], ['Median firm size', meds.length ? gb(meds[Math.floor(meds.length / 2)]) : '—', 'people, latest accounts'], ['Practising solicitors', gb(D.sra.prac), D.sra.chg != null ? `${sgn(D.sra.chg)} on a year ago (SRA)` : 'England and Wales (SRA)']];
     h += `<dl class="kpis pikp">${kp.map(([k, v, s]) => `<div class="kpi"><dt>${k}</dt><dd>${v}</dd><span class="ks">${esc(s)}</span></div>`).join('')}</dl>`;
@@ -73,9 +74,9 @@ ${rows.length > st.more ? `<p class="pimore"><button type="button" class="gbtn" 
   }
   function wire() { const r = $('tireset'); if (r) r.onclick = reset; const m = $('timore'); if (m) m.onclick = () => { st.more += 25; const y = scrollY; render(); scrollTo(0, y); }; }
   const form = $('tif');
-  const read = () => { st.rg = $('tirg').value; st.town = $('titown').value.trim(); st.area = $('tiarea').value; st.sort = $('tisort').value; for (const g of ['size', 'age', 'str']) st[g] = new Set([...form.querySelectorAll(`input[data-g="${g}"]:checked`)].map(i => i.value)); st.more = 25; };
-  const toURL = () => { const q = new URLSearchParams(); if (st.rg !== '') q.set('rg', st.rg); if (st.town) q.set('town', st.town); if (st.area !== '') q.set('area', st.area); if (st.sort !== 'abs') q.set('sort', st.sort); for (const g of ['size', 'age', 'str']) if (st[g].size) q.set(g, [...st[g]].join(',')); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); };
-  const fromURL = () => { const q = new URLSearchParams(location.search), set = (id, v) => { if (v != null) $(id).value = v; }; set('tirg', q.get('rg')); set('titown', q.get('town')); set('tiarea', q.get('area')); set('tisort', q.get('sort')); for (const g of ['size', 'age', 'str']) { const vs = (q.get(g) || '').split(',').filter(Boolean); form.querySelectorAll(`input[data-g="${g}"]`).forEach(i => { i.checked = vs.includes(i.value); }); } };
+  const read = () => { st.rg = $('tirg').value; st.town = $('titown').value.trim(); st.area = $('tiarea').value; st.sort = $('tisort').value; for (const g of ['size', 'age', 'str', 'car']) st[g] = new Set([...form.querySelectorAll(`input[data-g="${g}"]:checked`)].map(i => i.value)); st.more = 25; };
+  const toURL = () => { const q = new URLSearchParams(); if (st.rg !== '') q.set('rg', st.rg); if (st.town) q.set('town', st.town); if (st.area !== '') q.set('area', st.area); if (st.sort !== 'abs') q.set('sort', st.sort); for (const g of ['size', 'age', 'str', 'car']) if (st[g].size) q.set(g, [...st[g]].join(',')); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); };
+  const fromURL = () => { const q = new URLSearchParams(location.search), set = (id, v) => { if (v != null) $(id).value = v; }; set('tirg', q.get('rg')); set('titown', q.get('town')); set('tiarea', q.get('area')); set('tisort', q.get('sort')); for (const g of ['size', 'age', 'str', 'car']) { const vs = (q.get(g) || '').split(',').filter(Boolean); form.querySelectorAll(`input[data-g="${g}"]`).forEach(i => { i.checked = vs.includes(i.value); }); } };
   const go = () => { read(); toURL(); render(); };
   function reset() { form.querySelectorAll('input[type=checkbox]').forEach(i => { i.checked = false; }); ['tirg', 'titown', 'tiarea'].forEach(i => { $(i).value = ''; }); go(); }
   if (form) { let t; form.addEventListener('input', e => { clearTimeout(t); t = setTimeout(go, e.target.type === 'search' ? 300 : 0); }); form.addEventListener('change', go);
