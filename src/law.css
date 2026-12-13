@@ -997,3 +997,26 @@ details.glance .glg>div:nth-child(3n){border-right:0}
 /* rounded lava bar (pseudo-element so the ends are rounded like the logo bar) */
 .dsh .sgrp a[aria-current],.aside .slist a[aria-current],#navd .slist a[aria-current],.snav a[aria-current],.cxnav a[aria-current]{background-image:none;position:relative}
 .dsh .sgrp a[aria-current]::before,.aside .slist a[aria-current]::before,#navd .slist a[aria-current]::before,.snav a[aria-current]::before,.cxnav a[aria-current]::before{content:""!important;position:absolute;left:10px;top:50%;bottom:auto;width:4px;height:16px;margin-top:-8px;border-radius:2px;background:var(--lava-v)}
+/* ---------- guides ---------- */
+.gart{max-width:760px;padding-top:var(--s)}
+.gart p,.gart li{font-size:16px;line-height:1.7}
+.gart h2{margin-top:34px;scroll-margin-top:80px}
+.gart ul,.gart ol{padding-left:22px}
+.gart li{margin:6px 0}
+.gmeta{color:var(--mute);font-size:13.5px!important;margin:0 0 18px}
+.gquick{border:1px solid var(--line);border-radius:10px;padding:18px 22px;background:var(--card,var(--bg));position:relative;overflow:hidden}
+.gquick::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lava-v)}
+.gquick h2{margin-top:0!important;font-size:17px}
+.gquick p:last-child,.gquick ol:last-child{margin-bottom:0}
+.gtw{overflow-x:auto;margin:14px 0}
+.gtab{border-collapse:collapse;width:100%;font-size:14.5px}
+.gtab th,.gtab td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+.gtab th{font-weight:600;color:var(--mute);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+.gtab .r{text-align:right;font-variant-numeric:tabular-nums}
+.gtab tr.tot td{font-weight:600;border-bottom:0}
+.gnote{color:var(--mute);font-size:14px!important;border-top:1px solid var(--line);padding-top:14px;margin-top:28px}
+.gsrc li{font-size:14px!important}
+.gmore{margin-top:34px;border-top:1px solid var(--line);padding-top:6px}
+.gcard h3 a{color:inherit;text-decoration:none}
+.gcard h3 a:hover{text-decoration:underline}
+.gread{display:inline-block;margin-top:10px;font-weight:600;font-size:14px}

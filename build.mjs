@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { monogram } from './badge.mjs';
+import { makeGuides } from './guides.mjs';
 
 const MODE = process.argv.includes('--preview') ? 'preview' : 'prod';
 const OUT = MODE === 'prod' ? 'dist' : 'preview';
@@ -127,7 +128,7 @@ const rank = f => f.accR * 100 + f.sc * 10 + Math.min(9, Math.floor((f.yrs || 0)
 const LIVE = F.filter(f => f.stKey !== 'ins' && !f.out);
 const RANKED = [...LIVE].sort((a, z) => rank(z) - rank(a) || (a.inc || '9').localeCompare(z.inc || '9') || a.nm.localeCompare(z.nm));
 // The claude.ai preview holds at most 512 files, so it builds pages for the best-documented firms only. Production builds every firm.
-const PREVIEW_FIRMS = 315, PREVIEW_TOWNS = 48;
+const PREVIEW_FIRMS = 312, PREVIEW_TOWNS = 48;
 const PAGED = new Set(MODE === 'prod' ? LIVE : RANKED.filter(f => f.stKey === 'ok').map(f => [f, rank(f) + (f.web ? 150 : 0) + (f.fin.length ? 40 : 0)]).sort((a, z) => z[1] - a[1]).slice(0, PREVIEW_FIRMS).map(x => x[0]));
 const hasPage = f => PAGED.has(f);
 // towns: by registered office post town; spelling variants (Stoke-on-Trent, Stoke on Trent) share the commonest spelling
@@ -277,7 +278,7 @@ const dashSide = (L, p) => {
 <nav class="sgrp dg" aria-label="Overview"><div class="sgh">Overview</div>${a('insights/', 'Dashboard', null, 'chart')}${a('charts/', 'Trends and forecasts', null, 'pulse')}${a('regions/', 'Regional intelligence', null, 'map')}${sub(p.startsWith('regions/'), REG_ON.map(r => [regPath(r), r, gb(REGF[r].length)]))}${a('index/', 'Market Monitor', null, 'doc')}${sub(p.startsWith('index/'), EDITIONS.map(m => [idxPath(m), mLabel(m), idxOf(m)]))}</nav>
 <nav class="sgrp dg" aria-label="Directory"><div class="sgh">Directory</div>${a('directory/', 'Law firms', gb(LIVE.length), 'grid')}${a('solicitors-in/', 'Towns', gb(TOWN_LIST.filter(([, l]) => l.length >= TOWN_MIN).length), 'pin')}${a('explorer/', 'Data Explorer', null, 'filter')}</nav>
 <nav class="sgrp dg" aria-label="Data intelligence"><div class="sgh">Data intelligence</div>${a('pricing/', 'Pricing intelligence', gb(PRICED.length), 'tag')}${sub(p.startsWith('pricing/'), PSEC_ON.map(sec => [pricePath(sec.s), sec.short, gb(PRICED.filter(f => sec.keys.some(k => pv(f, k) != null)).length)]))}${a('changes/', 'Market trends', null, 'pulse')}${a('rankings/', 'Rankings', null, 'podium')}${a('explorer/?view=compare', 'Compare firms', null, 'cmp')}</nav>
-<nav class="sgrp dg" aria-label="Research tools"><div class="sgh">Research tools</div>${a('research/', 'Market research', null, 'chart')}${a('reports/', 'Reports', null, 'doc')}${a('data/', 'Datasets', String(DATASETS.length), 'db')}${a('api/', 'API & MCP', null, 'code')}${a('about/', 'About the data', null, 'info')}</nav>
+<nav class="sgrp dg" aria-label="Research tools"><div class="sgh">Research tools</div>${a('research/', 'Market research', null, 'chart')}${a('reports/', 'Reports', null, 'doc')}${a('guides/', 'Guides', null, 'doc')}${a('data/', 'Datasets', String(DATASETS.length), 'db')}${a('api/', 'API & MCP', null, 'code')}${a('about/', 'About the data', null, 'info')}</nav>
 <div class="dsoon"><div class="sgh">Coming soon</div><span>Ask SolicitorData AI</span><span>Regulatory data</span><span>Saved research and alerts</span></div>`;
 };
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10.5 2.5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.7a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"/><path d="M15.4 17.3l1.9-1.9 4.3 4.3a1.35 1.35 0 0 1-1.9 1.9z"/></svg>';
@@ -286,9 +287,9 @@ const SECTIONS = [
   ['Overview', [['insights/', 'Dashboard'], ['charts/', 'Trends'], ['regions/', 'Regions'], ['index/', 'Market Monitor']]],
   ['Directory', [['directory/', 'Law firms'], ['solicitors-in/', 'Towns'], ['solicitors/', 'Practice areas'], ['explorer/', 'Data Explorer']]],
   ['Intelligence', [['pricing/', 'Pricing'], ['changes/', 'Market trends'], ['consolidation/', 'Consolidation'], ['borrowing/', 'Borrowing'], ['rankings/', 'Rankings'], ['explorer/?view=compare', 'Compare firms']]],
-  ['Research', [['research/', 'Market research'], ['reports/', 'Reports'], ['data/', 'Datasets'], ['api/', 'API & MCP'], ['about/', 'About the data']]],
+  ['Research', [['research/', 'Market research'], ['reports/', 'Reports'], ['guides/', 'Guides'], ['data/', 'Datasets'], ['api/', 'API & MCP'], ['about/', 'About the data']]],
 ];
-const SUB_RX = {'rankings/': /^rankings\//, 'directory/': /^(directory|firms|firm)\//, 'regions/': /^regions\//, 'index/': /^index\//, 'solicitors-in/': /^solicitors-in\//, 'solicitors/': /^solicitors\//, 'pricing/': /^pricing\//, 'data/': /^data\//};
+const SUB_RX = {'rankings/': /^rankings\//, 'directory/': /^(directory|firms|firm)\//, 'regions/': /^regions\//, 'index/': /^index\//, 'solicitors-in/': /^solicitors-in\//, 'solicitors/': /^solicitors\//, 'pricing/': /^pricing\//, 'data/': /^data\//, 'guides/': /^guides\//};
 const subOn = (u, p) => u === p || !!(SUB_RX[u] && SUB_RX[u].test(p));
 const secOf = p => SECTIONS.find(([, subs]) => subs.some(([u]) => subOn(u, p))) || SECTIONS[0];
 const BURGER = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="5.5" width="18" height="2.6" rx="1"/><rect x="3" y="10.7" width="18" height="2.6" rx="1"/><rect x="3" y="15.9" width="18" height="2.6" rx="1"/></svg>';
@@ -308,7 +309,7 @@ ${SECTIONS.map(([s, subs]) => `<nav class="slist" aria-label="${s}"><div class="
 <div class="nfoot"><button type="button" class="mode mode2" aria-label="Switch to dark mode">Light or dark mode</button></div></div>`;
 const SIDE_SEARCH = (L, id = 'tq') => `<form class="gsearch ssearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="${id}">Search law firms</label><input id="${id}" name="q" type="search" placeholder="Search law firms" autocomplete="off"></form>`;
 // the section's pages, at the top of the sidebar: the page you're on, with a back button to the others
-const SUB_ICO = {'reports/':'doc', 'charts/':'pulse', 'solicitors/':'case', 'insights/':'chart', 'regions/':'map', 'index/':'pulse', 'directory/':'grid', 'solicitors-in/':'home', 'explorer/':'filter', 'pricing/':'tag', 'changes/':'pulse', 'consolidation/':'key', 'borrowing/':'building', 'rankings/':'podium', 'explorer/?view=compare':'cmp', 'research/':'chart', 'data/':'db', 'api/':'code', 'about/':'info'};
+const SUB_ICO = {'reports/':'doc', 'guides/':'doc', 'charts/':'pulse', 'solicitors/':'case', 'insights/':'chart', 'regions/':'map', 'index/':'pulse', 'directory/':'grid', 'solicitors-in/':'home', 'explorer/':'filter', 'pricing/':'tag', 'changes/':'pulse', 'consolidation/':'key', 'borrowing/':'building', 'rankings/':'podium', 'explorer/?view=compare':'cmp', 'research/':'chart', 'data/':'db', 'api/':'code', 'about/':'info'};
 const secNav = (L, p) => { const [sec, subs] = secOf(p), cur = subs.find(([u]) => subOn(u, p)) || subs[0];
   const item = ([u, l], on) => `<a href="${L(u)}"${on ? ' aria-current="page"' : ''}>${ico(SUB_ICO[u] || 'list')}<span>${esc(l)}</span></a>`;
   return `<div class="snav"><button type="button" class="snback" aria-expanded="false" aria-controls="snl"><span aria-hidden="true">\u2039</span> ${esc(sec)}</button><div class="snv-cur">${item(cur, true)}</div>${SECTIONS.map(([s, ss], i) => `<nav class="snl" id="snl${s === sec ? '' : i}" data-sec="${i}" aria-label="${esc(s)}" hidden><div class="snl-h">${esc(s)}</div>${ss.map(x => item(x, x === cur)).join('')}</nav>`).join('')}</div>`; };
@@ -859,7 +860,7 @@ function firmPage(f) {
   const sAt = main.indexOf('<section class="card" id="score"'), sEnd = main.indexOf('</section>', sAt >= 0 ? sAt : 0) + 10, rest = main.slice(sEnd);
   const sameAddr = F.filter(x => x !== f && x.pc && x.pc === f.pc && x.addr[0] === f.addr[0]).slice(0, 6);
   const side = [
-    `<section class="card"><header><h2 style="font-size:16px">Before you instruct a firm</h2></header><ul class="tips"><li>Check it on <a href="${reg[1]}" rel="noopener">${esc(reg[2])}</a>.</li><li>Ask for its costs in writing and who will handle your matter.</li><li>If something goes wrong, complain to the firm first. In England and Wales you can then go to the <a href="https://www.legalombudsman.org.uk/" rel="noopener">Legal Ombudsman</a>.</li></ul></section>`,
+    `<section class="card"><header><h2 style="font-size:16px">Before you instruct a firm</h2></header><ul class="tips"><li>Check it on <a href="${reg[1]}" rel="noopener">${esc(reg[2])}</a>. <a href="${L('guides/how-to-check-a-solicitor-is-regulated/')}">How to check a firm</a>.</li><li>Ask for its costs in writing and who will handle your matter.</li><li>If something goes wrong, complain to the firm first. In England and Wales you can then go to the <a href="https://www.legalombudsman.org.uk/" rel="noopener">Legal Ombudsman</a>.</li></ul></section>`,
     sameAddr.length ? `<section class="card"><header><h2 style="font-size:16px">Same address</h2></header><p>Other firms registered at this office:</p><div class="chips" style="padding-top:0">${sameAddr.map(x => firmHref(x, L) ? `<a class="chip" href="${firmHref(x, L)}">${esc(x.nm)}</a>` : `<span class="chip">${esc(x.nm)}</span>`).join('')}</div></section>` : '',
     f.town && TOWN_PAGED.has(f.town) ? `<section class="card"><header><h2 style="font-size:16px">Solicitors in ${esc(f.town)}</h2></header><p>${gb(TOWNS[f.town].length)} law firms have a registered office in ${esc(f.town)}. <a href="${L(townPath(f.town))}">See them all</a></p></section>` : '',
   ].join('');
@@ -914,7 +915,7 @@ ${(() => { const lp = list.filter(f => f.fee), rows = ['conv.p', 'conv.s', 'prob
 ${(() => { const ar = AREA_ON.filter(k => PRAC_PAGED.has(k + '|' + t)); return ar.length ? `<section class="card"><header><h2 style="font-size:16px">Solicitors in ${esc(t)} by practice area</h2></header><div class="chips" style="padding-top:0">${ar.map(k => `<a class="chip" href="${L(pracPath(k, t))}">${esc(AREA[k])} <span class="mute">${gb(PRAC[k][t].length)}</span></a>`).join('')}</div></section>` : ''; })()}
 ${list[0].region ? `<section class="card"><header><h2 style="font-size:16px">${esc(list[0].region)}</h2></header><p>${t === list[0].region ? `The ${esc(t)} region has ${gb(REGF[list[0].region].length)} law firms, counting those registered in its other towns.` : `${esc(t)} is in ${esc(list[0].region)}, which has ${gb(REGF[list[0].region].length)} law firms.`} <a href="${L(regPath(list[0].region))}">The ${esc(list[0].region)} market</a></p></section>` : ''}
 ${others.length ? `<section class="card"><header><h2 style="font-size:16px">Other towns in ${esc(nation)}</h2></header><div class="chips" style="padding-top:0">${others.map(([x, l]) => `<a class="chip" href="${L(townPath(x))}">${esc(x)} <span class="mute">${gb(l.length)}</span></a>`).join('')}</div></section>` : ''}
-<section class="card"><header><h2 style="font-size:16px">Before you instruct a firm</h2></header><ul class="tips"><li>Check it on <a href="${reg[1]}" rel="noopener">${esc(reg[2])}</a>.</li><li>Ask for its costs in writing and who will handle your matter.</li></ul></section>
+<section class="card"><header><h2 style="font-size:16px">Before you instruct a firm</h2></header><ul class="tips"><li>Check it on <a href="${reg[1]}" rel="noopener">${esc(reg[2])}</a>. <a href="${L('guides/how-to-check-a-solicitor-is-regulated/')}">How to check a firm</a>.</li><li>Ask for its costs in writing and who will handle your matter.</li></ul></section>
 <section class="card" id="faq"><header><h2 style="font-size:16px">Quick answers: solicitors in ${esc(t)}</h2></header><div class="qa">${qa.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
 </div></div></main>`;
   const faqLD = {'@context':'https://schema.org', '@type':'FAQPage', mainEntity:qa.map(([q, a]) => ({'@type':'Question', name:q, acceptedAnswer:{'@type':'Answer', text:a}}))};
@@ -1432,7 +1433,7 @@ ${fees.length ? `<section class="card" id="fees"><header><h2 style="font-size:16
 ${otherAreas.length ? `<section class="card"><header><h2 style="font-size:16px">Other solicitors in ${esc(t)}</h2></header><div class="chips" style="padding-top:0">${otherAreas.map(([x, n]) => `<a class="chip" href="${L(pracPath(x, t))}">${esc(AREA[x])} <span class="mute">${gb(n)}</span></a>`).join('')}${TOWN_PAGED.has(t) ? `<a class="chip" href="${L(townPath(t))}">All law firms in ${esc(t)}</a>` : ''}</div></section>` : ''}
 ${nearby.length ? `<section class="card"><header><h2 style="font-size:16px">${esc(name)} nearby</h2></header><div class="chips" style="padding-top:0">${nearby.map(([x, l]) => `<a class="chip" href="${L(pracPath(k, x))}">${esc(x)} <span class="mute">${gb(l.length)}</span></a>`).join('')}</div></section>` : ''}
 ${newest.length ? `<section class="card"><header><h2 style="font-size:16px">Newest firms</h2></header><ul class="tips">${newest.map(f => `<li>${fname(f, L)} <span class="mute">${esc(monYr(f.inc))}</span></li>`).join('')}</ul></section>` : ''}
-<section class="card"><header><h2 style="font-size:16px">Before you instruct a firm</h2></header><ul class="tips"><li>Check it on <a href="${reg[1]}" rel="noopener">${esc(reg[2])}</a>.</li><li>Ask for its costs in writing and who will handle your matter.</li></ul></section>
+<section class="card"><header><h2 style="font-size:16px">Before you instruct a firm</h2></header><ul class="tips"><li>Check it on <a href="${reg[1]}" rel="noopener">${esc(reg[2])}</a>. <a href="${L('guides/how-to-check-a-solicitor-is-regulated/')}">How to check a firm</a>.</li><li>Ask for its costs in writing and who will handle your matter.</li></ul></section>
 <section class="card" id="faq"><header><h2 style="font-size:16px">Quick answers: ${esc(AREA[k].toLowerCase())} solicitors in ${esc(t)}</h2></header><div class="qa">${qa.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
 </div></div></main>`;
   const faqLD = {'@context':'https://schema.org', '@type':'FAQPage', mainEntity:qa.map(([q, a]) => ({'@type':'Question', name:q, acceptedAnswer:{'@type':'Answer', text:a}}))};
@@ -1773,6 +1774,27 @@ const REPORTS = [
   {s:'uk-law-firm-growth-rankings', t:'UK Law Firm Growth & Rankings', price:195, sub:'Who is growing, who is biggest and who is new',
     pts:['Largest firms by headcount and net assets', 'Fastest-growing firms on filed accounts', 'New law firms of the year', 'Biggest groups and acquirers', 'Leaders in every region', 'Full ranked tables as a spreadsheet'], bars:() => RANKS.defs[0].list.slice(0, 5).map(f => f.emp)},
 ];
+// ---------- Guides: long-form sourced articles (guides.mjs) ----------
+const GUIDES = makeGuides({NAME, gb, esc, LIVE, isLLP, SRA, pctOf, ISO, L:linker(2)});
+const guidePath = g => `guides/${g.s}/`;
+const longDate = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
+function guidePage(g) {
+  const depth = 2, L = linker(depth), p = guidePath(g);
+  const body = `<main class="hp bpg">${dhead({kicker:'Guide', h1:esc(g.h1), lede:esc(g.lede)})}
+<div class="wrap"><article class="about gart"><p class="gmeta">By ${NAME} \u00B7 Written from official sources and our own records</p>${g.body}
+<nav class="gmore" aria-label="More guides"><h2>More guides</h2><ul>${GUIDES.filter(x => x !== g).map(x => `<li><a href="${L(guidePath(x))}">${esc(x.title)}</a></li>`).join('')}<li><a href="${L('guides/')}">All guides</a></li></ul></nav></article></div></main>`;
+  const side = ['On this page', sideList(L, p, 'On this page', g.toc.map(([id, t]) => ['#' + id, t]))];
+  const ld = [{'@context':'https://schema.org', '@type':'Article', headline:g.title, description:g.desc, datePublished:g.pub, dateModified:ISO, inLanguage:'en-GB', author:{'@id':ORG_ID}, publisher:{'@id':ORG_ID}, mainEntityOfPage:SITE + '/' + p}];
+  return page({dash:true, side, p, depth, title:g.title, desc:g.desc, active:'data', body, ld, type:'article', crumbs:[['Guides', 'guides/'], [g.h1]]});
+}
+function guidesIndex() {
+  const depth = 1, L = linker(depth), p = 'guides/';
+  const cards = GUIDES.map(g => `<article class="hcard gcard"><div class="hct"><h3><a href="${L(guidePath(g))}">${esc(g.title)}</a></h3><p>${esc(g.lede)}</p><a class="gread" href="${L(guidePath(g))}">Read the guide →</a></div></article>`).join('');
+  const body = `<main class="hp bpg">${dhead({kicker:'Guides', h1:'Guides to the UK legal market', lede:`Plain-English guides to how law firms are regulated, counted and checked, built from official sources and ${NAME}’s own records. Every figure is sourced.`})}
+<div class="wrap"><div class="tfull"><div class="rgrid">${cards}</div></div></div></main>`;
+  const side = ['Guides', sideList(L, p, 'Guides', GUIDES.map(g => [guidePath(g), g.h1]))];
+  return page({dash:true, side, p, depth, title:'Guides to UK law firms: regulation, numbers and checks', desc:'Sourced, plain-English guides to the UK legal market: how to check a solicitor is regulated, how many law firms there are, and more.', active:'data', body, crumbs:[['Guides']]});
+}
 function reportsPage() {
   const depth = 1, L = linker(depth), p = 'reports/', yr = +ISO.slice(0, 4) + 1;
   const ask = (t, what) => `mailto:${EMAIL}?subject=${encodeURIComponent(`${what}: ${t}`)}&body=${encodeURIComponent(`I'd like to hear when the ${t} is available.\n\nName:\nOrganisation:\nWhat I'd use it for:\n`)}`;
@@ -2024,6 +2046,8 @@ put('api/index.html', apiPage());
 for (const m of EDITIONS) put(idxPath(m) + 'index.html', indexPage(m));
 put('research/index.html', researchPage());
 put('reports/index.html', reportsPage());
+put('guides/index.html', guidesIndex());
+for (const g of GUIDES) put(guidePath(g) + 'index.html', guidePage(g));
 put('charts/index.html', chartsPage());
 put('assets/series.json', JSON.stringify(seriesData()));
 put('assets/charts.js', fs.readFileSync('src/charts.js', 'utf8'));
@@ -2063,7 +2087,7 @@ for (const k of AREA_PAGED) put(pracPath(k) + 'index.html', practiceHub(k));
 for (const [k, t] of PRAC_ALL) if (PRAC_PAGED.has(k + '|' + t)) put(pracPath(k, t) + 'index.html', practiceTown(k, t));
 for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', firmPage(f));
 if (MODE === 'prod') {
-  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'borrowing/', 'pricing/calculator/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'research/', 'reports/', 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].filter(t => TOWNS[t].length >= TOWN_INDEX_MIN).map(townPath), 'solicitors/', ...[...AREA_PAGED].map(k => pracPath(k)), ...PRAC_ALL.filter(([k, t]) => PRAC_PAGED.has(k + '|' + t)).map(([k, t]) => pracPath(k, t)), ...PREG_ALL.filter(([x, y]) => PREG_ON.has(x.s + '|' + y)).map(([x, y]) => pregPath(x, y)), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
+  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'borrowing/', 'pricing/calculator/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'research/', 'reports/', 'guides/', ...GUIDES.map(guidePath), 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].filter(t => TOWNS[t].length >= TOWN_INDEX_MIN).map(townPath), 'solicitors/', ...[...AREA_PAGED].map(k => pracPath(k)), ...PRAC_ALL.filter(([k, t]) => PRAC_PAGED.has(k + '|' + t)).map(([k, t]) => pracPath(k, t)), ...PREG_ALL.filter(([x, y]) => PREG_ON.has(x.s + '|' + y)).map(([x, y]) => pregPath(x, y)), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
   // sitemaps by type (so Search Console reports each kind of page separately); a firm page's date is the last time its facts changed
   const firmMod = new Map();
   for (const f of LIVE) { const ds = [f.inc, f.acc.last, f.cs.last, ...(EV_BY[f.n] || []).map(e => e.d), f.web && f.web.first, ...f.chg.flatMap(c => [c.d, c.s]), ...[...f.own, ...f.exOwn].flatMap(o => [o.since, typeof o.ceased === 'string' ? o.ceased : null])].filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d)).map(d => d.slice(0, 10)).filter(d => d <= ISO).sort(); firmMod.set(firmPath(f), ds.pop() || ISO); }
