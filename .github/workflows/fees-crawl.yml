@@ -70,6 +70,8 @@ jobs:
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" fee-samples
       - run: node tools/fees-crawl.mjs --merge parts
         if: github.event_name == 'schedule' || inputs.commit
+      - run: node tools/fee-history.mjs
+        if: github.event_name == 'schedule' || inputs.commit
       - name: Commit
         if: github.event_name == 'schedule' || inputs.commit
         run: |

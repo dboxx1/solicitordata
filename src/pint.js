@@ -14,7 +14,7 @@
   const MINR = 3, SIZE = ['1 person', '2 to 9', '10 to 49', '50 or more'], AGE = ['Under 3 years', '3 to 9 years', '10 to 24 years', '25 years or more'];
   // row: [name, href, town, region index, size band, age band, llp, company-owned, fees {k:[lo, hi, b250, bands]}, source [host, url]]
   const R = D.rows;
-  const st = {k:D.keys[0][0], rg:'', town:'', size:new Set(), age:new Set(), str:new Set(), own:new Set(), fix:new Set(), lo:'', hi:'', price:D.val ? D.val.def : 0, sort:'lo', more:100};
+  const st = {k:D.keys[0][0], rg:'', town:'', size:new Set(), age:new Set(), str:new Set(), own:new Set(), fix:new Set(), lo:'', hi:'', fresh:'', price:D.val ? D.val.def : 0, sort:'lo', more:100};
   // ---- a fee at a property price, from a firm's own sane band table ----
   const atPrice = (f, k, p) => { const x = f[8][k]; if (!x) return null; const b = x[3]; if (b) { const band = b.find(([a, z]) => p >= a && (z == null || p <= z)); if (band) return band[2]; } return p === 250000 && D.val && D.val.b250 && x[2] != null ? x[2] : null; };
   const V = D.val, conv = () => !!V && V.keys.includes(st.k);
@@ -30,6 +30,7 @@
     if (skip !== 'own' && st.own.size && !st.own.has(String(f[7]))) return false;
     const x = f[8][st.k];
     if (skip !== 'fix' && st.fix.size && !st.fix.has(x[0] === x[1] ? 'fixed' : 'from')) return false;
+    if (st.fresh !== '' && (!f[10] || f[10] < new Date(Date.parse(D.end) - +st.fresh * 864e5).toISOString().slice(0, 10))) return false;
     if (st.lo !== '' && x[0] < +st.lo) return false;
     if (st.hi !== '' && x[0] > +st.hi) return false;
     return true;
@@ -59,7 +60,7 @@
     const all = R.filter(f => f[8][st.k]).map(fee), A = stat(all), filtered = list.length !== all.length;
     const where = st.rg !== '' ? D.regions[+st.rg] : st.town ? st.town : 'the UK';
     // summary + KPIs
-    const chips = [st.rg !== '' && D.regions[+st.rg], st.town && 'Town: ' + st.town, ...[...st.size].map(i => SIZE[i]), ...[...st.age].map(i => AGE[i]), ...[...st.str].map(i => i === '1' ? 'LLPs' : 'Companies'), ...[...st.own].map(i => i === '1' ? 'Owned by a company' : 'Owned by people'), ...[...st.fix].map(i => i === 'fixed' ? 'Fixed fee' : '“From” price'), st.lo !== '' && 'From £' + gb(+st.lo), st.hi !== '' && 'Up to £' + gb(+st.hi)].filter(Boolean);
+    const chips = [st.rg !== '' && D.regions[+st.rg], st.town && 'Town: ' + st.town, ...[...st.size].map(i => SIZE[i]), ...[...st.age].map(i => AGE[i]), ...[...st.str].map(i => i === '1' ? 'LLPs' : 'Companies'), ...[...st.own].map(i => i === '1' ? 'Owned by a company' : 'Owned by people'), ...[...st.fix].map(i => i === 'fixed' ? 'Fixed fee' : '“From” price'), st.fresh !== '' && 'Checked in the last ' + ({90:'3', 182:'6', 365:'12'}[st.fresh]) + ' months', st.lo !== '' && 'From £' + gb(+st.lo), st.hi !== '' && 'Up to £' + gb(+st.hi)].filter(Boolean);
     let h = `<div class="pisum"><div><b>${esc(L0)}</b> · ${gb(list.length)} ${list.length === 1 ? 'firm' : 'firms'}${chips.length ? ' · ' + chips.map(esc).join(' · ') : ' · All of the UK'}</div>${chips.length ? '<button type="button" class="gbtn" id="pireset">Clear filters</button>' : ''}</div>`;
     if (S.n < MINR) { root.innerHTML = h + `<section class="card piempty"><p>Fewer than ${MINR} firms match these filters, so there’s nothing to chart. Try widening them.</p></section>` + table(list); wire(); return; }
     const kp = [['Firms', gb(S.n), filtered ? `of ${gb(A.n)} publishing this fee` : 'publishing this fee'], ['Median', gbp(S.med) + u, filtered ? `${pctTxt(S.med, A.med)} the UK median` : 'half charge less'], ['Lower quarter', gbp(S.lq) + u, 'a quarter charge less'], ['Upper quarter', gbp(S.uq) + u, 'a quarter charge more'], ['Lowest published', gbp(S.min) + u, ''], ['Spread', (S.uq / S.lq).toFixed(1) + '×', 'upper quarter ÷ lower']];
@@ -117,7 +118,7 @@ ${list.length > st.more ? `<p class="pimore"><button type="button" class="gbtn" 
   // ---- sidebar ----
   const form = $('pif');
   const read = () => {
-    st.k = $('pik').value; st.rg = $('pirg').value; st.town = $('pitown').value.trim(); st.lo = $('pilo').value; st.hi = $('pihi').value; st.sort = $('pisort').value;
+    st.k = $('pik').value; st.rg = $('pirg').value; st.town = $('pitown').value.trim(); st.lo = $('pilo').value; st.fresh = $('piage').value; st.hi = $('pihi').value; st.sort = $('pisort').value;
     const pp = $('pipr'); if (pp) st.price = Math.max(V.min, +pp.value || V.def);
     for (const g of ['size', 'age', 'str', 'own', 'fix']) st[g] = new Set([...form.querySelectorAll(`input[data-g="${g}"]:checked`)].map(i => i.value));
     const pw = $('piprw'); if (pw) pw.hidden = !conv();
@@ -125,13 +126,13 @@ ${list.length > st.more ? `<p class="pimore"><button type="button" class="gbtn" 
   };
   const toURL = () => { const q = new URLSearchParams(); if (st.k !== D.keys[0][0]) q.set('k', st.k); if (st.rg !== '') q.set('rg', st.rg); if (st.town) q.set('town', st.town);
     for (const g of ['size', 'age', 'str', 'own', 'fix']) if (st[g].size) q.set(g, [...st[g]].join(','));
-    if (st.lo !== '') q.set('lo', st.lo); if (st.hi !== '') q.set('hi', st.hi); if (st.sort !== 'lo') q.set('sort', st.sort); if (conv() && st.price !== V.def) q.set('price', st.price);
+    if (st.fresh !== '') q.set('checked', st.fresh); if (st.lo !== '') q.set('lo', st.lo); if (st.hi !== '') q.set('hi', st.hi); if (st.sort !== 'lo') q.set('sort', st.sort); if (conv() && st.price !== V.def) q.set('price', st.price);
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); };
   const fromURL = () => { const q = new URLSearchParams(location.search), set = (id, v) => { const el = $(id); if (el && v != null) el.value = v; };
-    if (q.get('k') && D.keys.some(x => x[0] === q.get('k'))) set('pik', q.get('k')); set('pirg', q.get('rg')); set('pitown', q.get('town')); set('pilo', q.get('lo')); set('pihi', q.get('hi')); set('pisort', q.get('sort')); set('pipr', q.get('price'));
+    if (q.get('k') && D.keys.some(x => x[0] === q.get('k'))) set('pik', q.get('k')); set('pirg', q.get('rg')); set('pitown', q.get('town')); set('pilo', q.get('lo')); set('piage', q.get('checked')); set('pihi', q.get('hi')); set('pisort', q.get('sort')); set('pipr', q.get('price'));
     for (const g of ['size', 'age', 'str', 'own', 'fix']) { const vs = (q.get(g) || '').split(',').filter(Boolean); form.querySelectorAll(`input[data-g="${g}"]`).forEach(i => { i.checked = vs.includes(i.value); }); } };
   const go = () => { read(); toURL(); render(); };
-  function reset() { form.querySelectorAll('input[type=checkbox]').forEach(i => { i.checked = false; }); ['pirg', 'pitown', 'pilo', 'pihi'].forEach(i => { $(i).value = ''; }); go(); }
+  function reset() { form.querySelectorAll('input[type=checkbox]').forEach(i => { i.checked = false; }); ['pirg', 'pitown', 'pilo', 'pihi', 'piage'].forEach(i => { $(i).value = ''; }); go(); }
   if (form) {
     let t; form.addEventListener('input', e => { clearTimeout(t); t = setTimeout(go, e.target.type === 'search' || e.target.type === 'number' ? 300 : 0); });
     form.addEventListener('change', go);
