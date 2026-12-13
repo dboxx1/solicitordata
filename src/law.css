@@ -989,3 +989,5 @@ details.glance .glg>div:nth-child(3n){border-right:0}
 .gbrand::before{background:var(--lava-v)}
 .gni>a[aria-current],.gnav>a.on{position:relative;border-bottom-color:transparent!important}
 .gni>a[aria-current]::before,.gnav>a.on::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--lava-v);margin-right:9px;flex:none}
+.sdmark{position:relative;padding-left:13px}
+.sdmark::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:4px;border-radius:2px;background:var(--lava-v)}
