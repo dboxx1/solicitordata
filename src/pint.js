@@ -2,8 +2,10 @@
 // firm size, age, structure, ownership, fee type, fee range, property price) re-cut every chart and the firm table.
 // Data: window.PI, embedded by the build. Every figure is a firm's own published fee, before VAT.
 (() => {
-  const D = window.PI, root = document.getElementById('pi');
-  if (!D || !root) return;
+  const D = window.PI, mark = document.getElementById('pi');
+  let nodes = [...document.querySelectorAll('.pi-static')];
+  const root = {set innerHTML(html) { nodes.forEach(n => n.remove()); const t = document.createElement('template'); t.innerHTML = html; nodes = [...t.content.children]; nodes.forEach(n => mark.before(n)); }, querySelectorAll: q => nodes.flatMap(n => [...n.querySelectorAll(q)]), scrollIntoView: o => (nodes[0] || mark).scrollIntoView(o)};
+  if (!D || !mark) return;
   const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
   const gb = n => Math.round(n).toLocaleString('en-GB'), unitOf = k => /^hr\./.test(k) ? '/hr' : '';
   const gbp = v => v == null ? '—' : '£' + gb(v);
@@ -77,7 +79,7 @@
     // 4. towns
     const towns = {}; list.forEach(f => { if (f[2]) (towns[f[2]] = towns[f[2]] || []).push(fee(f)); });
     const tr = medRows(Object.entries(towns), A.med, u).sort((a, z) => a[1] - z[1]);
-    if (tr.length >= 4) { const lo = tr.slice(0, 5), hi = tr.slice(-5).reverse();
+    if (tr.length >= 4) { const k = Math.min(5, Math.floor(tr.length / 2)), lo = tr.slice(0, k), hi = tr.slice(-k).reverse();
       h += ins('pi-towns', 'Cheapest and dearest towns', `Among the ${gb(tr.length)} towns with ${MINR}+ firms publishing, the lowest median is in <b>${esc(lo[0][0])}</b> and the highest in <b>${esc(hi[0][0])}</b>.`, `<div class="pi2"><div><h3>Lowest medians</h3>${bars(lo)}</div><div><h3>Highest medians</h3>${bars(hi)}</div></div>`, 'Towns where three or more of the filtered firms publish this fee.'); }
     // 5. firm size and 6. age
     const sz = medRows(SIZE.map((l, i) => [l, R.filter(f => f[4] === i && pass(f, 'size')).map(fee)]), A.med, u);
@@ -132,7 +134,7 @@ ${list.length > st.more ? `<p class="pimore"><button type="button" class="gbtn" 
   if (form) {
     let t; form.addEventListener('input', e => { clearTimeout(t); t = setTimeout(go, e.target.type === 'search' || e.target.type === 'number' ? 300 : 0); });
     form.addEventListener('change', go);
-    const ap = $('piapply'); if (ap) ap.addEventListener('click', () => { go(); const c = document.querySelector('[data-close="side"], .sclose'); if (c) c.click(); document.getElementById('pi').scrollIntoView({behavior:'smooth'}); });
+    const ap = $('piapply'); if (ap) ap.addEventListener('click', () => { go(); const c = document.querySelector('[data-close="side"], .sclose'); if (c) c.click(); root.scrollIntoView({behavior:'smooth'}); });
     const rs = $('pireset2'); if (rs) rs.addEventListener('click', reset);
     fromURL();
   }

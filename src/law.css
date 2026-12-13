@@ -1055,3 +1055,9 @@ details.glance .glg>div:nth-child(3n){border-right:0}
 .pisum{margin-bottom:0!important}
 .pikp .ks{white-space:normal}
 .dsh>.aside .pif .xg{margin-top:10px}
+.cib{all:unset;cursor:pointer;color:var(--ink2);font-size:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cib:hover{text-decoration:underline;color:var(--ink)}
+.bars li.on .cib{font-weight:600;color:var(--ink)}
+.ins-w>.card.pisum{padding:14px var(--s)!important;margin:0!important}
+.pisum>div{min-width:0}
+.dsh>.aside #cif>.xl,.dsh>.aside #cif>.xo,.dsh>.aside #pif>.xl{margin-top:12px}
