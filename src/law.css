@@ -991,3 +991,6 @@ details.glance .glg>div:nth-child(3n){border-right:0}
 .gni>a[aria-current]::before,.gnav>a.on::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--lava-v);margin-right:9px;flex:none}
 .sdmark{position:relative;padding-left:13px}
 .sdmark::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:4px;border-radius:2px;background:var(--lava-v)}
+/* sidebar current item: short lava bar to the left of the text, like the top menu */
+.dsh .sgrp a[aria-current]::before{content:none}
+.dsh .sgrp a[aria-current],.aside .slist a[aria-current],#navd .slist a[aria-current],.snav a[aria-current],.cxnav a[aria-current]{box-shadow:none;background-image:var(--lava-v);background-size:4px 16px;background-position:10px center;background-repeat:no-repeat;padding-left:23px}
