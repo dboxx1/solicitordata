@@ -994,3 +994,6 @@ details.glance .glg>div:nth-child(3n){border-right:0}
 /* sidebar current item: short lava bar to the left of the text, like the top menu */
 .dsh .sgrp a[aria-current]::before{content:none}
 .dsh .sgrp a[aria-current],.aside .slist a[aria-current],#navd .slist a[aria-current],.snav a[aria-current],.cxnav a[aria-current]{box-shadow:none;background-image:var(--lava-v);background-size:4px 16px;background-position:10px center;background-repeat:no-repeat;padding-left:23px}
+/* rounded lava bar (pseudo-element so the ends are rounded like the logo bar) */
+.dsh .sgrp a[aria-current],.aside .slist a[aria-current],#navd .slist a[aria-current],.snav a[aria-current],.cxnav a[aria-current]{background-image:none;position:relative}
+.dsh .sgrp a[aria-current]::before,.aside .slist a[aria-current]::before,#navd .slist a[aria-current]::before,.snav a[aria-current]::before,.cxnav a[aria-current]::before{content:""!important;position:absolute;left:10px;top:50%;bottom:auto;width:4px;height:16px;margin-top:-8px;border-radius:2px;background:var(--lava-v)}
