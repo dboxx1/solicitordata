@@ -71,6 +71,7 @@
 
   // ---------- the trend chart ----------
   const tip = $('cxtip');
+  const LAVA = id => `<defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF3A12"/><stop offset=".55" stop-color="#FF6A2B"/><stop offset="1" stop-color="#FFA347"/></linearGradient></defs>`;
   function drawTrend() {
     const B = build(), {S, periods, lines, partial} = B, box = $('cxtrend'), W = Math.max(300, box.clientWidth), H = W < 560 ? 260 : 340;
     const padL = W < 560 ? 44 : 60, padR = lines.length && st.type === 'line' && lines.length <= 4 && W >= 560 ? 130 : 16, padT = 16, padB = 34, iw = W - padL - padR, ih = H - padT - padB;
@@ -83,19 +84,20 @@
     const every = Math.max(1, Math.ceil(n / Math.floor(iw / (st.per === 'm' ? 74 : 54))));
     all.forEach((p, i) => { if (i % every === 0 || i === n - 1 && i % every > every / 2) g += `<text class="cxa" x="${x(i)}" y="${H - 10}" text-anchor="middle">${esc(perLabel(p))}</text>`; });
     if (ext.length) g += `<rect class="cxfz" x="${x(periods.length - 1)}" y="${padT}" width="${W - padR - x(periods.length - 1)}" height="${ih}"/><text class="cxa cxfl" x="${x(periods.length - 1) + 6}" y="${padT + 12}">Projection</text>`;
-    let marks = '', ends = [];
+    let marks = '', ends = []; const lastC = (() => { const v = lines[0] ? lines[0].vals : []; for (let i = v.length - 1 - (partial ? 1 : 0); i >= 0; i--) if (v[i] != null) return i; return -1; })();
     if (st.type === 'bar') {
       const slot = iw / n / Math.max(1, lines.length), gap = slot > 6 ? 2 : 0, bw = Math.max(0.5, slot - gap - (lines.length > 1 && slot > 6 ? 0 : 0));
-      lines.forEach((l, j) => l.vals.forEach((v, i) => { if (v == null) return; const x0 = x(i) - (lines.length * slot) / 2 + j * slot + gap / 2, h = Math.max(0, y(0) - y(v)); marks += `<rect class="cxbar${partial && i === periods.length - 1 ? ' cxpart' : ''}" x="${x0}" y="${y(v)}" width="${bw}" height="${h}" rx="${Math.min(4, bw / 2)}" fill="${col(l.k)}"/>`; }));
+      lines.forEach((l, j) => l.vals.forEach((v, i) => { if (v == null) return; const x0 = x(i) - (lines.length * slot) / 2 + j * slot + gap / 2, h = Math.max(0, y(0) - y(v)); const hot = j === 0 && i === lastC; marks += `<rect class="cxbar${partial && i === periods.length - 1 ? ' cxpart' : ''}${hot ? ' cxhot' : ''}" x="${x0}" y="${y(v)}" width="${bw}" height="${h}" rx="${Math.min(4, bw / 2)}" fill="${hot ? 'url(#cxlava)' : col(l.k)}"/>`; }));
     } else {
       lines.forEach(l => { let d = '', pen = false; l.vals.forEach((v, i) => { if (v == null || (partial && i === periods.length - 1)) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); pen = true; }); marks += `<path class="cxln" d="${d}" stroke="${col(l.k)}"${dash(l.k)}/>`;
         const li = l.vals.length - 1; if (partial && l.vals[li] != null && l.vals[li - 1] != null) marks += `<path class="cxln cxpart" d="M${x(li - 1)},${y(l.vals[li - 1])}L${x(li)},${y(l.vals[li])}" stroke="${col(l.k)}"/><circle class="cxpt" cx="${x(li)}" cy="${y(l.vals[li])}" r="4" stroke="${col(l.k)}"/>`;
         const lv = [...l.vals].reverse().find(v => v != null); if (lv != null) ends.push([l.k, y(lv)]); });
     }
+    if (st.type !== 'bar' && lastC >= 0) marks += `<circle class="cxhotpt" cx="${x(lastC)}" cy="${y(lines[0].vals[lastC])}" r="6" fill="url(#cxlava)"/>`;
     fcs.forEach((f, j) => { if (!f) return; const k = lines[j].k; if (lines.length <= 2) marks += `<path class="cxband" fill="${col(k)}" d="M${f.pts.map(p => x(p[0]) + ',' + y(p[3])).join('L')}L${[...f.pts].reverse().map(p => x(p[0]) + ',' + y(p[2])).join('L')}Z"/>`; marks += `<path class="cxln cxfc" stroke="${col(k)}" d="M${f.pts.map(p => x(p[0]) + ',' + y(p[1])).join('L')}"/>`; });
     // direct labels at the line ends, nudged apart
     let lab = ''; if (padR > 16) { ends.sort((a, b) => a[1] - b[1]); for (let i = 1; i < ends.length; i++) if (ends[i][1] - ends[i - 1][1] < 15) ends[i][1] = ends[i - 1][1] + 15; ends.forEach(([k, yy]) => { lab += `<path d="M${W - padR + 6},${yy}h14" stroke="${col(k)}" stroke-width="2.5"${dash(k)}/><text class="cxend" x="${W - padR + 26}" y="${yy + 4}">${esc(label(k).length > 16 ? label(k).slice(0, 15) + '…' : label(k))}</text>`; }); }
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(S.label)}: ${esc(lines.map(l => label(l.k)).join(', '))}">${g}<line class="cxax" x1="${padL}" x2="${W - padR}" y1="${y(0)}" y2="${y(0)}"/>${marks}${lab}<line class="cxx" id="cxx" x1="0" x2="0" y1="${padT}" y2="${padT + ih}" visibility="hidden"/><rect x="${padL}" y="${padT}" width="${iw}" height="${ih}" fill="transparent" id="cxhit"/></svg>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(S.label)}: ${esc(lines.map(l => label(l.k)).join(', '))}">${LAVA('cxlava')}${g}<line class="cxax" x1="${padL}" x2="${W - padR}" y1="${y(0)}" y2="${y(0)}"/>${marks}${lab}<line class="cxx" id="cxx" x1="0" x2="0" y1="${padT}" y2="${padT + ih}" visibility="hidden"/><rect x="${padL}" y="${padT}" width="${iw}" height="${ih}" fill="transparent" id="cxhit"/></svg>`;
     // hover: one tooltip with every series at that period
     const hit = $('cxhit'), xl = $('cxx');
     const show = ev => { const r = box.querySelector('svg').getBoundingClientRect(), px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left; let i = st.type === 'bar' ? Math.floor((px - padL) / (iw / n)) : Math.round((px - padL) / (iw / Math.max(1, n - 1))); i = Math.max(0, Math.min(n - 1, i)); xl.setAttribute('x1', x(i)); xl.setAttribute('x2', x(i)); xl.setAttribute('visibility', 'visible');
@@ -137,7 +139,7 @@
     const val = k => { const a = S.by[k].slice(Math.max(0, cut), cut + 12).filter(v => v != null); if (!a.length) return null; let v = S.agg === 'sum' ? a.reduce((x, y) => x + y, 0) : S.agg === 'mean' ? a.reduce((x, y) => x + y, 0) / a.length : a[a.length - 1]; if (st.mode === 'pc' && S.unit !== '£' && D.pop[k]) v = v / D.pop[k] * 100; return v; };
     const rows = keys.map(k => [k, val(k)]).filter(r => r[1] != null).sort((a, b) => b[1] - a[1]), max = Math.max(...rows.map(r => r[1]), 1);
     $('cxregh').textContent = `Regions compared: ${S.agg === 'sum' ? 'last 12 complete months' : 'latest 12 months'}${st.mode === 'pc' && S.unit !== '£' ? ', per 100,000 people' : ''}`;
-    box.innerHTML = rows.map(([k, v]) => `<button type="button" class="cxr${st.k.includes(k) ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${st.k.includes(k)}"><span class="cxrn">${esc(k)}</span><span class="cxrb"><i style="width:${(v / max * 100).toFixed(1)}%;${st.k.includes(k) ? `background:${col(k)}` : ''}"></i></span><b>${esc(fmt(v, S))}</b></button>`).join('');
+    box.innerHTML = rows.map(([k, v], ri) => `<button type="button" class="cxr${st.k.includes(k) ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${st.k.includes(k)}"><span class="cxrn">${esc(k)}</span><span class="cxrb"><i style="width:${(v / max * 100).toFixed(1)}%;${st.k.includes(k) ? `background:${col(k)}` : ri === 0 ? 'background:var(--brand-grad)' : ''}"></i></span><b>${esc(fmt(v, S))}</b></button>`).join('');
   }
 
   // ---------- make-up (donut) ----------
@@ -145,11 +147,12 @@
     const k = D.comp[st.rg] ? st.rg : 'UK', parts = (D.comp[k] || {})[st.dim] || [], tot = parts.reduce((a, p) => a + p[1], 0), box = $('cxpie');
     const R = 92, r0 = 58, cx = 110, cy = 110; let a0 = -Math.PI / 2, svg = '';
     const grey = l => /^(Not filed|Unknown|None recorded)$/.test(l);
+    const hot1 = parts.reduce((b, p, i) => !grey(p[0]) && (b < 0 || p[1] > parts[b][1]) ? i : b, -1);
     parts.forEach(([l, n], i) => { const a1 = a0 + n / tot * Math.PI * 2, big = a1 - a0 > Math.PI ? 1 : 0, gap = parts.length > 1 ? 0.012 : 0;
       const p = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)], s0 = a0 + gap, s1 = a1 - gap;
       const [x1, y1] = p(s0, R), [x2, y2] = p(s1, R), [x3, y3] = p(s1, r0), [x4, y4] = p(s0, r0);
-      svg += parts.length === 1 ? `<circle cx="${cx}" cy="${cy}" r="${(R + r0) / 2}" fill="none" stroke="var(--c1)" stroke-width="${R - r0}"/>` : `<path class="cxsl" data-i="${i}" d="M${x1},${y1}A${R},${R} 0 ${big} 1 ${x2},${y2}L${x3},${y3}A${r0},${r0} 0 ${big} 0 ${x4},${y4}Z" fill="${grey(l) ? 'var(--cg)' : `var(--c${(i % SLOTS) + 1})`}"/>`; a0 = a1; });
-    box.innerHTML = `<svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="${esc(D.dims[st.dim])}, ${esc(label(k))}">${svg}<text x="${cx}" y="${cy - 2}" text-anchor="middle" class="cxpn">${nf.format(tot)}</text><text x="${cx}" y="${cy + 16}" text-anchor="middle" class="cxa">law firms</text></svg><ul class="cxpl">${parts.map(([l, n], i) => `<li data-i="${i}"><i style="background:${grey(l) ? 'var(--cg)' : `var(--c${(i % SLOTS) + 1})`}"></i><span>${esc(l)}</span><b>${nf1.format(n / tot * 100)}%</b><small>${nf.format(n)}</small></li>`).join('')}</ul>`;
+      svg += parts.length === 1 ? `<circle cx="${cx}" cy="${cy}" r="${(R + r0) / 2}" fill="none" stroke="var(--c1)" stroke-width="${R - r0}"/>` : `<path class="cxsl" data-i="${i}" d="M${x1},${y1}A${R},${R} 0 ${big} 1 ${x2},${y2}L${x3},${y3}A${r0},${r0} 0 ${big} 0 ${x4},${y4}Z" fill="${grey(l) ? 'var(--cg)' : i === hot1 ? 'url(#cxlavap)' : `var(--c${(i % SLOTS) + 1})`}"/>`; a0 = a1; });
+    box.innerHTML = `<svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="${esc(D.dims[st.dim])}, ${esc(label(k))}">${LAVA('cxlavap')}${svg}<text x="${cx}" y="${cy - 2}" text-anchor="middle" class="cxpn">${nf.format(tot)}</text><text x="${cx}" y="${cy + 16}" text-anchor="middle" class="cxa">law firms</text></svg><ul class="cxpl">${parts.map(([l, n], i) => `<li data-i="${i}"><i style="background:${grey(l) ? 'var(--cg)' : i === hot1 ? 'var(--brand-grad)' : `var(--c${(i % SLOTS) + 1})`}"></i><span>${esc(l)}</span><b>${nf1.format(n / tot * 100)}%</b><small>${nf.format(n)}</small></li>`).join('')}</ul>`;
     const hi = i => { box.querySelectorAll('.cxsl').forEach(s => s.classList.toggle('dim', i != null && s.dataset.i !== String(i))); box.querySelectorAll('.cxpl li').forEach(s => s.classList.toggle('on', s.dataset.i === String(i))); };
     box.querySelectorAll('[data-i]').forEach(el => { el.addEventListener('mouseenter', () => hi(el.dataset.i)); el.addEventListener('mouseleave', () => hi(null)); });
   }
