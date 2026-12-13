@@ -296,7 +296,7 @@ const subLinks = (L, p, subs) => subs.map(([u, l]) => `<a href="${L(u)}"${subOn(
 const gtop = (L, p, lab) => { const [cur] = p === '' ? [null] : secOf(p);
   return `<header class="gtop" id="gtop">
 <button type="button" class="gbtn gmenu" data-open="navd" aria-controls="navd" aria-expanded="false" aria-label="Menu">${BURGER}</button>
-<a class="gbrand" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><b><i class="gmark" aria-hidden="true"></i>${NAME}</b><small>Intelligence</small></a>
+<a class="gbrand" href="${L('insights/')}" aria-label="${NAME} Intelligence dashboard"><b>${NAME}</b><small>Intelligence</small></a>
 <nav class="gnav" aria-label="Sections">${SECTIONS.map(([s, subs], i) => `<a href="${L(subs[0][0])}" data-sec="${i}"${s === cur ? ' class="on" aria-current="true"' : ''}>${s}</a>`).join('')}</nav>
 <span class="gsp"></span>
 ${lab ? `<button type="button" class="gbtn gctl" data-open="side" aria-controls="side" aria-expanded="false">${esc(lab)}</button>` : ''}${MODEBTN}
@@ -370,7 +370,7 @@ ${MODE === 'preview' ? `<meta name="claude:search" content="${esc((NAME + ': ' +
 </head>
 ${site ? `<body class="site">
 <a class="skip" href="#content">Skip to content</a>
-<header class="gtop ghome" id="gtop"><a class="gbrand" href="${L('')}" aria-label="${NAME} home"><b><i class="gmark" aria-hidden="true"></i>${NAME}</b><small>Intelligence</small></a><a class="gcta" href="${L('insights/')}">Open dashboard <span aria-hidden="true">\u2192</span></a></header>
+<header class="gtop ghome" id="gtop"><a class="gbrand" href="${L('')}" aria-label="${NAME} home"><b>${NAME}</b><small>Intelligence</small></a><a class="gcta" href="${L('insights/')}">Open dashboard <span aria-hidden="true">\u2192</span></a></header>
 <main id="content">${body}</main>
 ${footer(L, false)}
 <div class="scrim" id="scrim" hidden></div>` : `<body class="app${app ? '' : ' shell'}">

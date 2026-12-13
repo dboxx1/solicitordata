@@ -933,8 +933,8 @@ tr.rtot th,tr.rtot td{font-weight:600;background:color-mix(in srgb,var(--mute) 8
 .dsh>.aside .xf.xfs.cxside{display:flex!important;flex-direction:column;gap:18px!important;padding:4px 0 22px!important}
 /* ---------- brand: lava orange, used sparingly ---------- */
 :root{--brand:light-dark(#E2440F,#FF6A2B);--brand-ink:#fff;--brand-grad:linear-gradient(135deg,#FF3A12 0%,#FF6A2B 55%,#FFA347 100%)}
-.gmark{display:inline-block;width:14px;height:14px;margin:0 8px -1px 0;border-radius:4px;background:var(--brand-grad);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);vertical-align:baseline}
-.gbrand small{padding-left:22px}
+.gbrand{position:relative;padding-left:13px;box-sizing:border-box}
+.gbrand::before{content:"";position:absolute;left:0;top:1px;bottom:1px;width:4px;border-radius:2px;background:linear-gradient(180deg,#FF3A12 0%,#FF6A2B 55%,#FFA347 100%)}
 /* where you are */
 .gni>a[aria-current]{border-bottom-color:#FF6A2B}
 .dsh .sgrp a[aria-current]::before{background:var(--brand-grad)}
