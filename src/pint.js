@@ -14,10 +14,11 @@
   const MINR = 3, SIZE = ['1 person', '2 to 9', '10 to 49', '50 or more'], AGE = ['Under 3 years', '3 to 9 years', '10 to 24 years', '25 years or more'];
   // row: [name, href, town, region index, size band, age band, llp, company-owned, fees {k:[lo, hi, b250, bands]}, source [host, url]]
   const R = D.rows;
-  const st = {k:D.keys[0][0], rg:'', town:'', size:new Set(), age:new Set(), str:new Set(), own:new Set(), fix:new Set(), lo:'', hi:'', price:250000, sort:'lo', more:100};
+  const st = {k:D.keys[0][0], rg:'', town:'', size:new Set(), age:new Set(), str:new Set(), own:new Set(), fix:new Set(), lo:'', hi:'', price:D.val ? D.val.def : 0, sort:'lo', more:100};
   // ---- a fee at a property price, from a firm's own sane band table ----
-  const atPrice = (f, k, p) => { const x = f[8][k]; if (!x) return null; const b = x[3]; if (b) { const band = b.find(([a, z]) => p >= a && (z == null || p <= z)); if (band) return band[2]; } return p === 250000 && x[2] != null ? x[2] : null; };
-  const conv = () => /^conv\./.test(st.k);
+  const atPrice = (f, k, p) => { const x = f[8][k]; if (!x) return null; const b = x[3]; if (b) { const band = b.find(([a, z]) => p >= a && (z == null || p <= z)); if (band) return band[2]; } return p === 250000 && D.val && D.val.b250 && x[2] != null ? x[2] : null; };
+  const V = D.val, conv = () => !!V && V.keys.includes(st.k);
+  const money = p => p >= 1e6 ? `£${+(p / 1e6).toFixed(2)}m` : p >= 1000 ? `£${+(p / 1000).toFixed(1)}k` : `£${gb(p)}`;
   const fee = f => { const x = f[8][st.k]; return x ? x[0] : null; };
   const pass = (f, skip) => {
     if (!f[8][st.k]) return false;
@@ -43,7 +44,7 @@
   const share = parts => { const t = parts.reduce((a, p) => a + p[1], 0) || 1, SH = ['var(--sh1)', 'var(--sh2)', 'var(--sh3)', 'var(--sh4)'];
     return `<div class="shr"><div class="seg2" role="img">${parts.map(([l, v], i) => `<i style="flex:${v} 0 0;background:${SH[i % 4]}" data-tip="<b>${Math.round(v / t * 100)}%</b> ${esc(l)} (${gb(v)})" tabindex="0"></i>`).join('')}</div><ul class="lgd">${parts.map(([l, v], i) => `<li><i style="background:${SH[i % 4]}"></i>${esc(l)} <b>${Math.round(v / t * 100)}%</b></li>`).join('')}</ul></div>`; };
   const histo = (v, u) => {
-    const lo = quant(v, .02), hi = quant(v, .95), raw = (hi - lo) / 9 || 1, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const lo = quant(v, .02), hi = quant(v, .9), raw = (hi - lo) / 9 || 1, mag = Math.pow(10, Math.floor(Math.log10(raw)));
     const stp = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || raw, start = Math.floor(lo / stp) * stp, bins = [];
     for (let a = start; a < hi || !bins.length; a += stp) bins.push([a, a + stp, 0]);
     for (const x of v) bins[Math.min(bins.length - 1, Math.max(0, Math.floor((x - start) / stp)))][2]++;
@@ -68,9 +69,9 @@
     h += ins('pi-spread', 'What firms publish', `Half of these firms publish between <b>${gbp(S.lq)}</b> and <b>${gbp(S.uq)}</b>${u}. The highlighted column holds the median, ${gbp(S.med)}.`, cols(`Firms by published fee: ${L0.toLowerCase()}`, hb, mi), 'Each firm counted once, at the lowest fee it publishes for this work.', true);
     // 2. conveyancing: fee by property price
     if (conv()) {
-      const pts = [100, 150, 200, 250, 300, 400, 500, 750, 1000].map(t => t * 1000), curve = pts.map(p => { const fs = list.map(f => atPrice(f, st.k, p)).filter(x => x != null); return [p >= 1e6 ? `£${p / 1e6}m` : `£${p / 1000}k`, fs.length >= MINR ? quant(fs, .5) : 0, fs.length]; }).filter(c => c[1]);
-      if (curve.length >= 3) { const sel = curve.findIndex(c => c[0] === (st.price >= 1e6 ? `£${st.price / 1e6}m` : `£${st.price / 1000}k`));
-        h += ins('pi-price', 'How the fee rises with the property price', `Median fee at each price, from the firms that publish a fee table by property value. A ${curve[0][0]} home: ${gbp(curve[0][1])}; ${curve[curve.length - 1][0]}: ${gbp(curve[curve.length - 1][1])}.`, cols('Median legal fee by property price', curve.map(([l, m, n]) => [l, m, `<b>${gbp(m)}</b> median at ${l} · ${gb(n)} firms`]), sel), 'Only firms whose own table covers that price are counted at it.'); }
+      const pts = V.pts, curve = pts.map(p => { const fs = list.map(f => atPrice(f, st.k, p)).filter(x => x != null); return [money(p), fs.length >= MINR ? quant(fs, .5) : 0, fs.length]; }).filter(c => c[1]);
+      if (curve.length >= 3) { const sel = curve.findIndex(c => c[0] === money(st.price));
+        h += ins('pi-price', `How the fee rises with the ${V.what}`, `Median fee at each ${V.what}, from the firms that publish a fee table by ${V.what}. At ${curve[0][0]}: ${gbp(curve[0][1])}; at ${curve[curve.length - 1][0]}: ${gbp(curve[curve.length - 1][1])}.${curve.some((c, i) => i === sel) ? ` Your ${V.what} is highlighted.` : ''}`, cols(`Median legal fee by ${V.what}`, curve.map(([l, m, n]) => [l, m, `<b>${gbp(m)}</b> median at ${l} · ${gb(n)} firms`]), sel), `Only firms whose own table covers that ${V.what} are counted at it.`); }
     }
     // 3. region
     const byReg = D.regions.map((r, i) => [r, R.filter(f => f[3] === i && pass(f, 'rg')).map(fee)]);
@@ -103,7 +104,7 @@
     const k = st.k, u = unitOf(k), other = D.keys.filter(x => x[0] !== k).slice(0, 3), cv = conv() && list.some(f => atPrice(f, k, st.price) != null);
     const srt = [...list].sort(st.sort === 'hi' ? (a, z) => fee(z) - fee(a) : st.sort === 'nm' ? (a, z) => a[0].localeCompare(z[0]) : st.sort === 'at' ? (a, z) => (atPrice(a, k, st.price) ?? 1e12) - (atPrice(z, k, st.price) ?? 1e12) : (a, z) => fee(a) - fee(z));
     const show = srt.slice(0, st.more), med = quant(list.map(fee), .5);
-    const pl = st.price >= 1e6 ? `£${(st.price / 1e6).toFixed(st.price % 1e6 ? 2 : 0)}m` : `£${gb(st.price / 1000)}k`;
+    const pl = money(st.price);
     return `<section class="card" id="firms"><header><h2 style="font-size:16px">${esc(lbl(k).replace(/, per hour$/, ''))}: the firms</h2><span class="mute" style="font-size:13px">${gb(list.length)} ${list.length === 1 ? 'firm' : 'firms'} · before VAT</span></header>
 <div class="tblw"><table class="tbl lawt pfirms"><thead><tr><th scope="col">Firm</th><th scope="col">Region</th><th scope="col">${esc(lbl(k).replace(/, per hour$/, ''))}</th><th scope="col">vs median</th>${cv ? `<th scope="col">At ${pl}</th>` : ''}${other.map(([, l]) => `<th scope="col">${esc(l.replace(/, per hour$/, '').replace(/^Probate: /, ''))}</th>`).join('')}<th scope="col">Size</th><th scope="col">Source</th></tr></thead><tbody>${show.map(f => { const x = f[8][k], d = med ? Math.round((x[0] / med - 1) * 100) : 0, ap = cv ? atPrice(f, k, st.price) : null;
       return `<tr><td>${f[1] ? `<a class="bn" href="${esc(f[1])}">${esc(f[0])}</a>` : `<span class="bn">${esc(f[0])}</span>`}<small>${esc(f[2] || '')}</small></td><td>${esc(D.regions[f[3]] || '')}</td><td>${x[0] === x[1] ? '' : 'From '}${gbp(x[0])}${u}</td><td class="${d < 0 ? 'pilo' : d > 0 ? 'pihi' : ''}">${d === 0 ? 'Median' : (d > 0 ? '+' : '−') + Math.abs(d) + '%'}</td>${cv ? `<td>${ap != null ? gbp(ap) : '<span class="na">—</span>'}</td>` : ''}${other.map(([ok]) => `<td>${f[8][ok] ? gbp(f[8][ok][0]) : '<span class="na">—</span>'}</td>`).join('')}<td>${f[4] >= 0 ? esc(SIZE[f[4]]) : '<span class="na">—</span>'}</td><td>${f[9] ? `<a href="${esc(f[9][1])}" rel="nofollow noopener">${esc(f[9][0])} ↗︎</a>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
@@ -117,14 +118,14 @@ ${list.length > st.more ? `<p class="pimore"><button type="button" class="gbtn" 
   const form = $('pif');
   const read = () => {
     st.k = $('pik').value; st.rg = $('pirg').value; st.town = $('pitown').value.trim(); st.lo = $('pilo').value; st.hi = $('pihi').value; st.sort = $('pisort').value;
-    const pp = $('pipr'); if (pp) st.price = Math.max(50000, +pp.value || 250000);
+    const pp = $('pipr'); if (pp) st.price = Math.max(V.min, +pp.value || V.def);
     for (const g of ['size', 'age', 'str', 'own', 'fix']) st[g] = new Set([...form.querySelectorAll(`input[data-g="${g}"]:checked`)].map(i => i.value));
     const pw = $('piprw'); if (pw) pw.hidden = !conv();
     st.more = 100;
   };
   const toURL = () => { const q = new URLSearchParams(); if (st.k !== D.keys[0][0]) q.set('k', st.k); if (st.rg !== '') q.set('rg', st.rg); if (st.town) q.set('town', st.town);
     for (const g of ['size', 'age', 'str', 'own', 'fix']) if (st[g].size) q.set(g, [...st[g]].join(','));
-    if (st.lo !== '') q.set('lo', st.lo); if (st.hi !== '') q.set('hi', st.hi); if (st.sort !== 'lo') q.set('sort', st.sort); if (conv() && st.price !== 250000) q.set('price', st.price);
+    if (st.lo !== '') q.set('lo', st.lo); if (st.hi !== '') q.set('hi', st.hi); if (st.sort !== 'lo') q.set('sort', st.sort); if (conv() && st.price !== V.def) q.set('price', st.price);
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); };
   const fromURL = () => { const q = new URLSearchParams(location.search), set = (id, v) => { const el = $(id); if (el && v != null) el.value = v; };
     if (q.get('k') && D.keys.some(x => x[0] === q.get('k'))) set('pik', q.get('k')); set('pirg', q.get('rg')); set('pitown', q.get('town')); set('pilo', q.get('lo')); set('pihi', q.get('hi')); set('pisort', q.get('sort')); set('pipr', q.get('price'));
