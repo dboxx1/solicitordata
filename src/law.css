@@ -1067,3 +1067,8 @@ details.glance .glg>div:nth-child(3n){border-right:0}
 .aside .psvc.xf.xfs.cfm{padding:16px 16px 18px!important;margin:0!important;border-bottom:1px solid rgba(255,255,255,.07)}
 .aside .psvc .xl{margin:0!important}
 .aside .psvc .xgh{display:block;margin-bottom:8px;color:#a1a1aa}
+/* insight cards: masonry, so every card is exactly as tall as its content (no empty space under shorter cards) */
+.dsh .pgc .wrap .insg{display:block!important;columns:2;column-gap:var(--sep);margin-bottom:calc(-1 * var(--sep))!important}
+.dsh .pgc .wrap .insg>*{display:block!important;break-inside:avoid;margin:0 0 var(--sep)!important;width:100%}
+.dsh .pgc .wrap .insg>.ic:has(.tblw),.dsh .pgc .wrap .insg>.ic.icw{column-span:all}
+@media(max-width:1100px){.dsh .pgc .wrap .insg{columns:1}}
