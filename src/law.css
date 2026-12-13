@@ -1061,3 +1061,9 @@ details.glance .glg>div:nth-child(3n){border-right:0}
 .ins-w>.card.pisum{padding:14px var(--s)!important;margin:0!important}
 .pisum>div{min-width:0}
 .dsh>.aside #cif>.xl,.dsh>.aside #cif>.xo,.dsh>.aside #pif>.xl{margin-top:12px}
+.dsh>.aside .psvc{padding:16px 16px 18px!important;border-bottom:1px solid rgba(255,255,255,.07)}
+.dsh>.aside .psvc .xgh{display:block;margin-bottom:8px}
+.dsh>.aside .psvc select{height:40px;font-weight:600}
+.aside .psvc.xf.xfs.cfm{padding:16px 16px 18px!important;margin:0!important;border-bottom:1px solid rgba(255,255,255,.07)}
+.aside .psvc .xl{margin:0!important}
+.aside .psvc .xgh{display:block;margin-bottom:8px;color:#a1a1aa}
