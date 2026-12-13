@@ -936,9 +936,9 @@ tr.rtot th,tr.rtot td{font-weight:600;background:color-mix(in srgb,var(--mute) 8
 .gbrand{position:relative;padding-left:13px;box-sizing:border-box}
 .gbrand::before{content:"";position:absolute;left:0;top:1px;bottom:1px;width:4px;border-radius:2px;background:linear-gradient(180deg,#FF3A12 0%,#FF6A2B 55%,#FFA347 100%)}
 /* where you are */
-.gni>a[aria-current]{border-bottom-color:#FF6A2B}
-.dsh .sgrp a[aria-current]::before{background:var(--brand-grad)}
-.aside .slist a[aria-current],#navd .slist a[aria-current],.snav a[aria-current],.cxnav a[aria-current]{box-shadow:inset 3px 0 0 #FF6A2B}
+.gni>a[aria-current]{border-bottom-color:transparent}
+.dsh .sgrp a[aria-current]::before{background:var(--lava-v)}
+.aside .slist a[aria-current],#navd .slist a[aria-current],.snav a[aria-current],.cxnav a[aria-current]{box-shadow:none;background-image:var(--lava-v);background-size:3px 100%;background-repeat:no-repeat}
 /* main actions */
 .hero2 .hsearch .btn{background:var(--brand-grad);border-color:transparent;color:#fff;font-weight:600}
 .hero2 .hsearch .btn:hover{filter:brightness(1.06);background:var(--brand-grad)}
@@ -954,7 +954,7 @@ tr.rtot th,tr.rtot td{font-weight:600;background:color-mix(in srgb,var(--mute) 8
 .pgr .pgn[aria-current]{background:var(--brand-grad);border-color:transparent;color:#fff}
 /* a thin lava line under the homepage hero */
 .hero2.hfull{border-bottom:2px solid transparent;border-image:var(--brand-grad) 1}
-.gnav>a.on{border-bottom-color:#FF6A2B}
+.gnav>a.on{border-bottom-color:transparent}
 
 .cxhotpt{stroke:var(--card,#fff);stroke-width:2}
 .cxr.on .cxrb i,.cxr .cxrb i{transition:none}
@@ -983,3 +983,9 @@ details.glance .glg>div:nth-child(3n){border-right:0}
 @media(max-width:900px){details.glance .glg{grid-template-columns:minmax(0,1fr)}details.glance .glg>div{border-right:0}}
 .glance .glg{padding:0!important;border:0!important;display:grid!important;text-align:left}
 .bh:has(>details.glance){row-gap:28px}
+
+/* active menu: lava bar to the left of the text, like the logo */
+:root{--lava-v:linear-gradient(180deg,#FF3A12 0%,#FF6A2B 55%,#FFA347 100%)}
+.gbrand::before{background:var(--lava-v)}
+.gni>a[aria-current],.gnav>a.on{position:relative;border-bottom-color:transparent!important}
+.gni>a[aria-current]::before,.gnav>a.on::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--lava-v);margin-right:9px;flex:none}
