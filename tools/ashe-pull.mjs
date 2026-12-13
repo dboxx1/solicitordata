@@ -29,9 +29,9 @@ async function download(y, e, file) {
 }
 function parse(dir) {
   const files = fs.readdirSync(dir, {recursive:true}).map(String).filter(f => /\.xlsx?$/i.test(f));
-  if (DEBUG) console.log('files:', files.slice(0, 40));
+  if (DEBUG) console.log('files:', files.length);
   // annual gross pay table (15.7a)
-  const f = files.find(x => /15\.7a/i.test(x)) || files.find(x => /annual pay.*gross/i.test(x));
+  const f = files.find(x => /\(4\)/.test(x) && /15\.7a/i.test(x)) || files.find(x => /15\.7a/i.test(x)) || files.find(x => /annual pay.*gross/i.test(x));
   if (!f) return null;
   const wb = XLSX.readFile(path.join(dir, f));
   const sheet = wb.SheetNames.find(s => /full.?time/i.test(s) && !/male|female/i.test(s)) || wb.SheetNames.find(s => /^all$/i.test(s)) || wb.SheetNames[0];
@@ -41,7 +41,7 @@ function parse(dir) {
   const H = rows[hi].map(c => String(c || '').trim().toLowerCase());
   const col = re => H.findIndex(h => re.test(h));
   const C = {desc:0, code:col(/^code$/), jobs:col(/number of jobs/), med:col(/^median$/), mean:col(/^mean$/), p10:col(/^10$/), p25:col(/^25$/), p75:col(/^75$/), p90:col(/^90$/)};
-  if (DEBUG) { console.log('file:', f, 'sheet:', sheet, 'header row', hi, H); console.log(rows.slice(hi + 1, hi + 25)); }
+  if (DEBUG) { console.log('file:', f, 'sheet:', sheet, 'sheets:', JSON.stringify(wb.SheetNames)); rows.slice(0, hi + 1).forEach((r, i) => console.log('H' + i, JSON.stringify(r))); rows.slice(hi + 1).filter(r => LEGAL.test(JSON.stringify(r)) || /north east|london/i.test(JSON.stringify(r).slice(0, 40))).slice(0, 30).forEach(r => console.log('R', JSON.stringify(r))); }
   let region = null; const out = [];
   for (const r of rows.slice(hi + 1)) {
     const d = String(r[0] || '').trim(); if (!d) continue;
