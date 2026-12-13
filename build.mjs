@@ -128,7 +128,7 @@ const rank = f => f.accR * 100 + f.sc * 10 + Math.min(9, Math.floor((f.yrs || 0)
 const LIVE = F.filter(f => f.stKey !== 'ins' && !f.out);
 const RANKED = [...LIVE].sort((a, z) => rank(z) - rank(a) || (a.inc || '9').localeCompare(z.inc || '9') || a.nm.localeCompare(z.nm));
 // The claude.ai preview holds at most 512 files, so it builds pages for the best-documented firms only. Production builds every firm.
-const PREVIEW_FIRMS = 311, PREVIEW_TOWNS = 48;
+const PREVIEW_FIRMS = 309, PREVIEW_TOWNS = 48;
 const PAGED = new Set(MODE === 'prod' ? LIVE : RANKED.filter(f => f.stKey === 'ok').map(f => [f, rank(f) + (f.web ? 150 : 0) + (f.fin.length ? 40 : 0)]).sort((a, z) => z[1] - a[1]).slice(0, PREVIEW_FIRMS).map(x => x[0]));
 const hasPage = f => PAGED.has(f);
 // towns: by registered office post town; spelling variants (Stoke-on-Trent, Stoke on Trent) share the commonest spelling
@@ -286,7 +286,7 @@ const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="t
 const SECTIONS = [
   ['Overview', [['insights/', 'Dashboard'], ['charts/', 'Trends'], ['regions/', 'Regions']]],
   ['Directory', [['directory/', 'Law firms'], ['solicitors-in/', 'Towns'], ['solicitors/', 'Practice areas'], ['explorer/', 'Data Explorer'], ['explorer/?view=compare', 'Compare firms']]],
-  ['Intelligence', [['pricing/', 'Pricing'], ['changes/', 'Market moves'], ['consolidation/', 'Consolidation'], ['borrowing/', 'Borrowing'], ['rankings/', 'Rankings']]],
+  ['Intelligence', [['pricing/', 'Pricing'], ['changes/', 'Market moves'], ['consolidation/', 'Consolidation'], ['borrowing/', 'Borrowing'], ['talent/', 'Talent'], ['rankings/', 'Rankings']]],
   ['Research', [['index/', 'Market Monitor'], ['research/', 'Market research'], ['reports/', 'Reports'], ['guides/', 'Guides']]],
   ['Data', [['data/', 'Datasets'], ['api/', 'API & MCP'], ['about/', 'About the data']]],
 ];
@@ -310,7 +310,7 @@ ${SECTIONS.map(([s, subs]) => `<nav class="slist" aria-label="${s}"><div class="
 <div class="nfoot"><button type="button" class="mode mode2" aria-label="Switch to dark mode">Light or dark mode</button></div></div>`;
 const SIDE_SEARCH = (L, id = 'tq') => `<form class="gsearch ssearch" role="search" action="${L('directory/')}" method="get">${SEARCH_ICON}<label class="vh" for="${id}">Search law firms</label><input id="${id}" name="q" type="search" placeholder="Search law firms" autocomplete="off"></form>`;
 // the section's pages, at the top of the sidebar: the page you're on, with a back button to the others
-const SUB_ICO = {'reports/':'doc', 'guides/':'doc', 'charts/':'pulse', 'solicitors/':'case', 'insights/':'chart', 'regions/':'map', 'index/':'pulse', 'directory/':'grid', 'solicitors-in/':'home', 'explorer/':'filter', 'pricing/':'tag', 'changes/':'pulse', 'consolidation/':'key', 'borrowing/':'building', 'rankings/':'podium', 'explorer/?view=compare':'cmp', 'research/':'chart', 'data/':'db', 'api/':'code', 'about/':'info'};
+const SUB_ICO = {'reports/':'doc', 'guides/':'doc', 'charts/':'pulse', 'solicitors/':'case', 'insights/':'chart', 'regions/':'map', 'index/':'pulse', 'directory/':'grid', 'solicitors-in/':'home', 'explorer/':'filter', 'pricing/':'tag', 'changes/':'pulse', 'consolidation/':'key', 'borrowing/':'building', 'talent/':'people', 'rankings/':'podium', 'explorer/?view=compare':'cmp', 'research/':'chart', 'data/':'db', 'api/':'code', 'about/':'info'};
 const secNav = (L, p) => { const [sec, subs] = secOf(p), cur = subs.find(([u]) => subOn(u, p)) || subs[0];
   const item = ([u, l], on) => `<a href="${L(u)}"${on ? ' aria-current="page"' : ''}>${ico(SUB_ICO[u] || 'list')}<span>${esc(l)}</span></a>`;
   return `<div class="snav"><button type="button" class="snback" aria-expanded="false" aria-controls="snl"><span aria-hidden="true">\u2039</span> ${esc(sec)}</button><div class="snv-cur">${item(cur, true)}</div>${SECTIONS.map(([s, ss], i) => `<nav class="snl" id="snl${s === sec ? '' : i}" data-sec="${i}" aria-label="${esc(s)}" hidden><div class="snl-h">${esc(s)}</div>${ss.map(x => item(x, x === cur)).join('')}</nav>`).join('')}</div>`; };
@@ -1278,6 +1278,45 @@ function ownershipPage() {
 }
 
 // ---------- secured borrowing ----------
+// ---------- talent: headcount from filed accounts, plus the SRA's workforce figures ----------
+function talentPage() {
+  const depth = 1, L = linker(depth), p = 'talent/';
+  const AK = AREA_ON.filter(k => AREA_FIRMS[k].length >= 20), aix = new Map(AK.map((k, i) => [k, i]));
+  const sizeOf = e => e <= 1 ? 0 : e <= 9 ? 1 : e <= 49 ? 2 : e <= 249 ? 3 : 4, ageOf = f => f.yrs == null ? -1 : f.yrs < 3 ? 0 : f.yrs < 10 ? 1 : f.yrs < 25 ? 2 : 3;
+  const firms = LIVE.map(f => { const s = f.fin.filter(x => x.emp != null && x.d).map(x => [x.d, x.emp]); return s.length ? [f, s] : null; }).filter(Boolean);
+  const TI = {regions:REGIONS, areas:AK.map(k => AREA[k]), firms:firms.map(([f, s]) => [f.nm, firmHref(f, L) || '', f.town || '', f.region ? REGIONS.indexOf(f.region) : -1, sizeOf(s[Math.max(0, s.length - 2)][1]), ageOf(f), isLLP(f) ? 1 : 0, (f.web && f.web.areas || []).filter(k => aix.has(k)).map(k => aix.get(k)), s])};
+  const sl = SRA && SRA.sol[SRA.sol.length - 1], s0 = SRA && sl ? SRA.ago(SRA.sol, sl.m) : null;
+  TI.sra = {prac:sl ? sl.prac : 0, chg:sl && s0 ? (sl.prac / s0.prac - 1) * 100 : null};
+  // static fallback for search engines: the 25 firms that added the most people in their latest year
+  const lastPair = s => { for (let i = s.length - 1; i > 0; i--) { const m = (Date.parse(s[i][0]) - Date.parse(s[i - 1][0])) / (30.44 * 864e5); if (m >= 9 && m <= 15) return [s[i - 1][1], s[i][1], s[i][0]]; } return null; };
+  const grow = firms.map(([f, s]) => [f, lastPair(s)]).filter(x => x[1] && x[1][0] >= 3 && x[1][1] < x[1][0] * 2.5 && x[1][0] < x[1][1] * 2.5).sort((a, z) => (z[1][1] - z[1][0]) - (a[1][1] - a[1][0])).slice(0, 25);
+  // SRA: qualification routes and solicitor numbers
+  const adm = SRA && SRA.adm ? SRA.adm : null, nice = h => h.replace(/^Legal Practice Course.*/, 'LPC and training contract').replace(/^Chartered Legal Executives.*/, 'CILEX and other routes').replace(/^Qualified Lawyers Transfer.*/, 'Qualified lawyers transfer');
+  const admCard = adm && adm[0] ? ins('routes', 'Qualification', 'How new solicitors qualify', `${esc(adm[0].label)}: ${gb(adm[0].total)} people were admitted as solicitors.${adm[1] ? ` A year earlier it was ${gb(adm[1].total)}.` : ''}`, barRows(adm[0].vals.filter(([, v]) => v).map(([h, v]) => [nice(h), v, null, `${pctOf(v, adm[0].total)}%`]).reduce((m, r) => { const x = m.find(y => y[0] === r[0]); if (x) { x[1] += r[1]; x[3] = `${pctOf(x[1], adm[0].total)}%`; } else m.push(r); return m; }, []).sort((a, z) => z[1] - a[1])), adm[1] ? `${esc(adm[1].label)}: ${adm[1].vals.filter(([, v]) => v).sort((a, z) => z[1] - a[1]).slice(0, 2).map(([h, v]) => `${nice(h)} ${pctOf(v, adm[1].total)}%`).join(', ')}. Source: <a href="${esc(SRA.url('admission'))}" rel="noopener">SRA</a>.` : '') : '';
+  const yrsS = SRA ? [...new Set(SRA.sol.map(x => x.m.slice(0, 4)))].map(y => { const l = SRA.sol.filter(x => x.m.startsWith(y)); return [y, l[l.length - 1].prac]; }).slice(-8) : [];
+  const solCard = yrsS.length >= 3 ? ins('solicitors', 'Solicitors', 'Practising solicitors in England and Wales', `${gb(sl.prac)} in ${esc(monYr(sl.m + '-15'))}${s0 ? `, ${sl.prac >= s0.prac ? 'up' : 'down'} ${gb(Math.abs(sl.prac - s0.prac))} on a year earlier` : ''}.`, colChart('Practising solicitors, latest month of each year', yrsS.map(([y, v]) => [y, v, `<b>${gb(v)}</b> practising solicitors, ${y}`]), {every:1}), `Source: <a href="${esc(SRA.url('solicitors'))}" rel="noopener">SRA population of solicitors</a>.`) : '';
+  const ck = (g, v, l) => `<label class="xo"><input type="checkbox" data-g="${g}" value="${v}"><span>${esc(l)}</span></label>`;
+  const tform = `<div class="xf xfs cfm pif" id="tif">
+<label class="xl">Region<select id="tirg"><option value="">All of the UK</option>${REG_ON.map(r => `<option value="${REGIONS.indexOf(r)}">${esc(r)}</option>`).join('')}</select></label>
+<label class="xl">Town<input id="titown" type="search" list="titl" placeholder="Any town" autocomplete="off"><datalist id="titl">${[...new Set(firms.map(([f]) => f.town).filter(Boolean))].sort().map(t => `<option value="${esc(t)}">`).join('')}</datalist></label>
+<label class="xl">Practice area<select id="tiarea"><option value="">Any practice area</option>${AK.map((k, i) => `<option value="${i}">${esc(AREA[k])}</option>`).join('')}</select></label>
+<div class="xg"><span class="xgh">Firm size (people)</span>${['1 person', '2 to 9', '10 to 49', '50 to 249', '250 or more'].map((l, i) => ck('size', i, l)).join('')}</div>
+<div class="xg"><span class="xgh">Firm age</span>${['Under 3 years', '3 to 9 years', '10 to 24 years', '25 years or more'].map((l, i) => ck('age', i, l)).join('')}</div>
+<div class="xg"><span class="xgh">Structure</span>${ck('str', 0, 'Company')}${ck('str', 1, 'LLP')}</div>
+<label class="xl">Firm table<select id="tisort"><option value="abs">Most people added</option><option value="pct">Fastest growth (10+ people)</option><option value="drop">Biggest falls</option></select></label>
+<div class="xfoot"><button type="button" class="gbtn" id="tireset2">Clear</button><button type="button" class="xapply" id="tiapply">Show results</button></div></div>`;
+  const body = `<main class="hp bpg">${phero({dash:1, kicker:'Talent', h1:'The UK legal workforce', lede:`Who\u2019s hiring and where: headcount from the accounts ${gb(firms.length)} law firms file at Companies House, with the SRA\u2019s figures for practising solicitors and how new solicitors qualify. Filter by region, town, practice area and firm size.`})}
+<div class="wrap ins-w">
+<i id="ti" hidden></i><section class="card pi-static" id="tihire0"><header><h2 style="font-size:16px">Who\u2019s hiring</h2></header><div class="tblw"><table class="tbl lawt ctbl"><thead><tr><th scope="col">Firm</th><th scope="col">Where</th><th scope="col">Year before</th><th scope="col">Latest</th><th scope="col">Change</th></tr></thead><tbody>${grow.map(([f, x]) => `<tr><td>${fname(f, L, 'bn')}</td><td>${esc(f.town || f.region || '')}</td><td>${gb(x[0])}</td><td>${gb(x[1])}</td><td>+${gb(x[1] - x[0])}</td></tr>`).join('')}</tbody></table></div></section>
+<h2 class="dsec">Solicitors and qualification</h2>
+<div class="insg">${solCard}${admCard}</div>
+<p class="mute">Headcount is the average number of employees each firm states in its filed accounts: everyone employed, not only lawyers. Small companies filing micro-entity accounts often don\u2019t state a headcount, and partners in an LLP are usually not employees. Pay and careers data are being added.</p>
+<div class="tip" id="tip" role="status" hidden></div></div></main>`;
+  const side = ['Filters', acc('filter', 'Filter the workforce', tform).replace('<details class="sacc">', '<details class="sacc" open>') + sideList(L, p, 'On this page', [['#ti', 'Headcount and hiring'], ['#solicitors', 'Practising solicitors'], ['#routes', 'How solicitors qualify']])];
+  const ld = [{'@context':'https://schema.org', '@type':'Dataset', license:'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/', creator:{'@id':ORG_ID}, '@id':SITE + '/talent/#dataset', name:'UK law firm headcount', description:`Average employees from the filed accounts of ${firms.length} UK law firms, year on year.`}];
+  return page({dash:true, side, p, depth, title:'UK legal workforce: which law firms are hiring', desc:`Headcount trends for ${gb(firms.length)} UK law firms from their filed accounts: who\u2019s hiring, growth by region, practice area and firm size, and how new solicitors qualify (SQE vs LPC).`, active:'rankings', body, ld, crumbs:[['Talent']],
+    scripts:`<script src="${L('assets/home.js')}"></script><script>window.TI=${JSON.stringify(TI).replace(/</g, '\\u003c')}</script><script src="${L('assets/tint.js')}"></script>`});
+}
 function borrowingPage() {
   const depth = 1, L = linker(depth), p = 'borrowing/';
   const withC = LIVE.filter(f => f.charges > 0), det = LIVE.filter(f => f.chg.length), all = det.flatMap(f => f.chg.map(c => ({...c, f})));
@@ -1808,7 +1847,7 @@ function pagesIndex() {
     ['Dashboard', 'Overview', 'insights/', 'dashboard overview market'], ['Trends and forecasts', 'Overview', 'charts/', 'trends charts forecast growth'], ['Regions', 'Overview', 'regions/', 'regions regional'],
     ...REG_ON.map(r => [r, 'Region', regPath(r), 'region ' + r.toLowerCase()]),
     ['Law firm directory', 'Directory', 'directory/', 'directory all firms list'], ['Data Explorer', 'Directory', 'explorer/', 'explorer filter export data'], ['Compare firms', 'Directory', 'explorer/?view=compare', 'compare'],
-    ['Published legal fees', 'Pricing', 'pricing/', 'pricing fees prices cost transparency'], ['Market moves', 'Intelligence', 'changes/', 'market moves changes new firms renames'], ['Who’s buying law firms', 'Intelligence', 'consolidation/', 'consolidation acquisitions buyers takeovers mergers groups'], ['How law firms borrow', 'Intelligence', 'borrowing/', 'borrowing charges lenders debt finance'],
+    ['Published legal fees', 'Pricing', 'pricing/', 'pricing fees prices cost transparency'], ['Market moves', 'Intelligence', 'changes/', 'market moves changes new firms renames'], ['Who’s buying law firms', 'Intelligence', 'consolidation/', 'consolidation acquisitions buyers takeovers mergers groups'], ['How law firms borrow', 'Intelligence', 'borrowing/', 'borrowing charges lenders debt finance'], ['The UK legal workforce', 'Talent', 'talent/', 'talent hiring jobs careers headcount employees staff workforce sqe lpc training contract qualify'],
     ['Rankings', 'Intelligence', 'rankings/', 'rankings top biggest largest'], ...RANKS.defs.filter(x => x.list.length).map(x => [x.h || x.short, 'Ranking', rkPath(x.s), 'ranking top ' + (x.short || '').toLowerCase()]),
     ['Market Monitor', 'Research', 'index/', 'market monitor index monthly'], ['Market research', 'Research', 'research/', 'research statistics regional scorecard'], ['Reports', 'Research', 'reports/', 'reports report'],
     ...GUIDES.map(g => [g.title, 'Guide', guidePath(g), 'guide ' + g.title.toLowerCase()]), ['Datasets', 'Data', 'data/', 'datasets data download csv'], ['API & MCP', 'Data', 'api/', 'api mcp developers'], ['About the data', 'Data', 'about/', 'about method sources'],
@@ -2048,6 +2087,7 @@ put('assets/trends.js', fs.readFileSync('src/trends.js', 'utf8'));
 put('assets/trends.json', JSON.stringify(trendsData(linker(1))));
 put('assets/pint.js', fs.readFileSync('src/pint.js', 'utf8'));
 put('assets/cint.js', fs.readFileSync('src/cint.js', 'utf8'));
+put('assets/tint.js', fs.readFileSync('src/tint.js', 'utf8'));
 // directory data: one row per live firm, most useful first
 put('assets/firms.json', JSON.stringify(RANKED.map(f => [hasPage(f) ? f.slug : '', f.nm, f.n, f.town, NAT[f.nation], f.inc || '', f.sc, f.stKey, f.accR, isLLP(f) ? 'L' : 'C', f.pc,
   [...(f.prev || []).map(x => x.name), ...f.own.map(o => o.name), f.web ? f.web.host : ''].join(' ').toLowerCase(), iconOf(f), f.web && f.web.areas ? f.web.areas.join(',') : '', f.emp ?? '', f.web ? f.web.host : '', f.fee ? 1 : 0, f.region ? REGIONS.indexOf(f.region) : -1])));
@@ -2068,6 +2108,7 @@ for (const d of RANKS.defs) if (d.list.length) { put(rkPath(d.s) + 'index.html',
 put(rkPath('law-firm-groups') + 'index.html', groupsRankPage());
 put(rkPath('largest-law-firms-by-region') + 'index.html', regionLeadersPage());
 put('consolidation/index.html', ownershipPage());
+put('talent/index.html', talentPage());
 put('borrowing/index.html', borrowingPage());
 put('api/index.html', apiPage());
 for (const m of EDITIONS) put(idxPath(m) + 'index.html', indexPage(m));
@@ -2115,7 +2156,7 @@ for (const k of AREA_PAGED) put(pracPath(k) + 'index.html', practiceHub(k));
 for (const [k, t] of PRAC_ALL) if (PRAC_PAGED.has(k + '|' + t)) put(pracPath(k, t) + 'index.html', practiceTown(k, t));
 for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', firmPage(f));
 if (MODE === 'prod') {
-  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'borrowing/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'research/', 'reports/', 'guides/', ...GUIDES.map(guidePath), 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].filter(t => TOWNS[t].length >= TOWN_INDEX_MIN).map(townPath), 'solicitors/', ...[...AREA_PAGED].map(k => pracPath(k)), ...PRAC_ALL.filter(([k, t]) => PRAC_PAGED.has(k + '|' + t)).map(([k, t]) => pracPath(k, t)), ...PREG_ALL.filter(([x, y]) => PREG_ON.has(x.s + '|' + y)).map(([x, y]) => pregPath(x, y)), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
+  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'borrowing/', 'talent/', ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'research/', 'reports/', 'guides/', ...GUIDES.map(guidePath), 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].filter(t => TOWNS[t].length >= TOWN_INDEX_MIN).map(townPath), 'solicitors/', ...[...AREA_PAGED].map(k => pracPath(k)), ...PRAC_ALL.filter(([k, t]) => PRAC_PAGED.has(k + '|' + t)).map(([k, t]) => pracPath(k, t)), ...PREG_ALL.filter(([x, y]) => PREG_ON.has(x.s + '|' + y)).map(([x, y]) => pregPath(x, y)), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
   // sitemaps by type (so Search Console reports each kind of page separately); a firm page's date is the last time its facts changed
   const firmMod = new Map();
   for (const f of LIVE) { const ds = [f.inc, f.acc.last, f.cs.last, ...(EV_BY[f.n] || []).map(e => e.d), f.web && f.web.first, ...f.chg.flatMap(c => [c.d, c.s]), ...[...f.own, ...f.exOwn].flatMap(o => [o.since, typeof o.ceased === 'string' ? o.ceased : null])].filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d)).map(d => d.slice(0, 10)).filter(d => d <= ISO).sort(); firmMod.set(firmPath(f), ds.pop() || ISO); }
