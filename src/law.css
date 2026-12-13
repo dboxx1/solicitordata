@@ -961,3 +961,25 @@ tr.rtot th,tr.rtot td{font-weight:600;background:color-mix(in srgb,var(--mute) 8
 .mk-bars li:first-child b{background:var(--brand-grad)}
 .mk-rank li:first-child span{color:#FF6A2B;font-weight:700}
 .mk-cols i.on{background:var(--brand-grad)}
+
+/* firm hero: At a glance as a collapsed accordion */
+details.glance>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;border-bottom:1px solid transparent}
+details.glance>summary::-webkit-details-marker{display:none}
+details.glance>summary h2{border-bottom:0!important;flex:1}
+details.glance[open]>summary{border-bottom-color:var(--line)}
+.bhero details.glance[open]>summary{border-bottom-color:rgb(255 255 255/.1)}
+details.glance .gchev{width:16px;height:16px;flex:none;margin-right:var(--s,20px);transition:transform .2s;color:var(--mute)}
+details.glance[open] .gchev{transform:rotate(180deg)}
+.hsug .tok{position:relative;overflow:hidden}
+
+/* glance sits full width under the hero text, collapsed */
+.bhero .bh:has(>details.glance){grid-template-columns:minmax(0,1fr)!important}
+.bhero details.glance{margin:0 calc(-1 * var(--s)) 0!important;border-width:1px 0 0!important;border-radius:0!important;align-self:auto}
+.bhero.hb details.glance{margin-bottom:calc(-1 * var(--bgap,0px))!important}
+.bhero details.glance>summary h2{padding-top:16px!important;padding-bottom:16px!important}
+details.glance .glg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+details.glance .glg>div{border-bottom:1px solid rgb(255 255 255/.08);border-right:1px solid rgb(255 255 255/.08)}
+details.glance .glg>div:nth-child(3n){border-right:0}
+@media(max-width:900px){details.glance .glg{grid-template-columns:minmax(0,1fr)}details.glance .glg>div{border-right:0}}
+.glance .glg{padding:0!important;border:0!important;display:grid!important;text-align:left}
+.bh:has(>details.glance){row-gap:28px}

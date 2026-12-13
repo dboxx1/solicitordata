@@ -18,7 +18,7 @@
       items = []; for (let i = 0; i < d.length && items.length < 400; i++) { const s = sc(d[i]); if (s < 9) items.push([s, i, d[i]]); }
       items = items.sort((a, z) => a[0] - z[0] || a[1] - z[1]).slice(0, 6).map(x => x[2]);
       const why = r => { const n = norm(r[2]), t = norm(r[3]), p = norm(r[10]); return n.startsWith(v) ? 'Company number' : p.startsWith(v) ? 'Postcode ' + esc(r[10]) : t.startsWith(v) && !norm(r[1]).includes(v) ? 'Based in ' + esc(r[3]) : esc(r[3] || ''); };
-      ul.innerHTML = items.map((r, i) => '<li id="hs-' + i + '" role="option" data-i="' + i + '"><span class="tok">' + esc(mono(r[1])) + '</span><span class="sm"><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + (r[9] === 'L' ? ' · LLP' : '') + '</small></span><em>' + why(r) + '</em></li>').join('')
+      ul.innerHTML = items.map((r, i) => '<li id="hs-' + i + '" role="option" data-i="' + i + '"><span class="tok">' + esc(mono(r[1])) + (r[12] ? '<img src="' + esc(r[12]) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth<24){this.remove()}else{this.parentNode.classList.add(\'hf\')}" onerror="this.remove()">' : '') + '</span><span class="sm"><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + (r[9] === 'L' ? ' · LLP' : '') + '</small></span><em>' + why(r) + '</em></li>').join('')
         + '<li id="hs-' + items.length + '" role="option" class="all" data-i="' + items.length + '">' + (items.length ? 'See all results for' : 'No firm found. Search the directory for') + ' <b>“' + esc(q.value.trim()) + '”</b> →</li>';
       sel = -1; paint(); ul.hidden = false; q.setAttribute('aria-expanded', 'true');
     };
