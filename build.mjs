@@ -542,7 +542,7 @@ function home() {
 <p class="live"><i></i>Register snapshot ${esc(SYNC)}</p>
 <h1>Explore the UK legal market</h1>
 <p class="lede">Search ${gb(LIVE.length)} law firms from Companies House: who owns them, their accounts, prices and borrowing, and how the market around them is moving.</p>
-<form class="hsearch" action="${L('directory/')}" method="get" role="search" id="hs" data-idx="${L('assets/firms.json')}" data-dir="${L('directory/')}" data-firm="${MODE === 'prod' ? '/firms/' : 'firms/'}" data-end="${MODE === 'prod' ? '/' : '/index.html'}" data-dyn="${MODE === 'preview' ? 'firm/index.html?n=' : ''}"><label class="search" for="hq">${SEARCH_ICON}<span hidden>Search</span><input id="hq" name="q" type="search" placeholder="Firm name, company number, town or postcode" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hsug"></label><button class="btn" type="submit">Search</button><ul class="hsug" id="hsug" role="listbox" hidden></ul></form>
+<form class="hsearch" action="${L('directory/')}" method="get" role="search" id="hs" data-pgs="${L('assets/pages.json')}" data-root="${L('')}" data-ix="${MODE === 'prod' ? '' : 'index.html'}" data-idx="${L('assets/firms.json')}" data-dir="${L('directory/')}" data-firm="${MODE === 'prod' ? '/firms/' : 'firms/'}" data-end="${MODE === 'prod' ? '/' : '/index.html'}" data-dyn="${MODE === 'preview' ? 'firm/index.html?n=' : ''}"><label class="search" for="hq">${SEARCH_ICON}<span hidden>Search</span><input id="hq" name="q" type="search" placeholder="Firm name, company number, town or postcode" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hsug"></label><button class="btn" type="submit">Search</button><ul class="hsug" id="hsug" role="listbox" hidden></ul></form>
 <div class="try"><span>Try</span>${tryQ.map(t => `<button type="button" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 </div>
 <dl class="h2stats hst4">${homeStats(L).map(([v, t, u]) => `<div><dt>${t}</dt><dd><a href="${L(u)}">${v}</a></dd></div>`).join('')}</dl>
@@ -1793,6 +1793,27 @@ function guidePage(g) {
   const ld = [{'@context':'https://schema.org', '@type':'Article', headline:g.title, description:g.desc, datePublished:g.pub, dateModified:ISO, inLanguage:'en-GB', author:{'@id':ORG_ID}, publisher:{'@id':ORG_ID}, mainEntityOfPage:SITE + '/' + p}];
   return page({dash:true, side, p, depth, title:g.title, desc:g.desc, active:'data', body, ld, type:'article', crumbs:[['Guides', 'guides/'], [g.h1]]});
 }
+// ---------- site search index: pages, services, towns, practice areas, research (assets/pages.json) ----------
+function pagesIndex() {
+  const SVC_KW = {conveyancing:'conveyancing conveyancer buying selling house home property remortgage purchase sale', probate:'probate estate administration executor grant inheritance', wills:'will wills lpa lasting power attorney', 'hourly-rates':'hourly rate rates per hour charge out', employment:'employment settlement agreement tribunal', motoring:'motoring speeding drink driving offence', immigration:'immigration visa', 'debt-recovery':'debt recovery collection unpaid invoice'};
+  const AREA_KW = {conveyancing:'conveyancing conveyancer property house', family:'family divorce separation children', wills:'wills probate estate', trusts:'trusts private client', injury:'personal injury accident claim', clinneg:'clinical medical negligence', employment:'employment', immigration:'immigration visa', crime:'criminal crime defence', commercial:'commercial business corporate', comprop:'commercial property', disputes:'disputes litigation', housing:'housing landlord tenant', mental:'mental health', debt:'debt recovery'};
+  const towns = TOWN_LIST.filter(([t]) => TOWN_PAGED.has(t)).map(([t, l]) => [t, townPath(t), l.length]);
+  const ti = new Map(towns.map(([t], i) => [t, i]));
+  const areas = AREA_ON.filter(k => AREA_PAGED.has(k)).map(k => [k, areaNoun(k), pracPath(k), AREA_KW[k] || AREA[k].toLowerCase()]);
+  const ai = new Map(areas.map(([k], i) => [k, i]));
+  const prac = [...PRAC_PAGED].map(x => x.split('|')).filter(([k, t]) => ai.has(k) && ti.has(t)).map(([k, t]) => [ai.get(k), ti.get(t), pracPath(k, t)]);
+  const svc = PSEC_ON.map(x => [x.h, pricePath(x.s), (SVC_KW[x.s] || x.short.toLowerCase()) + ' fees fee prices price cost costs charge']);
+  const pages = [
+    ['Dashboard', 'Overview', 'insights/', 'dashboard overview market'], ['Trends and forecasts', 'Overview', 'charts/', 'trends charts forecast growth'], ['Regions', 'Overview', 'regions/', 'regions regional'],
+    ...REG_ON.map(r => [r, 'Region', regPath(r), 'region ' + r.toLowerCase()]),
+    ['Law firm directory', 'Directory', 'directory/', 'directory all firms list'], ['Data Explorer', 'Directory', 'explorer/', 'explorer filter export data'], ['Compare firms', 'Directory', 'explorer/?view=compare', 'compare'],
+    ['Published legal fees', 'Pricing', 'pricing/', 'pricing fees prices cost transparency'], ['Market moves', 'Intelligence', 'changes/', 'market moves changes new firms renames'], ['Who’s buying law firms', 'Intelligence', 'consolidation/', 'consolidation acquisitions buyers takeovers mergers groups'], ['How law firms borrow', 'Intelligence', 'borrowing/', 'borrowing charges lenders debt finance'],
+    ['Rankings', 'Intelligence', 'rankings/', 'rankings top biggest largest'], ...RANKS.defs.filter(x => x.list.length).map(x => [x.h || x.short, 'Ranking', rkPath(x.s), 'ranking top ' + (x.short || '').toLowerCase()]),
+    ['Market Monitor', 'Research', 'index/', 'market monitor index monthly'], ['Market research', 'Research', 'research/', 'research statistics regional scorecard'], ['Reports', 'Research', 'reports/', 'reports report'],
+    ...GUIDES.map(g => [g.title, 'Guide', guidePath(g), 'guide ' + g.title.toLowerCase()]), ['Datasets', 'Data', 'data/', 'datasets data download csv'], ['API & MCP', 'Data', 'api/', 'api mcp developers'], ['About the data', 'Data', 'about/', 'about method sources'],
+  ];
+  return {towns, areas, prac, svc, pages};
+}
 function guidesIndex() {
   const depth = 1, L = linker(depth), p = 'guides/';
   const cards = GUIDES.map(g => `<article class="hcard gcard"><div class="hct"><h3><a href="${L(guidePath(g))}">${esc(g.title)}</a></h3><p>${esc(g.lede)}</p><a class="gread" href="${L(guidePath(g))}">Read the guide →</a></div></article>`).join('');
@@ -2052,6 +2073,7 @@ for (const m of EDITIONS) put(idxPath(m) + 'index.html', indexPage(m));
 put('research/index.html', researchPage());
 put('reports/index.html', reportsPage());
 put('guides/index.html', guidesIndex());
+put('assets/pages.json', JSON.stringify(pagesIndex()));
 for (const g of GUIDES) put(guidePath(g) + 'index.html', guidePage(g));
 put('charts/index.html', chartsPage());
 put('assets/series.json', JSON.stringify(seriesData()));
