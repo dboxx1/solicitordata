@@ -180,6 +180,20 @@ export function read(pages, base) {
   if (car) { const u = abs(car.href, car.base); if (u && new URL(u).hostname.replace(/^www\./, '') === new URL(base).hostname.replace(/^www\./, '')) out.careers = u; }
   return out;
 }
+// careers signals from a firm's careers page: which entry routes and roles it mentions, and whether it says it has
+// no vacancies. Only these yes/no facts are stored.
+export function careers(html) {
+  const t = text(html).toLowerCase(), o = {};
+  if (/training contracts?/.test(t)) o.tc = 1;
+  if (/qualifying work experience|\bqwe\b/.test(t)) o.qwe = 1;
+  if (/\bsqe\b|solicitors qualifying exam/.test(t)) o.sqe = 1;
+  if (/apprentice/.test(t)) o.appr = 1;
+  if (/paralegal/.test(t)) o.para = 1;
+  if (/vacation scheme|work experience placement|summer placement|insight (day|scheme)/.test(t)) o.vac = 1;
+  if (/no (current )?vacancies|not currently recruiting|no (current )?(job )?openings|no positions (are )?(currently )?available/.test(t)) o.none = 1;
+  else if (/(current|latest|open) (vacancies|opportunities|roles|positions)|apply now|job description|closing date/.test(t)) o.open = 1;
+  return Object.keys(o).length ? o : null;
+}
 const EXTRA = /contact|about|privacy|legal|terms|regulat|complaint|cookie|disclaimer|notice|imprint|accessib/i;
 const nameWords = f => f.name.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !SUFFIX.has(w) && !LAWW.has(w));
 function verified(pages, f, re) {
@@ -207,7 +221,10 @@ async function tryDomain(d, f) {
     if (ok && pages.length >= 2) break;
   }
   if (!ok) return null;
-  return {url: new URL(home.url).origin + '/', host: host.replace(/^www\./, ''), via: d, by: ok, ...read(pages, home.url), at: TODAY};
+  const r = read(pages, home.url);
+  // careers: read the firm's own careers page once and note which routes in it mentions (facts only, no text kept)
+  if (r.careers) { const cp = await page(r.careers); if (cp) { const c = careers(cp.html); if (c) r.car = c; } }
+  return {url: new URL(home.url).origin + '/', host: host.replace(/^www\./, ''), via: d, by: ok, ...r, at: TODAY};
 }
 export async function crawl(f, known) {
   const deadline = Date.now() + 75000;

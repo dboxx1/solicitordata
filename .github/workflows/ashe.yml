@@ -1,0 +1,39 @@
+name: Official pay (ONS ASHE)
+
+# Monthly: gross annual pay for legal occupations by region, from the ONS Annual Survey of Hours and Earnings.
+on:
+  schedule:
+    - cron: '37 7 9 * *'
+  workflow_dispatch:
+    inputs:
+      debug:
+        description: Print the files and first rows found
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm install --no-save xlsx@0.18.5
+      - run: node tools/ashe-pull.mjs ${{ inputs.debug && '--debug' || '' }}
+      - name: Commit
+        run: |
+          git config user.name "SolicitorData bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ashe.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Data: official pay (ONS ASHE) $(date -u +%F)"
+          git pull --rebase origin main
+          git push
