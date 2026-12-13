@@ -1,10 +1,10 @@
 {
  "month": "2026-12",
- "asOf": "2026-12-12",
- "firms": 11986,
+ "asOf": "2026-12-13",
+ "firms": 11985,
  "llp": 795,
  "byRegion": {
-  "London": 3629,
+  "London": 3628,
   "South East": 1454,
   "East of England": 735,
   "South West": 701,
@@ -18,9 +18,9 @@
   "Northern Ireland": 265
  },
  "status": {
-  "ok": 11290,
-  "od": 372,
-  "so": 324,
+  "ok": 11284,
+  "od": 378,
+  "so": 323,
   "ins": 309
  },
  "websites": 3166,
