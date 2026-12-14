@@ -71,7 +71,7 @@
 
   // ---------- the trend chart ----------
   const tip = $('cxtip');
-  const LAVA = id => `<defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF3A12"/><stop offset=".55" stop-color="#FF6A2B"/><stop offset="1" stop-color="#FFA347"/></linearGradient></defs>`;
+  const LAVA = id => `<defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8C6A1F"/><stop offset=".55" stop-color="#C9A44C"/><stop offset="1" stop-color="#E8CF8A"/></linearGradient></defs>`;
   function drawTrend() {
     const B = build(), {S, periods, lines, partial} = B, box = $('cxtrend'), W = Math.max(300, box.clientWidth), H = W < 560 ? 260 : 340;
     const padL = W < 560 ? 44 : 60, padR = lines.length && st.type === 'line' && lines.length <= 4 && W >= 560 ? 130 : 16, padT = 16, padB = 34, iw = W - padL - padR, ih = H - padT - padB;
