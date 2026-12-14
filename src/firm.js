@@ -78,6 +78,20 @@
       + `<section class="card"><header><h2 style="font-size:16px">Before you instruct a firm</h2></header><ul class="tips"><li>Check it on <a href="${reg[1]}" rel="noopener" target="_blank">${esc(reg[2])}</a>.</li><li>Ask for its costs in writing and who will handle your matter.</li></ul></section>`
       + `<section class="card"><header><h2 style="font-size:16px">About this page</h2></header><p class="mute" style="font-size:14px">This preview has full pages for 340 firms; the rest are drawn from the same data like this. On the live site every firm has its own page.</p></section></div></div>${rest ? `<div class="pfull">${rest}</div>` : ''}</div>`;
     const sn = document.getElementById('secnav'); if (sn) sn.innerHTML = nav.map(id => `<a href="#${id}">${LBL[id]}</a>`).join('');
-    document.dispatchEvent(new Event('fd:ready'));
+    // Lay the profile out like the static firm pages: score, ranks and market position from bench.json.
+    const ready = () => document.dispatchEvent(new Event('fd:ready'));
+    if (!window.SDFX) return ready();
+    fetch(C.fd.replace(/fd\/$/, 'bench.json')).then(r => r.json()).catch(() => null).then(bench => {
+      const X = window.SDFX;
+      document.title = `${f.nm}${f.town ? ', ' + f.town : ''}: owners and checks | ${C.name}`;
+      const ctx = X.makeCtx({
+        root: '../', n: f.n, name: f.nm, url: location.href.split('#')[0], town: f.town || '', townUrl: f.town && C.town[f.town] ? C.town[f.town] : null,
+        rgi: X.REGIONS.indexOf(f.rg), nation: f.nat, checks: f.sc, inc: f.inc, web: !!W, fee: !!(f.fee && f.fee.p && W), acc: /medium|full|group/i.test(f.acc[0] || '') ? 4 : 0, llp: !!f.llp,
+        areas: (W && W.areas || []).map(a => C.areas[a] || a),
+      }, bench);
+      X.layout(document, root, ctx);
+      X.bind(document);
+      ready();
+    });
   }).catch(() => fail('The firm data didn’t load. Refresh to try again.'));
 })();

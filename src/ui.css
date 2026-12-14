@@ -1,0 +1,97 @@
+/* ==== interface additions (Dec 2026): sharp tiles, collapsible sidebar, search page, suggestions, round buttons ==== */
+/* ==== rounded tiles ==== */
+/* one corner radius for every card-like surface (0 = sharp) */
+:root{--cr:0px}
+.dsh .pgc>main>.wrap>:not(.tip),
+.dsh .pgc :is(.xtile,.xth,.dp,.ic,.dscard,.mc,.card,.dirp,.xtw,.api,.mini,.kpis,.cx,.panel),.dsh .pgc .xbody>.tblw,
+.dsh .pgc .rel>h2,.dsh .pgc .xres:not(.dirp)>:is(.xbar,.xsaved),.dsh .pgc .ins-w>.dsd>*{border-radius:var(--cr)!important}
+.dsh .pgc .kpis{overflow:hidden}
+.dsh .pgc .kpis>.kpi{border-radius:0!important}
+.hcard{border-radius:var(--cr)!important}
+
+/* ==== collapsible sidebar: icon rail on desktop ==== */
+.gcol,.sbtip{display:none}
+@media(min-width:981px){
+.gcol{display:inline-flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;margin:0 0 0 -2px;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:none;color:#d4d4d8;cursor:pointer}
+.gcol:hover{border-color:rgba(255,255,255,.35);color:#fff}
+.gcol:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.gcol svg{width:16px;height:16px}
+.gcol svg path:last-child{transform-box:fill-box;transform-origin:center;transition:transform .2s ease}
+:root[data-sb=c] .gcol svg path:last-child{transform:scaleX(-1)}
+.gtop:not(.ghome) .gcol~.gbrand{width:204px}
+.sbanim .appx{transition:grid-template-columns .2s ease}
+:root[data-sb=c] .appx{grid-template-columns:64px minmax(0,1fr)}
+:root[data-sb=c] .appx>.aside{overflow-x:hidden;scrollbar-width:none}
+:root[data-sb=c] .appx>.aside::-webkit-scrollbar{display:none}
+:root[data-sb=c] .aside .sbody{padding:10px 0 24px}
+/* keep only icons: search, the section's pages, and one per sidebar panel */
+:root[data-sb=c] .sbody>:not(.ssearch):not(.snav):not(.sacc):not(.xf),
+:root[data-sb=c] .sbody>.xf>:not(.sacc),
+:root[data-sb=c] .sbody>.xf.psvc,
+:root[data-sb=c] .snback,:root[data-sb=c] .snv-cur,:root[data-sb=c] .snl-h,
+:root[data-sb=c] .sacc>.sab,
+:root[data-sb=c] .sacc>summary>svg:not(:first-child){display:none!important}
+:root[data-sb=c] .dsh>.aside .sbody>.xf.xfs{padding:0!important;margin:0!important;border:0}
+:root[data-sb=c] .aside .gsearch.ssearch{position:relative;width:40px!important;height:40px;margin:0 auto 10px!important;padding:0;justify-content:center;cursor:pointer;gap:0}
+:root[data-sb=c] .aside .gsearch.ssearch:hover{border-color:rgba(255,255,255,.3)}
+:root[data-sb=c] .aside .gsearch.ssearch:hover svg{color:#fff}
+:root[data-sb=c] .aside .ssearch input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+:root[data-sb=c] .snav{padding:0 12px 10px;margin:0 0 8px}
+:root[data-sb=c] .aside:not(.snopen) #snl,:root[data-sb=c] .aside.snopen .snl:not([hidden]){display:flex!important;flex-direction:column;align-items:center;gap:2px}
+:root[data-sb=c] .snav a,:root[data-sb=c] .snav a[aria-current]{position:relative;width:40px;height:40px;padding:0;gap:0;justify-content:center}
+:root[data-sb=c] .snav a svg{width:18px;height:18px}
+:root[data-sb=c] .snav a[aria-current]::before{left:-12px!important}
+:root[data-sb=c] :is(.snav a,.sacc>summary)>span{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:root[data-sb=c] .sacc{border-bottom:0}
+:root[data-sb=c] .sacc>summary{width:40px;min-height:0;height:40px;margin:0 auto 2px;padding:0;gap:0;justify-content:center;border-radius:8px}
+:root[data-sb=c] .sacc>summary svg{width:18px;height:18px}
+:root[data-sb=c] .sacc>summary:hover{background:rgba(255,255,255,.06)}
+.sbtip{position:fixed;z-index:90;padding:6px 10px;border-radius:6px;background:#27272a;color:#fff;font:500 12.5px/1.2 Inter,sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25);transform:translateY(-50%)}
+:root[data-sb=c] .sbtip.on{display:block}
+}
+
+/* ==== search results page ==== */
+.sxtop .dht{max-width:760px}
+.sxf{max-width:760px;margin-top:var(--s)}
+.sxf .search input{height:52px;font-size:16px}
+.sxf .btn,.sxf .btn:hover{height:52px;margin:0;padding:0 26px;background:linear-gradient(135deg,#7A5C18 0%,#9C7829 55%,#B48D3A 100%);color:#fff;font-weight:600;text-shadow:0 1px 1px rgb(0 0 0/.25)}
+.sxf .btn:hover{filter:brightness(1.07)}
+.sxtop .try{margin-top:14px}
+.sxtop .try[hidden]{display:none}
+.sxpw[hidden],.sxpg[hidden]{display:none}
+.sxpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:12px var(--s) var(--s)}
+.sxc{display:flex;align-items:center;gap:14px;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--cr,0);background:var(--bg);color:var(--ink);text-decoration:none;transition:border-color .15s,background .15s}
+.sxc:hover{border-color:var(--line2);background:var(--soft)}
+.sxc:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sxi{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:8px;background:light-dark(#f6efe0,#2a2416);color:#8C6A1F}
+.sxi svg{width:18px;height:18px}
+.sxi .sxgbp{font:600 17px/1 Inter,sans-serif}
+.sxt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.sxt b{font-weight:600;font-size:14.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sxt small{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sxa{flex:none;color:var(--mute);transition:transform .15s}
+.sxc:hover .sxa{transform:translateX(2px);color:var(--ink)}
+@media(max-width:700px){.sxf .btn{display:none}.sxpl{grid-template-columns:1fr}}
+.sxtop .dht{max-width:none;width:100%}
+.sxtop .dl{max-width:720px}
+.sxt b,.sxt small{white-space:normal}
+
+/* ==== sidebar search suggestions ==== */
+.gsearch.ssearch{position:relative}
+.hsug.ssug{top:calc(100% + 6px);left:0;right:0;z-index:40;padding:4px;background:#1c1c20;border:1px solid rgba(255,255,255,.12);border-radius:8px;box-shadow:0 14px 34px rgb(0 0 0/.45);color:#f4f4f5;max-height:min(70vh,520px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ssug li{gap:9px;padding:7px 8px;border-radius:6px}
+.ssug li[aria-selected=true],.ssug li:hover{background:rgba(255,255,255,.08)}
+.ssug .tok{width:28px;height:28px;font-size:10px;border-radius:6px;background:#27272a;color:#a1a1aa;border:1px solid rgba(255,255,255,.08)}
+.ssug .tok.tpg{background:#27272a;color:#E8CF8A;font-size:13px;border-color:rgba(255,255,255,.08)}
+.ssug .sm b{font-size:13.5px;color:#f4f4f5}
+.ssug .sm small{font-size:12px;color:#8e8e96}
+.ssug li.hgrp{padding:8px 8px 4px;font-size:10.5px;color:#71717a}
+.ssug li.all{font-size:13px;color:#a1a1aa;border-top:1px solid rgba(255,255,255,.08);border-radius:0 0 6px 6px}
+.ssug li.all b{color:#fff}
+.ssug[hidden]{display:none}
+:root[data-sb=c] .ssug{display:none}
+
+/* ==== round icon buttons: no border, soft hover ==== */
+.gtop :is(.gcol,.mode,.gmenu),.dsh .afoot .mode{border:0!important;border-color:transparent!important}
+.gtop :is(.gcol,.mode,.gmenu):hover,.dsh .afoot .mode:hover{background:rgba(255,255,255,.08)}
+.gtop :is(.gcol,.mode,.gmenu):focus-visible,.dsh .afoot .mode:focus-visible{outline:2px solid #fff;outline-offset:2px}

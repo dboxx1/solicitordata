@@ -590,7 +590,7 @@
    surface and two lines can never sit side by side. Where surfaces touch (tiles
    in a grid, a label on its block) their rings land on the same pixel row.
    ========================================================================== */
-.dsh .pgc{--hatch:repeating-linear-gradient(-45deg,var(--tl) 0 1px,var(--bg) 1px 9px)}
+.dsh .pgc{--hatch:var(--canvas,light-dark(#f4f4f5,#101012))}
 .dsh .pgc>main{display:flex;flex-direction:column;gap:var(--sep);padding:0 0 var(--sep)!important;background:var(--hatch)}
 /* stacks: sections one under another, a --sep gap between each */
 .dsh .pgc>main>.wrap,
