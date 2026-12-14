@@ -1,7 +1,7 @@
 /* ==== interface additions (Dec 2026): sharp tiles, collapsible sidebar, search page, suggestions, round buttons ==== */
 /* ==== rounded tiles ==== */
 /* one corner radius for every card-like surface (0 = sharp) */
-:root{--cr:0px}
+:root{--cr:8px}
 .dsh .pgc>main>.wrap>:not(.tip),
 .dsh .pgc :is(.xtile,.xth,.dp,.ic,.dscard,.mc,.card,.dirp,.xtw,.api,.mini,.kpis,.cx,.panel),.dsh .pgc .xbody>.tblw,
 .dsh .pgc .rel>h2,.dsh .pgc .xres:not(.dirp)>:is(.xbar,.xsaved),.dsh .pgc .ins-w>.dsd>*{border-radius:var(--cr)!important}
