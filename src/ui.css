@@ -123,3 +123,12 @@
 .ask .sxi>span{font:600 16px/1 Inter,sans-serif}
 .ask .askall .sxi{background:var(--soft);color:var(--ink)}
 @media(max-width:700px){.askf{flex-direction:column}.askf .btn{min-height:50px}.ask h2{font-size:20px}}
+
+/* dashboard hero: a dark band behind the header that runs halfway down the Ask box */
+.dsh .pgc>main.askhero{position:relative;isolation:isolate}
+.dsh .pgc>main.askhero::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:var(--band,330px);background:#111113}
+.dsh .pgc>main.askhero>.wrap.dtop>.dhd{background:transparent!important;box-shadow:none!important;border:0!important;color:#fff}
+.askhero .dhd h1{color:#fff}
+.askhero .dhd .dl{color:#c4c4c9}
+.askhero .dhd .dsnap{color:#8e8e96}
+.askhero .ask{box-shadow:0 0 0 1px var(--tl),0 10px 30px rgb(0 0 0/.18)!important}

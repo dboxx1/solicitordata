@@ -6,6 +6,10 @@
 (() => {
   const C = window.ASK, f = document.getElementById('askf'), q = document.getElementById('askq'), out = document.getElementById('askr');
   if (!C || !f || !q || !out) return;
+  // the dark band behind the header runs down to the middle of the box
+  const hero = f.closest('main.askhero');
+  if (hero) { const band = () => { const m = hero.getBoundingClientRect(), r = f.getBoundingClientRect(); hero.style.setProperty('--band', Math.round(r.top - m.top + r.height / 2) + 'px'); };
+    band(); addEventListener('resize', band); addEventListener('load', band); if (document.fonts) document.fonts.ready.then(band); }
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
   const norm = s => String(s || '').toLowerCase().replace(/[’']/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
   const J = {}, json = u => J[u] || (J[u] = fetch(u).then(r => r.json()).catch(() => null));
