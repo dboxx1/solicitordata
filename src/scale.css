@@ -152,3 +152,23 @@
 .dsh .aside input[type=checkbox],.dsh .aside input[type=radio]{accent-color:#34E3A0;border-radius:0}
 .dsh .aside .xfoot :is(button,.btn,a){border-radius:0!important;font:500 11px var(--mono)!important;letter-spacing:.1em;text-transform:uppercase}
 .dsh .aside .snback{font-family:var(--mono)!important;letter-spacing:.12em}
+/* sidebar: the whole section's pages, always visible */
+.dsh .aside .snflat .snl{display:flex;flex-direction:column;gap:1px}
+.dsh .aside .snflat .snl[hidden]{display:none}
+.dsh .aside .snl-h{font:500 10.5px var(--mono)!important;letter-spacing:.14em!important;color:#6f6f78!important;padding:4px 8px 8px!important}
+.dsh .aside .snl a{border-radius:0!important;position:relative}
+.dsh .aside .snl a[aria-current]{background:rgb(255 255 255/.06)!important;color:#fff!important}
+.dsh .aside .snl a[aria-current]::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;background:linear-gradient(180deg,#9FD6C9,#B9D48A 38%,#E7C35A 68%,#E08A4A)}
+.ssearch{position:relative}
+.ssearch .skbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;border:1px solid rgb(255 255 255/.16);font:500 11px var(--mono);color:#8b8b94;background:transparent;pointer-events:none}
+.ssearch input:focus~.skbd,.ssearch input:not(:placeholder-shown)~.skbd{display:none}
+.navd .ssearch .skbd{display:none}
+:root[data-sb=c] .ssearch .skbd{display:none}
+/* mobile menu drawer to match */
+.navd{background:#0e0e10!important}
+.navd .sgh{font:500 10.5px var(--mono)!important;letter-spacing:.14em!important;color:#6f6f78!important}
+.navd .dback{font:500 11px var(--mono)!important;letter-spacing:.12em;text-transform:uppercase}
+.navd :is(.slist a,.sclose,.mode2){border-radius:0!important}
+.navd .ssearch{border-radius:0!important;background-color:#141417!important;border:1px solid rgb(255 255 255/.12)!important}
+.navd .ssearch input{border:0!important;background:transparent!important}
+.navd .slist a[aria-current]{background:rgb(255 255 255/.06)!important}
