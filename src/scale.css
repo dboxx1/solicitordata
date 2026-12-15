@@ -174,3 +174,9 @@
 .navd .ssearch input{border:0!important;background:transparent!important}
 .navd .slist a[aria-current]{background:rgb(255 255 255/.06)!important}
 .dsh .aside .slist a[aria-current],#navd .slist a[aria-current],.dsh .aside .sgrp a[aria-current]{padding-left:10px!important}.dsh .aside .snav a[aria-current]{padding-left:4px!important}
+/* sidebar search suggestions */
+.ssug{border-radius:0!important;background:#141417!important;border:1px solid rgb(255 255 255/.12)!important}
+.ssug .hgrp{font:500 10.5px var(--mono)!important;letter-spacing:.12em!important;color:#6f6f78!important}
+.ssug li.all{display:block!important;font-size:12.5px;line-height:1.4}
+.ssug li.all b{color:#fff}
+.ssug .tok{border-radius:0!important}
