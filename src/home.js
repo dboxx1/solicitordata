@@ -98,3 +98,56 @@
     document.addEventListener('focusout', e => { if (e.target.closest('[data-tip]')) hide(); });
   }
 })();
+
+// ---------- framed-grid effects: headline decode and the register character field ----------
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, CH = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789#/%*<>';
+  // decode: each letter cycles through random characters, then settles, left to right
+  const decode = el => {
+    const parts = [...el.querySelectorAll('span')].length ? [...el.querySelectorAll('span')] : [el];
+    parts.forEach(p => {
+      const txt = p.dataset.t || (p.dataset.t = p.textContent), n = txt.length, t0 = performance.now(), dur = 300 + n * 18;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur), done = Math.floor(k * n);
+        p.textContent = txt.slice(0, done) + [...txt.slice(done)].map(c => c === ' ' ? ' ' : CH[Math.random() * CH.length | 0]).join('');
+        if (k < 1) requestAnimationFrame(step); else p.textContent = txt;
+      };
+      requestAnimationFrame(step);
+    });
+  };
+  if (!still) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); decode(e.target); } }), {threshold: .4});
+    document.querySelectorAll('.dec').forEach(el => io.observe(el));
+  }
+  // character field: real company numbers and postcodes, densest at the bottom, a few cells changing at a time
+  const cv = document.querySelector('.gly');
+  if (!cv) return;
+  const src = (cv.dataset.g || '').replace(/\s+/g, ' '), ctx = cv.getContext('2d');
+  let W, H, cols, rows, cells, cw = 9, rh = 15, dpr = Math.min(2, devicePixelRatio || 1);
+  const size = () => {
+    const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.font = '500 11px ui-monospace,Menlo,Consolas,monospace'; ctx.textBaseline = 'top';
+    cols = Math.ceil(W / cw); rows = Math.ceil(H / rh); cells = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const d = y / rows, p = Math.max(0, (d - .45) / .55) ** 1.6;           // probability rises towards the bottom
+      if (Math.random() < p * .55) cells.push({x, y, c: src[(y * cols + x) % src.length] || '0', a: .06 + Math.random() * .2 * (.4 + d), g: Math.random() < .04});
+    }
+    draw(true);
+  };
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H);
+    for (const k of cells) { if (k.c === ' ') continue; ctx.fillStyle = k.g ? `rgba(217,184,102,${k.a + .15})` : `rgba(255,255,255,${k.a})`; ctx.fillText(k.c, k.x * cw, k.y * rh); }
+  };
+  let last = 0, vis = true;
+  new IntersectionObserver(es => vis = es[0].isIntersecting).observe(cv);
+  const tick = now => {
+    if (vis && now - last > 90) {
+      last = now;
+      for (let i = 0; i < Math.max(4, cells.length / 60); i++) { const k = cells[Math.random() * cells.length | 0]; if (k) { k.c = Math.random() < .5 ? src[Math.random() * src.length | 0] : CH[Math.random() * CH.length | 0]; k.a = .06 + Math.random() * .28; } }
+      draw();
+    }
+    requestAnimationFrame(tick);
+  };
+  size(); addEventListener('resize', () => { clearTimeout(size.t); size.t = setTimeout(size, 150); });
+  if (!still) requestAnimationFrame(tick);
+})();

@@ -236,7 +236,7 @@ const iconOf = f => f.web && (f.web.icon || f.web.logo) || '';
 const monoSpan = (f, cls = 'mono') => `<span class="${cls}${mono(f).length > 3 ? ' m4' : ''}">${esc(mono(f))}${iconOf(f) ? `<img src="${esc(iconOf(f))}" ${ICON_ATTR}>` : ''}</span>`;
 
 // ---------- layout ----------
-const CSS = ['src/base.css', 'src/blog.css', 'src/dash.css', 'src/theme.css', 'src/spacing.css', 'src/shell.css', 'src/pulse.css', 'src/pages.css', 'src/law.css', 'src/ui.css', 'src/firm2.css'].map(f => fs.readFileSync(f, 'utf8')).join('\n');
+const CSS = ['src/base.css', 'src/blog.css', 'src/dash.css', 'src/theme.css', 'src/spacing.css', 'src/shell.css', 'src/pulse.css', 'src/pages.css', 'src/law.css', 'src/ui.css', 'src/firm2.css', 'src/scale.css'].map(f => fs.readFileSync(f, 'utf8')).join('\n');
 // the menu: one list, used in the header, the side menu, the mobile menu and the footer
 const MENU = [
   ['insights/', 'insights', 'chart', 'Dashboard', 'Market dashboard'],
@@ -495,7 +495,7 @@ function homeCards(L) {
     ['research/', 'Market research', `Firms per head of population, new entrants, ownership and financial health for every region, with official figures.`, `<p class="mk-t">Firms per 100,000 people</p>${bars(R, v => v.toFixed(1))}`],
     ['index/', 'Market Monitor', `What changed last month: new firms, owner changes, takeovers, borrowing and the regulator’s figures.`, `<div class="mk-k"><b>${idxOf(LASTM) ?? '—'}</b><span>activity index, ${esc(mLabel(LASTM))}</span></div>${cols}`],
   ];
-  return `<section class="hcards" aria-label="Explore the UK legal market"><div class="wrap"><div class="hcg">${C.map(([u, t, d, mk]) => `<a class="hcard" href="${L(u)}"><div class="hct"><h3>${t}</h3><p>${d}</p><span class="hcm">Open →</span></div><div class="mk" aria-hidden="true">${mk}</div></a>`).join('')}</div></div></section>`;
+  return `<section class="hcards" aria-label="Explore the UK legal market"><div class="wrap"><div class="hcg xfr">${C.map(([u, t, d, mk], i) => `<a class="hcard" href="${L(u)}"><div class="hct"><span class="hcn">0${i + 1} //</span><h3 class="dec">${t}</h3><p>${d}</p><span class="hcm">Open →</span></div><div class="mk" aria-hidden="true">${mk}</div></a>`).join('')}</div></div></section>`;
 }
 function home() {
   const depth = 0, L = linker(depth);
@@ -551,17 +551,20 @@ function home() {
     card('Nations', 'Across the UK', 'Law firms by nation of the registered office.', `<ul class="bars">${nats.map(([r, c]) => `<li><a href="${L('directory/?nat=' + NAT[r])}">${esc(r)}</a><span class="bar"><i style="width:${(c / natMax * 100).toFixed(1)}%"></i></span><b>${gb(c)}</b></li>`).join('')}</ul>`, null),
   ];
   const cols = [[], [], []]; cards.forEach((c, i) => cols[i % 3].push(c.replace(/^<(article|a) class="mc/, `<$1 style="order:${i}" class="mc`)));
-  const tiles = RANKED.slice(0, 320).map((f, i) => `<span${f.accR >= 4 ? ' class="on"' : ''}${i % 23 === 7 ? ' data-p' : ''}>${esc(mono(f))}</span>`).join('');
+  // the hero's character field is drawn from real register data: company numbers and registered-office postcodes
+  const glyphs = RANKED.slice(0, 240).map(f => f.n + (f.pc ? ' ' + f.pc : '')).join(' ').replace(/[^A-Z0-9 ]/gi, '').toUpperCase();
+  const logoFirms = RANKED.filter(f => f.web && f.web.logo && /^https:/.test(f.web.logo) && firmHref(f, L)).slice(0, 6);
   const tryQ = [RANKED[0] && RANKED[0].nm.split(' ')[0], 'Manchester', RANKED[3] && RANKED[3].n, 'LS1', 'Cardiff'].filter(Boolean);
-  const body = `<section class="hero2 hfull"><div class="h2bg" aria-hidden="true"><div>${tiles}</div></div><div class="wrap"><div class="h2c">
-<p class="live"><i></i>Register snapshot ${esc(SYNC)}</p>
-<h1>Explore the UK legal market</h1>
+  const body = `<section class="hero2 hfull sc"><div class="h2bg" aria-hidden="true"><canvas class="gly" data-g="${esc(glyphs)}"></canvas><i class="prism p1"></i><i class="prism p2"></i></div><div class="wrap"><div class="h2c">
+<p class="eyb"><i class="ld"></i>// Register snapshot ${esc(SYNC)} //</p>
+<h1 class="dec" aria-label="Explore the UK legal market"><span class="dim" aria-hidden="true">Explore the</span> <span aria-hidden="true">UK legal market</span></h1>
 <p class="lede">Search ${gb(LIVE.length)} law firms from Companies House: who owns them, their accounts, prices and borrowing, and how the market around them is moving.</p>
-<form class="hsearch" action="${L('search/')}" method="get" role="search" id="hs" data-pgs="${L('assets/pages.json')}" data-root="${MODE === 'prod' ? '/' : ''}" data-ix="${MODE === 'prod' ? '' : 'index.html'}" data-idx="${L('assets/firms.json')}" data-dir="${L('search/')}" data-firm="${MODE === 'prod' ? '/firms/' : 'firms/'}" data-end="${MODE === 'prod' ? '/' : '/index.html'}" data-dyn="${MODE === 'preview' ? 'firm/index.html?n=' : ''}"><label class="search" for="hq">${SEARCH_ICON}<span hidden>Search</span><input id="hq" name="q" type="search" placeholder="Firm name, company number, town or postcode" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hsug"></label><button class="btn" type="submit">Search</button><ul class="hsug" id="hsug" role="listbox" hidden></ul></form>
-<div class="try"><span>Try</span>${tryQ.map(t => `<button type="button" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+<form class="hsearch" action="${L('search/')}" method="get" role="search" id="hs" data-pgs="${L('assets/pages.json')}" data-root="${MODE === 'prod' ? '/' : ''}" data-ix="${MODE === 'prod' ? '' : 'index.html'}" data-idx="${L('assets/firms.json')}" data-dir="${L('search/')}" data-firm="${MODE === 'prod' ? '/firms/' : 'firms/'}" data-end="${MODE === 'prod' ? '/' : '/index.html'}" data-dyn="${MODE === 'preview' ? 'firm/index.html?n=' : ''}"><label class="search" for="hq">${SEARCH_ICON}<span hidden>Search</span><input id="hq" name="q" type="search" placeholder="Firm name, company number, town or postcode" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hsug"></label><button class="btn bk" type="submit">Search</button><ul class="hsug" id="hsug" role="listbox" hidden></ul></form>
+<div class="try"><span>Try</span>${tryQ.map(t => `<button class="bk" type="button" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 </div>
-<dl class="h2stats hst4">${homeStats(L).map(([v, t, u]) => `<div><dt>${t}</dt><dd><a href="${L(u)}">${v}</a></dd></div>`).join('')}</dl>
+<dl class="h2stats hst4 xfr">${homeStats(L).map(([v, t, u]) => `<div><dt>${t}</dt><dd><a href="${L(u)}">${v}</a></dd></div>`).join('')}</dl>
 </div></section>
+${logoFirms.length >= 4 ? `<section class="hlogos" aria-label="Some of the largest firms on the register"><div class="wrap"><p class="eyb">// Among ${gb(LIVE.length)} firms on the register //</p><div class="hlg xfr">${logoFirms.map(f => `<a href="${firmHref(f, L)}" title="${esc(f.nm)}"><img src="${esc(f.web.logo)}" alt="${esc(f.nm)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.alt}))"></a>`).join('')}</div></div></section>` : ''}
 ${homeCards(L)}`;
   const ld = [{'@context':'https://schema.org', '@type':'WebSite', description:'Directory of UK law firms built from the Companies House register.', potentialAction:{'@type':'SearchAction', target:{'@type':'EntryPoint', urlTemplate:SITE + '/directory/?q={search_term_string}'}, 'query-input':'required name=search_term_string'}}];
   return page({p:'', depth, site:true, title:`${NAME}: search every UK law firm and the legal market`, desc:`${gb(LIVE.length)} UK law firms and solicitors from Companies House: who owns them, how long they\u2019ve traded, whether filings are on time, and six checks for each.`, active:'home', body, ld, scripts:`<script src="${L('assets/home.js')}"></script>`});
