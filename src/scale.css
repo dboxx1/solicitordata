@@ -93,14 +93,14 @@
 .dsh .pgc{--hatch:repeating-linear-gradient(135deg,var(--tl) 0 1px,var(--canvas) 1px 8px)}
 /* small mono capitals for labels */
 .dsh .pgc :is(.kpi dt,.dsnap,.xth,.ask .askk,.mc header .k,.pisum b~*,.crumbs,.tbl th,.lawt th,.fxh .fxk,.icw h3 small),
-.dsh .side :is(.sacc>summary,.sacc summary span,.xgh,.xl>span,.xg>label:first-child){font-family:var(--mono)!important;letter-spacing:.1em!important;text-transform:uppercase;font-size:10.5px!important;font-weight:500!important}
+.dsh .aside :is(.sacc>summary,.sacc summary span,.xgh,.xl>span:first-child,.xg>label:first-child){font-family:var(--mono)!important;letter-spacing:.1em!important;text-transform:uppercase;font-size:10.5px!important;font-weight:500!important}
 .dsh .pgc .crumbs{text-transform:none}
 .dsh .pgc .crumbs a,.dsh .pgc .crumbs span{font-family:var(--mono);font-size:11px;letter-spacing:.04em}
 .dsh .pgc .dsnap::before{content:"// "}.dsh .pgc .dsnap::after{content:" //"}
 .dsh .pgc .tbl th,.dsh .pgc .lawt th{color:var(--mute)}
 /* square everything */
 .dsh :is(.btn,.chip,.tag,.pill,input,select,textarea,.sacc a,.slist a,.ytip,.tip,.hsug,.kpi,.ic,.mc){border-radius:0!important}
-.dsh .side :is(input,select,a,button){border-radius:2px!important}
+.dsh .aside :is(input,select,a,button){border-radius:2px!important}
 /* bracket corners on buttons, drawn outside the button so its own fill stays */
 .dsh .pgc :is(.btn,.askf .btn,a.btn,button.btn,.fxcta a,.chip.rdl),.site .hcards .hcm{position:relative}
 .dsh .pgc :is(.btn,.askf .btn,a.btn,button.btn,.fxcta a,.chip.rdl)::after{content:"";position:absolute;inset:-4px;pointer-events:none;--k:light-dark(rgb(0 0 0/.55),rgb(255 255 255/.55));--u:linear-gradient(var(--k),var(--k));background:
@@ -130,3 +130,25 @@
 .bars .bar{border-radius:0!important;-webkit-mask:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 12px);mask:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 12px)}
 .bars .bar i{border-radius:0!important}
 .ycol i{border-radius:0!important;-webkit-mask:repeating-linear-gradient(0deg,#000 0 11px,transparent 11px 14px);mask:repeating-linear-gradient(0deg,#000 0 11px,transparent 11px 14px)}
+
+/* ---------- shell chrome: top bar and sidebar in the framed-grid look ---------- */
+.app .gtop{background:#0e0e10!important;border-bottom:1px solid rgb(255 255 255/.08)!important;box-shadow:none!important}
+.app .gnav a{font:500 11.5px/1 var(--mono)!important;letter-spacing:.12em;text-transform:uppercase;color:#8b8b94!important}
+.app .gnav a:hover{color:#fff!important}
+.app .gnav a.on{color:#fff!important}
+.app .gtop :is(.mode,.gcol,.gbtn){border-radius:0!important;border:1px solid rgb(255 255 255/.12)!important;background:transparent!important}
+.app .gtop :is(.mode,.gcol,.gbtn):hover{border-color:rgb(255 255 255/.3)!important;background:rgb(255 255 255/.04)!important}
+.app .gbrand small{font-family:var(--mono)!important;letter-spacing:.16em!important}
+.dsh .aside{background:#0e0e10!important;border-right:1px solid rgb(255 255 255/.08)!important}
+.dsh .aside :is(.sacc,.snav,.xg,.sbody>*){border-color:rgb(255 255 255/.07)!important}
+.dsh .aside .ssearch{border-radius:0!important;background-color:#141417!important;border:1px solid rgb(255 255 255/.12)!important}.dsh .aside .ssearch input{border:0!important;background:transparent!important;box-shadow:none!important}
+.dsh .aside :is(select,input[type=text],input[type=number],input:not([type])){border-radius:0!important;background-color:#141417!important;border:1px solid rgb(255 255 255/.12)!important;color:#e4e4e7!important}
+.dsh .aside .ssearch:focus-within,.dsh .aside :is(select,input:not([type=search])):focus{border-color:rgb(52 227 160/.6)!important;box-shadow:0 0 0 3px rgb(52 227 160/.12)!important;outline:0}
+.dsh .aside :is(.snv-cur a,.snl a,.slist a,.slist li,.sacc a,.xo,.xo label){border-radius:0!important}
+.dsh .aside .snv-cur a{background:rgb(255 255 255/.045)!important;border:1px solid rgb(255 255 255/.09)!important}
+.dsh .aside :is(.slist,.snl) a:hover{background:rgb(255 255 255/.04)!important}
+.dsh .aside :is(.slist a[aria-current],.slist a.on,.slist li.on>a,.snl a[aria-current]){background:rgb(255 255 255/.06)!important}
+.dsh .aside :is(.slist,.sacc) :is(small,em,.n,b:last-child){font-family:var(--mono);font-size:11px;letter-spacing:.02em}
+.dsh .aside input[type=checkbox],.dsh .aside input[type=radio]{accent-color:#34E3A0;border-radius:0}
+.dsh .aside .xfoot :is(button,.btn,a){border-radius:0!important;font:500 11px var(--mono)!important;letter-spacing:.1em;text-transform:uppercase}
+.dsh .aside .snback{font-family:var(--mono)!important;letter-spacing:.12em}
