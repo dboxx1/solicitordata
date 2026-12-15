@@ -87,3 +87,42 @@
 @media(max-width:600px){.hcg.xfr .hcard{border-left:0!important}.hcg.xfr .hcard:nth-child(2){border-top:1px solid var(--line)!important}}
 .hcg.xfr,.hcg.xfr .hcard,.hcg.xfr .hcard *,.hlg,.hlg a{border-radius:0!important}
 .hcg.xfr .hcard .mk-rank li,.hcg.xfr .hcard .mk-chips span{border-radius:0!important}
+
+/* ---------- framed-grid look across the dashboard shell ---------- */
+.dsh{--cr:0px}
+.dsh .pgc{--hatch:repeating-linear-gradient(135deg,var(--tl) 0 1px,var(--canvas) 1px 8px)}
+/* small mono capitals for labels */
+.dsh .pgc :is(.kpi dt,.dsnap,.xth,.ask .askk,.mc header .k,.pisum b~*,.crumbs,.tbl th,.lawt th,.fxh .fxk,.icw h3 small),
+.dsh .side :is(.sacc>summary,.sacc summary span,.xgh,.xl>span,.xg>label:first-child){font-family:var(--mono)!important;letter-spacing:.1em!important;text-transform:uppercase;font-size:10.5px!important;font-weight:500!important}
+.dsh .pgc .crumbs{text-transform:none}
+.dsh .pgc .crumbs a,.dsh .pgc .crumbs span{font-family:var(--mono);font-size:11px;letter-spacing:.04em}
+.dsh .pgc .dsnap::before{content:"// "}.dsh .pgc .dsnap::after{content:" //"}
+.dsh .pgc .tbl th,.dsh .pgc .lawt th{color:var(--mute)}
+/* square everything */
+.dsh :is(.btn,.chip,.tag,.pill,input,select,textarea,.sacc a,.slist a,.ytip,.tip,.hsug,.kpi,.ic,.mc){border-radius:0!important}
+.dsh .side :is(input,select,a,button){border-radius:2px!important}
+/* bracket corners on buttons, drawn outside the button so its own fill stays */
+.dsh .pgc :is(.btn,.askf .btn,a.btn,button.btn,.fxcta a,.chip.rdl),.site .hcards .hcm{position:relative}
+.dsh .pgc :is(.btn,.askf .btn,a.btn,button.btn,.fxcta a,.chip.rdl)::after{content:"";position:absolute;inset:-4px;pointer-events:none;--k:light-dark(rgb(0 0 0/.55),rgb(255 255 255/.55));--u:linear-gradient(var(--k),var(--k));background:
+ var(--u) left top/7px 1px no-repeat,var(--u) left top/1px 7px no-repeat,var(--u) right top/7px 1px no-repeat,var(--u) right top/1px 7px no-repeat,
+ var(--u) left bottom/7px 1px no-repeat,var(--u) left bottom/1px 7px no-repeat,var(--u) right bottom/7px 1px no-repeat,var(--u) right bottom/1px 7px no-repeat;opacity:.0;transition:opacity .15s,inset .15s}
+.dsh .pgc :is(.btn,.askf .btn,a.btn,button.btn,.fxcta a,.chip.rdl):is(:hover,:focus-visible)::after{opacity:1;inset:-5px}
+.dsh .pgc :is(.askf .btn,.chip.rdl,#cxcsv,.pgr .pgn[aria-current])::after,.dsh .pgc .btn[style*="gradient"]::after{--k:#C9A44C;opacity:1}
+/* page head: rails and "+" ticks */
+.dsh .pgc>main>.wrap.dtop>.dhd{position:relative}
+.dsh .pgc>main>.wrap.dtop>.dhd::before{content:"";position:absolute;inset:-6px;pointer-events:none;--xc:light-dark(rgb(0 0 0/.35),rgb(255 255 255/.35));--t:linear-gradient(var(--xc),var(--xc));background:
+ var(--t) left 0 top 5px/11px 1px no-repeat,var(--t) left 5px top 0/1px 11px no-repeat,var(--t) right 0 top 5px/11px 1px no-repeat,var(--t) right 5px top 0/1px 11px no-repeat,
+ var(--t) left 0 bottom 5px/11px 1px no-repeat,var(--t) left 5px bottom 0/1px 11px no-repeat,var(--t) right 0 bottom 5px/11px 1px no-repeat,var(--t) right 5px bottom 0/1px 11px no-repeat}
+.dsh .pgc .dhd h1{font-weight:500!important;letter-spacing:-.035em}
+.dsh .pgc .kpi dd{font-weight:500}
+/* firm profiles */
+.dsh .fx :is(.fxdl dt,.fxk){font-family:var(--mono)!important;letter-spacing:.1em;text-transform:uppercase;font-size:10.5px!important;font-weight:500}
+.dsh .fx .fxh h1{font-weight:500!important;letter-spacing:-.035em}
+.dsh .fx :is(.fxbtn,.fxtag,.fxtag *,.fxlaw a,.fxlaw span,.fxid,.fxsp,.fxpill,.fxtabs a){border-radius:0!important}
+.dsh .fx .fxbtn{position:relative}
+.dsh .fx .fxbtn::after{content:"";position:absolute;inset:-4px;pointer-events:none;--k:light-dark(rgb(0 0 0/.55),rgb(255 255 255/.55));--u:linear-gradient(var(--k),var(--k));background:
+ var(--u) left top/7px 1px no-repeat,var(--u) left top/1px 7px no-repeat,var(--u) right top/7px 1px no-repeat,var(--u) right top/1px 7px no-repeat,
+ var(--u) left bottom/7px 1px no-repeat,var(--u) left bottom/1px 7px no-repeat,var(--u) right bottom/7px 1px no-repeat,var(--u) right bottom/1px 7px no-repeat;opacity:0;transition:opacity .15s,inset .15s}
+.dsh .fx .fxbtn:is(:hover,:focus-visible)::after{opacity:1;inset:-5px}
+.dsh .fx .fxbtn.pri::after{--k:#C9A44C;opacity:1}
+.dsh .pgc .kpi dt{white-space:normal!important;overflow:visible!important;line-height:1.35}

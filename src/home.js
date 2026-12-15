@@ -117,7 +117,7 @@
   };
   if (!still) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); decode(e.target); } }), {threshold: .4});
-    document.querySelectorAll('.dec').forEach(el => io.observe(el));
+    document.querySelectorAll('.dec, .dhd h1, .fxh h1').forEach(el => { if (!el.classList.contains('dec') && el.children.length) return; if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', el.textContent.trim()); io.observe(el); });
   }
   // character field: real company numbers and postcodes, densest at the bottom, a few cells changing at a time
   const cv = document.querySelector('.gly');
