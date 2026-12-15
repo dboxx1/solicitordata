@@ -36,7 +36,7 @@
 .fxb{box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border-radius:var(--r);font:600 13px/1 Inter,system-ui,sans-serif;background:var(--soft);border:1px solid var(--line);color:var(--ink2);white-space:nowrap;vertical-align:middle}
 .fxb svg{width:14px;height:14px;flex:none;color:var(--gold);display:block}
 .fxb i{width:8px;height:8px;flex:none;border-radius:50%;background:var(--ok);display:block}
-.fxb.ok{background:light-dark(#ecfdf3,#0f2a1b);border-color:light-dark(#bbf7d0,#1f5136);color:light-dark(#166534,#86efac)}
+.fxb.ok{background:light-dark(#effcf6,#0c2a20);border-color:light-dark(#bfeedb,#0f3d2c);color:light-dark(#0B8A5E,#34E3A0)}
 .fxb.warn{background:light-dark(#effcf6,#2a210d);border-color:light-dark(#fde68a,#5a4614);color:light-dark(#92400e,#fcd34d)}
 .fxb.warn i{background:var(--warn)}
 .fxb.sra{background:#A6192E;border-color:#A6192E;color:#fff}
@@ -150,7 +150,7 @@
 /* prices */
 .fx #prices .kv dd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .fxd{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:var(--r);font-size:12px;font-weight:600}
-.fxd.lo{background:light-dark(#ecfdf3,#0f2a1b);color:light-dark(#166534,#86efac)}
+.fxd.lo{background:light-dark(#effcf6,#0c2a20);color:light-dark(#0B8A5E,#34E3A0)}
 .fxd.hi{background:light-dark(#effcf6,#2a210d);color:light-dark(#92400e,#fcd34d)}
 .fxd.eq{background:var(--soft);color:var(--ink2)}
 .fx #prices .cmp{font-size:13px;color:var(--mute);border-radius:var(--r)}

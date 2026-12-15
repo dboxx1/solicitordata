@@ -795,7 +795,7 @@ tr.rtot th,tr.rtot td{font-weight:600;background:color-mix(in srgb,var(--mute) 8
 .rkt td small{display:block;color:var(--mute);font-size:12px}
 .rkt td a.lk{color:inherit}
 /* trends dashboard */
-.cx{--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#ec4647,#eb6263);--cg:light-dark(#c9c9ce,#4a4a52)}
+.cx{--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#0B8A5E,#0B8A5E);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#0B8A5E,#0B8A5E);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#ec4647,#eb6263);--cg:light-dark(#c9c9ce,#4a4a52)}
 .cxload .cxmain{min-height:520px}
 .cx .cxh{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .cxhb{margin-left:auto;display:flex;gap:8px}

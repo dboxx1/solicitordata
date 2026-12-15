@@ -4,7 +4,7 @@
    COLOUR white ground, near-black ink, ticket red for online comps, radio blue, TV gold, charity green
    TYPE Inter throughout
    LAYOUT laptop: title, search and tabs left, ownership map right, register below; phone: stacked */
-:root{--r:4px;color-scheme:light dark;--bg:light-dark(#ffffff,#1b1b1e);--soft:light-dark(#f6f6f7,#141416);--soft2:light-dark(#efeff1,#25252a);--line:light-dark(#e6e6e9,#2b2b30);--line2:light-dark(#d4d4d9,#3b3b41);--ink:light-dark(#18181b,#f1f1f2);--ink2:light-dark(#3f3f46,#d4d4d8);--mute:light-dark(#6e6e76,#9f9fa8);--acc:light-dark(#18181b,#f1f1f2);--radio:light-dark(#6e6e76,#9f9fa8);--char:light-dark(#6e6e76,#9f9fa8);--tv:light-dark(#a16207,#e0b25a);--warn:light-dark(#a16207,#e0b25a);--ok:light-dark(#15803d,#4ade80)}
+:root{--r:4px;color-scheme:light dark;--bg:light-dark(#ffffff,#1b1b1e);--soft:light-dark(#f6f6f7,#141416);--soft2:light-dark(#efeff1,#25252a);--line:light-dark(#e6e6e9,#2b2b30);--line2:light-dark(#d4d4d9,#3b3b41);--ink:light-dark(#18181b,#f1f1f2);--ink2:light-dark(#3f3f46,#d4d4d8);--mute:light-dark(#6e6e76,#9f9fa8);--acc:light-dark(#18181b,#f1f1f2);--radio:light-dark(#6e6e76,#9f9fa8);--char:light-dark(#6e6e76,#9f9fa8);--tv:light-dark(#a16207,#e0b25a);--warn:light-dark(#a16207,#e0b25a);--ok:light-dark(#0B8A5E,#34E3A0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}

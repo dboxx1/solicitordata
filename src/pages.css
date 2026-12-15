@@ -125,7 +125,7 @@ tr.adr{display:none}
 }
 /* CompsData checks */
 .scp{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:var(--r);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid var(--line);color:var(--ink2);background:var(--bg)}
-.scp.s4,.scp.s5{color:#067a19;border-color:color-mix(in srgb,var(--st-g) 45%,var(--line));background:color-mix(in srgb,var(--st-g) 9%,var(--bg))}
+.scp.s4,.scp.s5{color:#0B8A5E;border-color:color-mix(in srgb,var(--st-g) 45%,var(--line));background:color-mix(in srgb,var(--st-g) 9%,var(--bg))}
 .scp.s6{color:#fff;border-color:var(--st-g);background:var(--st-g)}
 .card header .scp{margin-left:auto}
 .ckl{list-style:none;margin:0;padding:0}
