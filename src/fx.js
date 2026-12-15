@@ -43,7 +43,7 @@
     });
   }
 
-  const ring = (s, big) => `<div class="fxring${big ? ' big' : ''}" role="img" aria-label="SolicitorData Score ${s} out of 100"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="fxg${big ? 'b' : 's'}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8C6A1F"/><stop offset=".55" stop-color="#C9A44C"/><stop offset="1" stop-color="#E8CF8A"/></linearGradient></defs><circle class="t" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="${s} 100" stroke="url(#fxg${big ? 'b' : 's'})"/></svg><div><b>${s}</b><small>/100</small></div></div>`;
+  const ring = (s, big) => `<div class="fxring${big ? ' big' : ''}" role="img" aria-label="SolicitorData Score ${s} out of 100"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="fxg${big ? 'b' : 's'}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E08A4A"/><stop offset=".32" stop-color="#E7C35A"/><stop offset=".62" stop-color="#B9D48A"/><stop offset="1" stop-color="#9FD6C9"/></linearGradient></defs><circle class="t" cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="${s} 100" stroke="url(#fxg${big ? 'b' : 's'})"/></svg><div><b>${s}</b><small>/100</small></div></div>`;
   const bar = (v, max) => `<div class="fxbar"><i style="width:${Math.max(2, Math.round(100 * v / max))}%"></i></div>`;
   const pos = (p, label) => `<div class="fxpos"><div class="fxposl"><span>${label}</span><b>${p}%</b></div><div class="fxpost" aria-hidden="true"><i style="left:${Math.min(98, Math.max(2, p))}%"></i></div></div>`;
 

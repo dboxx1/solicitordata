@@ -136,7 +136,7 @@
   };
   const draw = () => {
     ctx.clearRect(0, 0, W, H);
-    for (const k of cells) { if (k.c === ' ') continue; ctx.fillStyle = k.g ? `rgba(217,184,102,${k.a + .15})` : `rgba(255,255,255,${k.a})`; ctx.fillText(k.c, k.x * cw, k.y * rh); }
+    for (const k of cells) { if (k.c === ' ') continue; ctx.fillStyle = k.g ? `rgba(52,227,160,${k.a + .15})` : `rgba(255,255,255,${k.a})`; ctx.fillText(k.c, k.x * cw, k.y * rh); }
   };
   let last = 0, vis = true;
   new IntersectionObserver(es => vis = es[0].isIntersecting).observe(cv);

@@ -13,7 +13,7 @@
  var(--u) left bottom/7px 1px no-repeat,var(--u) left bottom/1px 7px no-repeat,var(--u) right bottom/7px 1px no-repeat,var(--u) right bottom/1px 7px no-repeat,
  var(--bkbg,transparent)!important}
 .eyb{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:light-dark(#71717a,#8b8b94)}
-.eyb .ld{width:7px;height:7px;border-radius:1px;background:#C9A44C;box-shadow:0 0 0 0 rgb(201 164 76/.5);animation:pulseb 2s infinite}
+.eyb .ld{width:7px;height:7px;border-radius:1px;background:#34E3A0;box-shadow:0 0 0 0 rgb(52 227 160/.5);animation:pulseb 2s infinite}
 @media(prefers-reduced-motion:reduce){.eyb .ld{animation:none}}
 
 /* hero */
@@ -21,9 +21,9 @@
 .hero2.sc>.wrap{position:relative;border-inline:1px solid rgb(255 255 255/.07)}
 .hero2.sc .h2bg::after{background:radial-gradient(ellipse 50% 40% at 50% 36%,#0e0e10 30%,rgb(14 14 16/.75) 60%,rgb(14 14 16/0) 100%),linear-gradient(to bottom,#0e0e10 0%,rgb(14 14 16/0) 30%,rgb(14 14 16/0) 82%,#0e0e10)}
 .hero2.sc .gly{position:absolute;inset:0;width:100%;height:100%}
-/* gold light leak, striped like a prism */
-.prism{position:absolute;width:520px;height:220px;pointer-events:none;filter:blur(7px);opacity:.5;
- background:repeating-linear-gradient(90deg,rgb(14 14 16/.55) 0 2px,transparent 2px 5px),linear-gradient(90deg,#5c4512 0%,#C9A44C 30%,#F1DDA2 48%,#9a7a2c 66%,rgb(40 52 70/.6) 85%,transparent);
+/* prism light leak in the OpenScale mix */
+.prism{position:absolute;width:520px;height:220px;pointer-events:none;filter:blur(6px);opacity:.9;
+ background:repeating-linear-gradient(90deg,rgb(14 14 16/.55) 0 2px,transparent 2px 5px),linear-gradient(90deg,transparent 4%,rgb(0 14 43) 22%,rgb(0 37 59) 29%,rgb(6 67 70) 36%,rgb(33 84 65) 44%,rgb(83 118 68) 51%,rgb(175 148 40) 56%,rgb(185 155 41) 61%,rgb(121 55 29) 66%,rgb(65 12 12) 71%,transparent 82%);
  -webkit-mask:radial-gradient(closest-side,#000 40%,transparent);mask:radial-gradient(closest-side,#000 40%,transparent)}
 .prism.p1{left:-200px;top:-10px;transform:rotate(-38deg)}
 .prism.p2{left:-160px;bottom:40px;width:380px;height:150px;opacity:.35;transform:rotate(-30deg)}
@@ -36,10 +36,10 @@
 /* square, dark search */
 .hero2.sc .search input{background:#141417;color:#f4f4f5;border:1px solid rgb(255 255 255/.14);border-radius:2px}
 .hero2.sc .search input::placeholder{color:#6f6f78}
-.hero2.sc .search input:focus{border-color:rgb(201 164 76/.7);outline:none;box-shadow:0 0 0 3px rgb(201 164 76/.15)}
+.hero2.sc .search input:focus{border-color:rgb(52 227 160/.7);outline:none;box-shadow:0 0 0 3px rgb(52 227 160/.15)}
 .hero2.sc .search svg{color:#8b8b94}
-.hero2.sc .hsearch .btn,.hero2.sc .hsearch .btn:hover{--bk:#D9B866;--bkbg:#141417;border:1px solid rgb(255 255 255/.14);border-radius:2px;color:#fff!important;text-shadow:none;font-weight:500}
-.hero2.sc .hsearch .btn:hover{--bkbg:#1c1c20;border-color:rgb(217 184 102/.5)}
+.hero2.sc .hsearch .btn,.hero2.sc .hsearch .btn:hover{--bk:#34E3A0;--bkbg:#141417;border:1px solid rgb(255 255 255/.14);border-radius:2px;color:#fff!important;text-shadow:none;font-weight:500}
+.hero2.sc .hsearch .btn:hover{--bkbg:#1c1c20;border-color:rgb(52 227 160/.5)}
 .hero2.sc .hsug{background:#141417;color:#e4e4e7;border-color:rgb(255 255 255/.14);border-radius:2px}
 .hero2.sc .hsug li[aria-selected=true],.hero2.sc .hsug li:hover{background:#1f1f23}
 .hero2.sc .hsug .sm small,.hero2.sc .hsug em,.hero2.sc .hsug li.all{color:#8b8b94}
@@ -48,14 +48,14 @@
 .hero2.sc .hsug .hgrp{color:#6f6f78;font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .hero2.sc .try span{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#6f6f78}
 .hero2.sc .try button{--bk:rgb(255 255 255/.35);border:1px solid rgb(255 255 255/.06);border-radius:0;font:12.5px var(--mono);color:#c4c4cc}
-.hero2.sc .try button:hover{--bk:#D9B866;color:#fff;border-color:rgb(255 255 255/.12)}
+.hero2.sc .try button:hover{--bk:#34E3A0;color:#fff;border-color:rgb(255 255 255/.12)}
 /* stats as a framed strip */
 .hero2.sc .h2stats{border:1px solid rgb(255 255 255/.09);background:rgb(14 14 16/.7);backdrop-filter:blur(4px)}
 .hero2.sc .h2stats.hst4>div{padding:16px 20px 18px;border-left:1px solid rgb(255 255 255/.09)}
 .hero2.sc .h2stats>div:first-child{border-left:0;padding-left:20px}
 .hero2.sc .h2stats dt{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#6f6f78}
 .hero2.sc .h2stats dd{font-weight:500}
-.hero2.sc .h2stats dd a:hover{color:#D9B866}
+.hero2.sc .h2stats dd a:hover{color:#34E3A0}
 .hero2.sc.hfull{border-bottom:1px solid rgb(255 255 255/.08);border-image:none}
 @media(max-width:600px){.hero2.sc .h2stats.hst4>div{padding:14px 14px 16px}.hero2.sc .h2stats.hst4>div:nth-child(odd){border-left:0;padding-left:14px}.hero2.sc .h2stats.hst4>div:nth-child(n+3){border-top:1px solid rgb(255 255 255/.09)}.hero2.sc>.wrap{border-inline:0}}
 
@@ -107,7 +107,7 @@
  var(--u) left top/7px 1px no-repeat,var(--u) left top/1px 7px no-repeat,var(--u) right top/7px 1px no-repeat,var(--u) right top/1px 7px no-repeat,
  var(--u) left bottom/7px 1px no-repeat,var(--u) left bottom/1px 7px no-repeat,var(--u) right bottom/7px 1px no-repeat,var(--u) right bottom/1px 7px no-repeat;opacity:.0;transition:opacity .15s,inset .15s}
 .dsh .pgc :is(.btn,.askf .btn,a.btn,button.btn,.fxcta a,.chip.rdl):is(:hover,:focus-visible)::after{opacity:1;inset:-5px}
-.dsh .pgc :is(.askf .btn,.chip.rdl,#cxcsv,.pgr .pgn[aria-current])::after,.dsh .pgc .btn[style*="gradient"]::after{--k:#C9A44C;opacity:1}
+.dsh .pgc :is(.askf .btn,.chip.rdl,#cxcsv,.pgr .pgn[aria-current])::after,.dsh .pgc .btn[style*="gradient"]::after{--k:#34E3A0;opacity:1}
 /* page head: rails and "+" ticks */
 .dsh .pgc>main>.wrap.dtop>.dhd{position:relative}
 .dsh .pgc>main>.wrap.dtop>.dhd::before{content:"";position:absolute;inset:-6px;pointer-events:none;--xc:light-dark(rgb(0 0 0/.35),rgb(255 255 255/.35));--t:linear-gradient(var(--xc),var(--xc));background:
@@ -124,5 +124,9 @@
  var(--u) left top/7px 1px no-repeat,var(--u) left top/1px 7px no-repeat,var(--u) right top/7px 1px no-repeat,var(--u) right top/1px 7px no-repeat,
  var(--u) left bottom/7px 1px no-repeat,var(--u) left bottom/1px 7px no-repeat,var(--u) right bottom/7px 1px no-repeat,var(--u) right bottom/1px 7px no-repeat;opacity:0;transition:opacity .15s,inset .15s}
 .dsh .fx .fxbtn:is(:hover,:focus-visible)::after{opacity:1;inset:-5px}
-.dsh .fx .fxbtn.pri::after{--k:#C9A44C;opacity:1}
+.dsh .fx .fxbtn.pri::after{--k:#34E3A0;opacity:1}
 .dsh .pgc .kpi dt{white-space:normal!important;overflow:visible!important;line-height:1.35}
+/* bars and columns drawn as blocks: 2px surface gaps; the last block is cut short so lengths stay exact */
+.bars .bar{border-radius:0!important;-webkit-mask:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 12px);mask:repeating-linear-gradient(90deg,#000 0 10px,transparent 10px 12px)}
+.bars .bar i{border-radius:0!important}
+.ycol i{border-radius:0!important;-webkit-mask:repeating-linear-gradient(0deg,#000 0 11px,transparent 11px 14px);mask:repeating-linear-gradient(0deg,#000 0 11px,transparent 11px 14px)}
