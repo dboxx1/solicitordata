@@ -584,7 +584,7 @@
 .dsh .pgc .xbar{margin-bottom:0!important}
 .dsh .pgc :is(.dsec,.rel>h2){font:600 11px/1.3 Inter,sans-serif!important;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
 /* ==========================================================================
-   Hatched canvas. The page itself is the diagonal pattern and every section is
+   Grey canvas. The page itself is flat grey (--hatch, kept as the name) and every section is
    a solid surface with one 1px ring, set --sep apart. The gap IS the separator:
    nothing draws a separator line of its own, so every hairline belongs to one
    surface and two lines can never sit side by side. Where surfaces touch (tiles

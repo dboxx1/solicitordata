@@ -213,7 +213,7 @@
 .mk-cols i.on{background:var(--ink)}
 @media(max-width:1000px){.hcg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.hcg{grid-template-columns:1fr}}
-/* card preview: separated from the text, on the site's diagonal hatch */
+/* card preview: separated from the text, on flat grey */
 .hcard .mk{margin:auto 0 0;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 20px 20px;background:var(--soft)}
 .hcard .mk>*{position:relative}
 .hcard .mk-bars,.hcard .mk-k,.hcard .mk-t,.hcard .mk-ax{background:var(--bg)}

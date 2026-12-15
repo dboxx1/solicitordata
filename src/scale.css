@@ -59,13 +59,13 @@
 .hero2.sc.hfull{border-bottom:1px solid rgb(255 255 255/.08);border-image:none}
 @media(max-width:600px){.hero2.sc .h2stats.hst4>div{padding:14px 14px 16px}.hero2.sc .h2stats.hst4>div:nth-child(odd){border-left:0;padding-left:14px}.hero2.sc .h2stats.hst4>div:nth-child(n+3){border-top:1px solid rgb(255 255 255/.09)}.hero2.sc>.wrap{border-inline:0}}
 
-/* logo strip: hatched cells */
+/* logo strip: grey cells */
 .hlogos{background:var(--bg);padding:clamp(28px,4vw,44px) 0 0;text-align:center}
 .hlogos .eyb{margin-bottom:16px}
 .hlg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);--xc:light-dark(rgb(0 0 0/.4),rgb(255 255 255/.4))}
-.hlg a{display:grid;place-items:center;height:88px;padding:18px;border-left:1px solid var(--line);background:repeating-linear-gradient(135deg,var(--line) 0 1px,transparent 1px 8px);transition:background-color .15s}
+.hlg a{display:grid;place-items:center;height:88px;padding:18px;border-left:1px solid var(--line);background:var(--soft);transition:background-color .15s}
 .hlg a:first-child{border-left:0}
-.hlg a:hover{background-color:var(--soft)}
+.hlg a:hover{background-color:var(--bg)}
 .hlg img{max-width:100%;max-height:40px;object-fit:contain;filter:grayscale(1) contrast(1.1);opacity:.7;transition:opacity .15s,filter .15s}
 .hlg a:hover img{opacity:1;filter:none}
 .hlg a{text-decoration:none}.hlg b{font:500 12px var(--mono);color:var(--mute);text-align:center}
@@ -81,7 +81,7 @@
 .hcg.xfr .hcard:hover .hcm{color:var(--brand)}
 .hcard .hcn{display:block;margin-bottom:10px;font:500 11px var(--mono);letter-spacing:.12em;color:var(--mute)}
 .hcard .hcm{font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase}
-.hcg.xfr .hcard .mk{background:repeating-linear-gradient(135deg,var(--line) 0 1px,transparent 1px 8px)}
+.hcg.xfr .hcard .mk{background:var(--soft)}
 .hcg.xfr .hcard .mk-bars,.hcg.xfr .hcard .mk-k,.hcg.xfr .hcard .mk-t,.hcg.xfr .hcard .mk-ax,.hcg.xfr .hcard .mk-k+.mk-line,.hcg.xfr .hcard .mk-k+.mk-cols,.hcg.xfr .hcard .mk-chips span,.hcg.xfr .hcard .mk-rank{border-radius:0!important}
 @media(max-width:1000px){.hcg.xfr .hcard{border-left:1px solid var(--line)!important;border-top:1px solid var(--line)!important}.hcg.xfr .hcard:nth-child(odd){border-left:0!important}.hcg.xfr .hcard:nth-child(-n+2){border-top:0!important}}
 @media(max-width:600px){.hcg.xfr .hcard{border-left:0!important}.hcg.xfr .hcard:nth-child(2){border-top:1px solid var(--line)!important}}
@@ -90,7 +90,7 @@
 
 /* ---------- framed-grid look across the dashboard shell ---------- */
 .dsh{--cr:0px}
-.dsh .pgc{--hatch:repeating-linear-gradient(135deg,var(--tl) 0 1px,var(--canvas) 1px 8px)}
+.dsh .pgc{--hatch:var(--canvas)}
 /* small mono capitals for labels */
 .dsh .pgc :is(.kpi dt,.dsnap,.xth,.ask .askk,.mc header .k,.pisum b~*,.crumbs,.tbl th,.lawt th,.fxh .fxk,.icw h3 small),
 .dsh .aside :is(.sacc>summary,.sacc summary span,.xgh,.xl>span:first-child,.xg>label:first-child){font-family:var(--mono)!important;letter-spacing:.1em!important;text-transform:uppercase;font-size:10.5px!important;font-weight:500!important}

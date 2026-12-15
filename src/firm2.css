@@ -1,6 +1,6 @@
 /* SolicitorData firm profiles: a clean profile for people choosing a solicitor, with the
    company data and market position underneath for analysts. Uses the site's own canvas:
-   square tiles with a 1px ring, set --sep apart on the diagonal hatch, padded by --s. */
+   square tiles with a 1px ring, set --sep apart on the grey canvas, padded by --s. */
 .dsh .pgc>main.fx{display:flex!important;flex-direction:column;gap:var(--sep)!important;padding:var(--sep)!important;background:var(--hatch)!important}
 .fx{--gold:var(--brand,#0B8A5E)}
 .fx .fxw{width:100%}
@@ -9,7 +9,7 @@
 .fx a.fxlnk{font-size:14px;font-weight:500;color:var(--gold);text-decoration:none}
 .fx a.fxlnk:hover{text-decoration:underline}
 
-/* tiles: square, one 1px ring, on the hatch */
+/* tiles: square, one 1px ring, on the grey canvas */
 .fx :is(.fxh,.fxtabs,.fxc,.fxlaw,.fxsh,.fxm,.fxpn,.fxrel>h2){background:var(--bg);border:0;border-radius:var(--cr,12px);box-shadow:0 0 0 1px var(--tl)}
 .fx .fxtabs{overflow:hidden}
 
