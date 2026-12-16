@@ -153,7 +153,7 @@
       <div><dt>${isEW ? 'SRA number' : 'Regulator'}</dt><dd>${sra ? `${esc(sra)} <small>as published on its website</small>` : `<a href="${esc(regUrl)}" rel="noopener" target="_blank">Search the ${esc(regName)} register${I.ext}</a>`}</dd></div>
       <div><dt>Company number</dt><dd>${coNum}</dd></div>
       ${offices ? `<div><dt>Offices listed</dt><dd>${esc(offices)}</dd></div>` : ''}
-      ${town ? `<div><dt>Town</dt><dd>${townLink}${C.tn ? ` <small>${gb(C.tn)} firms</small>` : ''}</dd></div>` : ''}
+      ${town ? `<div><dt>Town</dt><dd>${townLink}${C.tn ? ` <small>${gb(C.tn)} firm${C.tn === 1 ? '' : 's'}</small>` : ''}</dd></div>` : ''}
     </dl>${acts('col')}</section>`;
 
     const law = `<section class="fxlaw"><p class="fxk">For law firms</p><h3>Is this your firm?</h3><p>See how your website, Google rankings and AI search visibility compare with ${C.tn ? `the ${gb(C.tn)} firms in ${esc(town)}` : 'firms near you'}. A free 48-hour audit from LAW99, the agency built on SolicitorData.</p><a class="fxbtn pri" href="${LAW99}?firm=${encodeURIComponent(C.n)}" rel="noopener" target="_blank">Get a free audit${I.ext}</a></section>`;
