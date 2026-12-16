@@ -192,6 +192,12 @@
 .fxy svg,.fxn svg{width:14px;height:14px}
 
 /* data */
+/* Use this data: sits on the page background rather than in a card */
+.fx .fxc.fxbare{background:none;box-shadow:none;border-radius:0}
+.fxbare>header{padding-top:12px}
+.fxbare .fxbtn.ghost{background:var(--bg);border-color:var(--line2)}
+.fxbare .fxcite{background:var(--bg)}
+.fxbare .note{border-top:0;margin-top:8px;padding-top:0}
 .fxdwrap{display:grid;gap:16px;padding:var(--s) var(--s) 0}
 .fxcite{position:relative;border:1px solid var(--line);border-radius:var(--r);padding:12px 80px 12px 14px;background:var(--soft)}
 .fxct{margin:6px 0 0;font-size:13.5px;line-height:1.55;color:var(--ink2)}

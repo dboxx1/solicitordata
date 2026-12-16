@@ -186,7 +186,7 @@
       source: 'SolicitorData from Companies House (Open Government Licence v3.0) and the firm’s own website',
     };
     const cite = `SolicitorData (${(AS_OF.match(/\d{4}$/) || ['2026'])[0]}). ${name}: firm profile. ${C.url || ''} (data as of ${AS_OF}).`;
-    const dataHtml = `<section class="fxc" id="data"><header><h2>Use this data</h2><span class="mute">Updated ${AS_OF}</span></header>
+    const dataHtml = `<section class="fxc fxbare" id="data"><header><h2>Use this data</h2><span class="mute">Updated ${AS_OF}</span></header>
       <div class="fxdwrap"><div class="fxacts"><button type="button" class="fxbtn" data-dl="json">Download JSON</button><button type="button" class="fxbtn" data-dl="csv">Download CSV</button><a class="fxbtn ghost" href="${esc(C.root)}api/${C.ix}">API and MCP server</a></div>
       <div class="fxcite"><p class="fxk">Cite this page</p><p class="fxct" id="fxcite">${esc(cite)}</p><button type="button" class="fxcopy" data-copy="fxcite">Copy</button></div></div>
       <p class="note">Register data is public sector information licensed under the Open Government Licence v3.0. Website facts and prices are read from the firm’s own site. <a href="${esc(C.root)}about/${C.ix}#sources">Sources</a></p>
