@@ -18,6 +18,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dns from 'node:dns';
 import { pathToFileURL } from 'node:url';
+// Node's built-in fetch can throw an internal assertion (undici: assert(!this.paused)) when a site drops its
+// connection at an awkward moment. It escapes every try/catch and would end the whole shard; that one request
+// just times out instead.
+process.on('uncaughtException', e => { if (e && e.code === 'ERR_ASSERTION' && /paused/.test(String(e.message))) { console.error('ignored an internal fetch assertion'); return; } console.error(e); process.exit(1); });
+
 
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
