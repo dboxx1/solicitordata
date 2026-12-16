@@ -51,10 +51,11 @@ export function parseIx(html) {
     const fmt = attr(m[1], 'format') || '';
     let v = /zero|fixed-zero/i.test(fmt) || /^[-–—]*$/.test(text) ? 0 : parseFloat(text.replace(/[,£$]/g, '').replace(/^\((.*)\)$/, '$1'));
     if (!isFinite(v)) continue;
-    v *= Math.pow(10, +(attr(m[1], 'scale') || 0));
+    // a headcount is never scaled: some accounts software marks it scale="-2" (as if pence), which would turn 428 staff into 4
+    if (key !== 'emp') v *= Math.pow(10, +(attr(m[1], 'scale') || 0));
     if (attr(m[1], 'sign') === '-') v = -v;
     const row = (out[end] ||= {});
-    if (row[key] === undefined) row[key] = key === 'emp' ? Math.round(v) : Math.round(v);
+    if (row[key] === undefined) row[key] = Math.round(v);
   }
   for (const r of Object.values(out)) { if (r.net === undefined && r.eq !== undefined) r.net = r.eq; delete r.eq; if (r.fa === undefined && r.ppe !== undefined) r.fa = r.ppe; delete r.ppe; delete r.talcl; }
   for (const [d, r] of Object.entries(out)) if (!Object.keys(r).length) delete out[d];
