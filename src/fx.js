@@ -69,6 +69,7 @@
     const addr = co['Registered office'] ? txt(co['Registered office']) : '';
     const host = webUrl ? webUrl.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '') : '';
     const sra = glance['SRA number'] ? glance['SRA number'].replace(/<[^>]+>/g, '').trim() : (wk['SRA number'] ? txt(wk['SRA number']).split('·')[0].trim() : '');
+    const telEl = wk['Phone'] && wk['Phone'].querySelector('a[href^="tel:"]'), tel = telEl ? telEl.outerHTML : '';
     const offices = wk['Offices listed'] ? txt(wk['Offices listed']) : '';
     const coNum = co['Company number'] ? co['Company number'].innerHTML : esc(C.n);
     const isEW = !C.nation || C.nation === 'England' || C.nation === 'Wales';
@@ -147,6 +148,7 @@
 
     const contact = `<section class="fxc fxcon"><header><h2>Contact and details</h2></header><dl class="fxdl">
       ${webUrl ? `<div><dt>Website</dt><dd><a href="${esc(webUrl)}" rel="nofollow noopener" target="_blank">${esc(host)}${I.ext}</a></dd></div>` : ''}
+      ${tel ? `<div><dt>Phone</dt><dd>${tel}</dd></div>` : ''}
       ${addr ? `<div><dt>Registered office</dt><dd>${esc(addr)}</dd></div>` : ''}
       <div><dt>${isEW ? 'SRA number' : 'Regulator'}</dt><dd>${sra ? `${esc(sra)} <small>as published on its website</small>` : `<a href="${esc(regUrl)}" rel="noopener" target="_blank">Search the ${esc(regName)} register${I.ext}</a>`}</dd></div>
       <div><dt>Company number</dt><dd>${coNum}</dd></div>

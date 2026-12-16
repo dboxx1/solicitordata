@@ -5,8 +5,8 @@
 // must show on its website. No search engines, no social networks, no third-party directories.
 //
 // What it reads, from the firm's own pages only: website address, logo and icon links, links to the firm's
-// social accounts, the SRA number it publishes and whether it shows the SRA badge, practice areas named in
-// its menus and headings, office postcodes and its careers page. It stores facts, never copied text, and no
+// social accounts, its main phone number, the SRA number it publishes and whether it shows the SRA badge,
+// practice areas named in its menus and headings, office postcodes and its careers page. It stores facts, never copied text, and no
 // personal data about staff. It honours robots.txt (user agent SolicitorDataBot) and reads at most a few pages
 // per site.
 //
@@ -145,6 +145,27 @@ const SOC = {
 };
 const PC = /\b([A-PR-UWYZ][A-HK-Y]?\d[A-Z\d]?) ?(\d[ABD-HJLNP-UW-Z]{2})\b/g;
 const SKIP_IMG = /sra|yoshki|lexcel|accredit|award|badge|cqs|legal-?500|chambers|trustpilot|google|review|partner|affiliat|member|icon-|social|facebook|twitter|linkedin|instagram|youtube|cyber|iso\b|investors|law ?society|resolution|stepl?|\bapil\b|footer|legal ?aid|feefo|ciarb|sfe\b|wiq|accred/i;
+// phone: the firm's own main number, from its tel: links and schema.org telephone, else a number labelled Tel or Phone
+// in its text. UK landlines and 03/08 numbers only: no mobiles (often one person's own), and never the regulator's or
+// the ombudsman's line, which firms must print on their complaints pages.
+const NOT_FIRM = new Set(['03005550333', '03706062555', '03706082555', '02072421222', '03005000555', '08453453453']);
+export function ukTel(s) {
+  let d = String(s).replace(/\(0\)/g, '').replace(/[^\d+]/g, '');
+  if (d.startsWith('+44')) d = '0' + d.slice(3); else if (d.startsWith('0044')) d = '0' + d.slice(4); else if (/^44\d{10}$/.test(d)) d = '0' + d.slice(2);
+  if (!/^0[1238]\d{8,9}$/.test(d) || (d.length === 10 && !/^0(800|1)/.test(d))) return null;
+  return NOT_FIRM.has(d) ? null : d;
+}
+const TEL_TXT = /(?:\b(?:tel|telephone|phone|call us(?: on)?)\b\s*[:.]?|\bT\s*:)\s*((?:\+44\s?(?:\(0\)\s?)?|0)\d{2,4}\s?\d{3,4}\s?\d{3,4})(?!\d)/gi;
+export function phoneOf(pages) {
+  const score = new Map(), add = (raw, w) => { const d = ukTel(raw); if (d) score.set(d, (score.get(d) || 0) + w); };
+  pages.forEach((p, i) => {
+    for (const m of p.html.matchAll(/href\s*=\s*["']\s*tel:([^"']+)["']/gi)) { let v = m[1]; try { v = decodeURIComponent(v); } catch {} add(v, i ? 2 : 3); }
+    for (const m of p.html.matchAll(/"telephone"\s*:\s*"([^"]+)"/gi)) add(m[1], 4);
+    for (const m of text(p.html).matchAll(TEL_TXT)) add(m[1], 1);
+  });
+  let best = null, top = 0; for (const [d, v] of score) if (v > top) { best = d; top = v; }
+  return best;
+}
 export function read(pages, base) {
   const home = pages[0].html, all = pages.map(p => p.html).join('\n');
   const out = {};
@@ -165,6 +186,7 @@ export function read(pages, base) {
     if (soc[k]) continue; const m = a.href.match(re); if (m) soc[k] = m.length > 2 && k === 'li' ? mk(m[1].toLowerCase(), m[2]) : mk(m[1]);
   }
   if (Object.keys(soc).length) out.soc = soc;
+  const tel = phoneOf(pages); if (tel) out.tel = tel;
   // regulator
   const t = text(all);
   const sra = t.match(/\bSRA\b[^0-9]{0,60}?(\d{5,7})(?!\d)/i) || t.match(/Solicitors Regulation Authority[^0-9]{0,80}?(\d{5,7})(?!\d)/i);

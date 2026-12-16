@@ -407,6 +407,8 @@ const phero = ({kicker = '', h1, lede = '', stats = [], tiles = RANKED, dash = f
 ${kicker ? `<p class="pk"><i></i>${esc(kicker)}</p>` : ''}
 <h1>${h1}</h1>${lede ? `<p class="pl">${lede}</p>` : ''}
 </div>${stats.length ? statBar(stats) : ''}</header>`;
+const fmtTel = d => /^02/.test(d) ? d.replace(/^(\d{3})(\d{4})(\d{4})$/, '$1 $2 $3') : /^01(\d1|1)/.test(d) ? d.replace(/^(\d{4})(\d{3})(\d{4})$/, '$1 $2 $3') : /^01/.test(d) ? d.replace(/^(\d{5})(\d+)$/, '$1 $2') : d.replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3');
+const telA = d => `<a href="tel:+44${d.slice(1)}">${fmtTel(d)}</a>`;
 const kv = pairs => '<dl class="kv">' + pairs.filter(p => p[1]).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('') + '</dl>';
 const statusPill = f => `<span class="pill"><span class="dot${STL[f.stKey][0]}"></span>${esc(stLabel(f))}</span>`;
 // every live firm is clickable: its own page, or in the preview (which can't hold 12,000 pages) one page that draws any firm from data
@@ -739,7 +741,7 @@ const dynData = f => strip({
   sic:f.sic.map(c => c + (SIC[c] ? ' ' + SIC[c] : '')), acc:[f.accL, f.acc.last, f.acc.due], cs:[f.cs.last, f.cs.due], ch:f.charges || 0,
   prev:(f.prev || []).map(x => [tc(x.name), x.until]), own:f.own.map(o => [ownerName(o), kindOf(o.kind), o.control ? [...new Set(o.control.map(ctl))].slice(0, 2).join(', ') : '', o.since || '']), stmt:f.stmt ? 1 : 0,
   ck:CHECKS.map(([k, , fact]) => [f.ck[k] ? 1 : 0, fact(f)]), sc:f.sc, ov:overview(f), emp:f.emp, empD:f.empD,
-  web:f.web ? strip({url:f.web.url, host:f.web.host, sra:f.web.sra, badge:f.web.badge, areas:f.web.areas, pcs:f.web.pcs, careers:f.web.careers, soc:f.web.soc, at:f.web.at}) : null,
+  web:f.web ? strip({url:f.web.url, host:f.web.host, tel:f.web.tel, sra:f.web.sra, badge:f.web.badge, areas:f.web.areas, pcs:f.web.pcs, careers:f.web.careers, soc:f.web.soc, at:f.web.at}) : null,
   fin:f.fin.slice(-6), rg:f.region,
   fee:f.fee ? {at:f.fee.at, pages:f.fee.pages, p:Object.fromEntries(Object.keys(PK).filter(k => f.fee.p[k]).map(k => [k, [f.fee.p[k].lo, f.fee.p[k].hi, f.fee.p[k].pg, f.fee.p[k].b250]]))} : null,
 });
@@ -816,6 +818,7 @@ function firmPage(f) {
     const soc = Object.entries(W.soc || {}).filter(([k]) => SOCN[k]).sort((a, z) => Object.keys(SOCN).indexOf(a[0]) - Object.keys(SOCN).indexOf(z[0]));
     main += `<section class="card" id="web"><header><h2 style="font-size:16px">${esc(f.nm)}\u2019s website</h2><span class="mute" style="font-size:13px">Read ${esc(shortD(W.at))}</span></header>` + kv([
       ['Website', `<a href="${esc(W.url)}" rel="nofollow noopener">${esc(W.host)} \u2197</a>`],
+      ['Phone', W.tel ? `${telA(W.tel)} <span class="mute">\u00B7 from the site</span>` : ''],
       ['SRA number', W.sra ? `${esc(W.sra)} <span class="mute">\u00B7 as published on the site</span>` : (f.nation === 'England' || f.nation === 'Wales' ? '<span class="mute">Not found on the pages we read</span>' : '')],
       ['SRA badge', f.nation === 'England' || f.nation === 'Wales' ? (W.badge ? '<span class="yes">Shown on the site</span>' : '<span class="mute">Not found on the pages we read</span>') : ''],
       ['Offices listed', W.pcs && W.pcs.length ? `${plural(W.pcs.length, 'postcode')}: ${W.pcs.slice(0, 8).map(esc).join(', ')}${W.pcs.length > 8 ? '\u2026' : ''}` : ''],
@@ -908,7 +911,7 @@ function firmPage(f) {
   const org = {'@context':'https://schema.org', '@type':'Organization', '@id':canon + '#org', name:f.nm, legalName:f.nm, ...(f.inc ? {foundingDate:f.inc} : {}),
     address:{'@type':'PostalAddress', streetAddress:[f.addr[0], f.addr[1]].filter(Boolean).map(tc).join(', '), ...(f.town ? {addressLocality:f.town} : {}), ...(f.pc ? {postalCode:f.pc} : {}), addressRegion:f.nation, addressCountry:'GB'},
     identifier:{'@type':'PropertyValue', propertyID:'Companies House company number', value:f.n}, sameAs:[chUrl(f.n), ...(W ? Object.values(W.soc || {}) : [])],
-    ...(W ? {url:W.url, ...(W.logo ? {logo:W.logo} : {}), ...(W.areas && W.areas.length ? {knowsAbout:W.areas.map(a => AREA[a] || a)} : {})} : {}),
+    ...(W ? {url:W.url, ...(W.tel ? {telephone:'+44 ' + fmtTel(W.tel).slice(1)} : {}), ...(W.logo ? {logo:W.logo} : {}), ...(W.areas && W.areas.length ? {knowsAbout:W.areas.map(a => AREA[a] || a)} : {})} : {}),
     ...(f.emp != null ? {numberOfEmployees:{'@type':'QuantitativeValue', value:f.emp}} : {})};
   const faqLD = {'@context':'https://schema.org', '@type':'FAQPage', '@id':canon + '#faq', mainEntity:qa.map(([q, a]) => ({'@type':'Question', name:q, acceptedAnswer:{'@type':'Answer', text:a}}))};
   const t = `${f.nm}: owners, company details and checks`;

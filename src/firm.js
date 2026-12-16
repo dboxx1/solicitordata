@@ -13,6 +13,8 @@ const SOC_SVG = {"facebook": "<svg class=\"si\" viewBox=\"0 0 24 24\" fill=\"cur
   const gbp = v => '£' + gb(Math.round(v));
   const pageName = u => { try { const p = decodeURIComponent(new URL(u).pathname).replace(/\/$/, '').split('/').pop().replace(/\.(html?|php|aspx?)$/i, '').replace(/[-_]+/g, ' ').trim(); return p ? p.charAt(0).toUpperCase() + p.slice(1, 40) : 'Price page'; } catch { return 'Price page'; } };
   const money = v => { if (v == null) return ''; const a = Math.abs(v), s = v < 0 ? '−' : ''; return s + '£' + (a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'm' : a >= 1e3 ? Math.round(a / 1e3) + 'k' : gb(a)); };
+  const fmtTel = d => /^02/.test(d) ? d.replace(/^(\d{3})(\d{4})(\d{4})$/, '$1 $2 $3') : /^01(\d1|1)/.test(d) ? d.replace(/^(\d{4})(\d{3})(\d{4})$/, '$1 $2 $3') : /^01/.test(d) ? d.replace(/^(\d{5})(\d+)$/, '$1 $2') : d.replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3');
+  const telA = d => `<a href="tel:+44${d.slice(1)}">${fmtTel(d)}</a>`;
   const kv = rows => '<dl class="kv">' + rows.filter(r => r[1]).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('') + '</dl>';
   const STL = {ok:['', 'Active'], od:[' warn', 'Filings overdue'], so:[' warn', 'Strike-off proposed']};
   const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -36,6 +38,7 @@ const SOC_SVG = {"facebook": "<svg class=\"si\" viewBox=\"0 0 24 24\" fill=\"cur
       const soc = Object.entries(W.soc || {}).filter(([k]) => C.soc[k]);
       main += card('web', `${esc(f.nm)}’s website`, `<span class="mute" style="font-size:13px">Read ${esc(shortD(W.at))}</span>`, kv([
         ['Website', `<a href="${esc(W.url)}" rel="nofollow noopener" target="_blank">${esc(W.host)} ↗</a>`],
+        ['Phone', W.tel ? `${telA(W.tel)} <span class="mute">· from the site</span>` : ''],
         ['SRA number', W.sra ? `${esc(W.sra)} <span class="mute">· as published on the site</span>` : ew ? '<span class="mute">Not found on the pages we read</span>' : ''],
         ['SRA badge', ew ? (W.badge ? '<span class="yes">Shown on the site</span>' : '<span class="mute">Not found on the pages we read</span>') : ''],
         ['Offices listed', W.pcs && W.pcs.length ? `${plural(W.pcs.length, 'postcode')}: ${W.pcs.slice(0, 8).map(esc).join(', ')}` : ''],
