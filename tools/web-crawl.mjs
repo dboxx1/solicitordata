@@ -148,7 +148,7 @@ const SKIP_IMG = /sra|yoshki|lexcel|accredit|award|badge|cqs|legal-?500|chambers
 // phone: the firm's own main number, from its tel: links and schema.org telephone, else a number labelled Tel or Phone
 // in its text. UK landlines and 03/08 numbers only: no mobiles (often one person's own), and never the regulator's or
 // the ombudsman's line, which firms must print on their complaints pages.
-const NOT_FIRM = new Set(['03005550333', '03706062555', '03706082555', '02072421222', '03005000555', '08453453453']);
+const NOT_FIRM = new Set(['03031231113', '03005550333', '03706062555', '03706082555', '02072421222', '03005000555', '08453453453']);
 export function ukTel(s) {
   let d = String(s).replace(/\(0\)/g, '').replace(/[^\d+]/g, '');
   if (d.startsWith('+44')) d = '0' + d.slice(3); else if (d.startsWith('0044')) d = '0' + d.slice(4); else if (/^44\d{10}$/.test(d)) d = '0' + d.slice(2);
@@ -302,6 +302,9 @@ else if (opt('--firm')) {
       else web[n] = r;
     }
   }
+  // a number found on three or more different websites is a helpline (the ICO's, an ombudsman's), not the firm's own
+  const telHosts = {}; for (const r of Object.values(web)) if (r.tel) (telHosts[r.tel] ||= new Set()).add(r.host);
+  for (const r of Object.values(web)) if (r.tel && telHosts[r.tel].size >= 3) delete r.tel;
   writeMap(WEB, web);
   if (events.length) { const file = path.join(OUT, 'events.json'); const all = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : []; fs.writeFileSync(file, '[\n' + [...all, ...events].map(x => JSON.stringify(x)).join(',\n') + '\n]\n'); }
   const src = JSON.parse(fs.readFileSync(path.join(OUT, 'source.json'), 'utf8')); src.webCrawled = new Date().toISOString(); src.firmsWithWebsite = Object.values(web).filter(w => w.url).length;
