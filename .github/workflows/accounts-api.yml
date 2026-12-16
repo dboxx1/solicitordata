@@ -1,4 +1,4 @@
-name: Accounts from the API
+name: Accounts and directors from the API
 
 # Every evening: fills in past accounts for law firms from the Companies House API, a few hours at a time,
 # finishing well before the nightly Companies House job so the two never share the rate limit.
@@ -8,8 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       minutes:
-        description: How long to run for
+        description: Minutes for accounts
         default: '320'
+      officers:
+        description: Minutes for directors (the first read of every firm is about 140)
+        default: '30'
 
 permissions:
   contents: write
@@ -31,6 +34,11 @@ jobs:
         run: node tools/accounts-api.mjs --minutes ${{ inputs.minutes || '320' }}
         env:
           CH_API_KEY: ${{ secrets.CH_API_KEY }}
+      - name: Read directors from the API
+        if: always()
+        run: node tools/officers-pull.mjs --minutes ${{ inputs.officers || '30' }}
+        env:
+          CH_API_KEY: ${{ secrets.CH_API_KEY }}
       - name: Commit if anything changed
         if: always()
         run: |
@@ -38,6 +46,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Data: accounts from the API $(date -u +%F)"
+          git commit -m "Data: accounts and directors from the API $(date -u +%F)"
           git pull --rebase origin main
           git push
