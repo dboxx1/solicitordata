@@ -180,3 +180,13 @@
 .ssug li.all{display:block!important;font-size:12.5px;line-height:1.4}
 .ssug li.all b{color:#fff}
 .ssug .tok{border-radius:0!important}
+/* hero stat tiles: text centred and clear of the frame on every screen; labels share one height so the numbers line up when one wraps */
+.hero2.sc .h2stats.hst4>div{text-align:center;padding:18px 16px 20px!important}
+.hero2.sc .h2stats.hst4 dt{display:flex;align-items:flex-end;justify-content:center;min-height:2.5em;line-height:1.25}
+.hero2.sc .h2stats.hst4 dd{margin-top:8px}
+@media(max-width:600px){.hero2.sc .h2stats.hst4>div{padding:14px 12px 16px!important}.hero2.sc .h2stats.hst4 dt{font-size:10px;letter-spacing:.1em}}
+/* hero "Try" examples: one line only; fewer of them on phones */
+.hero2.sc .try{flex-wrap:nowrap;overflow:hidden;max-width:100%}
+.hero2.sc .try button{flex:none;white-space:nowrap}
+@media(max-width:600px){.hero2.sc .try{gap:6px}.hero2.sc .try button:nth-of-type(n+4){display:none}}
+@media(max-width:360px){.hero2.sc .try button:nth-of-type(n+3){display:none}}
