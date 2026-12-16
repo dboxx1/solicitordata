@@ -32,21 +32,32 @@ const TAG = {
   CashBankOnHand:'cash', CashBankInHand:'cash', CashCashEquivalents:'cash',
   CurrentAssets:'ca', Debtors:'debt', FixedAssets:'fa', PropertyPlantEquipment:'ppe',
   NetCurrentAssetsLiabilities:'nca', TotalAssetsLessCurrentLiabilities:'talcl',
+  GrossProfitLoss:'gross', OperatingProfitLoss:'op', ProfitLossOnOrdinaryActivitiesBeforeTax:'pbt',
+  StaffCostsEmployeeBenefitsExpense:'staff', StaffCosts:'staff', DirectorRemuneration:'dirpay', DirectorsEmoluments:'dirpay',
+  CreditorsDueWithinOneYear:'cr1', CreditorsDueAfterOneYear:'cr2', ProfitLossAccountReserve:'ret', RetainedEarningsAccumulatedLosses:'ret',
+};
+// figures FRS 102 accounts tag as one line of a breakdown: name|dimension|member (one dimension only, so never a group's)
+const DTAG = {
+  'Creditors|MaturitiesOrExpirationPeriodsDimension|WithinOneYear':'cr1', 'Creditors|MaturitiesOrExpirationPeriodsDimension|AfterOneYear':'cr2',
+  'Equity|EquityClassesOfReservesDimension|RetainedEarningsAccumulatedLosses':'ret',
 };
 const attr = (s, k) => (s.match(new RegExp('\\b' + k + '\\s*=\\s*"([^"]*)"', 'i')) || [])[1];
 export function parseIx(html) {
-  const ctx = {};
+  const ctx = {}, dctx = {};
   for (const m of html.matchAll(/<(?:[\w-]+:)?context\b[^>]*\bid\s*=\s*"([^"]+)"[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?context>/gi)) {
-    if (/explicitMember|typedMember/i.test(m[2])) continue; // a breakdown (by class of share, member, etc), not the total
     const end = (m[2].match(/<(?:[\w-]+:)?(?:instant|endDate)>\s*(\d{4}-\d{2}-\d{2})/i) || [])[1];
-    if (end) ctx[m[1]] = end;
+    if (!end || /typedMember/i.test(m[2])) continue;
+    // a breakdown (by class of share, member, group or company...) is not the total: only a few known lines are kept
+    const dims = [...m[2].matchAll(/<(?:[\w-]+:)?explicitMember\b[^>]*\bdimension\s*=\s*"([^"]+)"[^>]*>\s*([^<\s]+)\s*</gi)];
+    if (dims.length === 1) dctx[m[1]] = [end, dims[0][1].split(':').pop() + '|' + dims[0][2].split(':').pop()];
+    else if (!dims.length) ctx[m[1]] = end;
   }
   const out = {};
   for (const m of html.matchAll(/<ix:nonFraction\b([^>]*)>([\s\S]*?)<\/ix:nonFraction>/gi)) {
-    const name = (attr(m[1], 'name') || '').split(':').pop(), key = TAG[name];
-    if (!key) continue;
-    const end = ctx[attr(m[1], 'contextRef')];
-    if (!end) continue;
+    const name = (attr(m[1], 'name') || '').split(':').pop(), cref = attr(m[1], 'contextRef');
+    let key = TAG[name], end = ctx[cref];
+    if (!end && dctx[cref]) { key = DTAG[name + '|' + dctx[cref][1]]; end = dctx[cref][0]; }
+    if (!key || !end) continue;
     const text = m[2].replace(/<[^>]+>/g, '').replace(/&nbsp;|\s/g, '');
     const fmt = attr(m[1], 'format') || '';
     let v = /zero|fixed-zero/i.test(fmt) || /^[-–—]*$/.test(text) ? 0 : parseFloat(text.replace(/[,£$]/g, '').replace(/^\((.*)\)$/, '$1'));
@@ -58,7 +69,7 @@ export function parseIx(html) {
     const row = (out[end] ||= {});
     if (row[key] === undefined) row[key] = Math.round(v);
   }
-  for (const r of Object.values(out)) { if (r.net === undefined && r.eq !== undefined) r.net = r.eq; delete r.eq; if (r.fa === undefined && r.ppe !== undefined) r.fa = r.ppe; delete r.ppe; delete r.talcl; }
+  for (const r of Object.values(out)) { if (r.net === undefined && r.eq !== undefined) r.net = r.eq; delete r.eq; if (r.fa === undefined && r.ppe !== undefined) r.fa = r.ppe; delete r.ppe; }
   for (const [d, r] of Object.entries(out)) if (!Object.keys(r).length) delete out[d];
   return out;
 }
