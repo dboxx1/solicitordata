@@ -8,7 +8,7 @@
   const nice = d => `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
   const href = k => !k ? '' : k[0] === '#' ? D.link[2] + k.slice(1) : D.link[0] + k + D.link[1];
   const KPIS = C.kpis || [['New firms', ['n']], ['New owners', ['o', 'c']], ['Gained a company owner', ['c']], ['Renamed', ['r']]];
-  const WHAT = {n:(x) => `New ${x === 'L' ? 'LLP' : 'law firm'} incorporated`, o:() => 'New owner named (a person)', c:x => `Company owner: ${x}`, x:x => x ? `Owner left: ${x}` : 'An owner left', r:x => `Renamed (was ${x})`, w:x => `Website found: ${x}`, p:() => 'Prices found on its website', g:x => x ? `New charge, held by ${x}` : 'New charge registered', q:() => 'Charge satisfied'};
+  const WHAT = {n:(x) => `New ${x === 'L' ? 'LLP' : 'law firm'} incorporated`, o:() => 'New owner named (a person)', c:x => `Company owner: ${x}`, x:x => x ? `Owner left: ${x}` : 'An owner left', r:x => `Renamed (was ${x})`, w:x => `Website found: ${x}`, p:() => 'Prices found on its website', g:x => x ? `New charge, held by ${x}` : 'New charge registered', q:() => 'Charge satisfied', d:() => 'New director appointed', e:() => 'A director stepped down'};
   const from = $('tfrom'), to = $('tto'), rg = $('trg'), boxes = [...document.querySelectorAll('[data-t]')], pres = [...document.querySelectorAll('[data-pr]')];
   let D = null, pre = 365, shown = 50;
   const setPre = d => { pre = d; pres.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.pr === d))); to.value = D.today; from.value = d ? iso(ms(D.today) - (d - 1) * DAY) : D.from; };

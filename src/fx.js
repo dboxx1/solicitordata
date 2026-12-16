@@ -207,13 +207,13 @@
 
     // ---- assemble
     const has = id => !!sec(id);
-    const tabs = [['overview', 'Overview'], ['fxscore', 'Score'], ['prices', 'Prices'], ['score', 'Checks'], ['web', 'Website'], ['market', 'Market'], ['money', 'Accounts'], ['company', 'Company'], ['owners', 'Owners'], ['charges', 'Borrowing'], ['history', 'Timeline'], ['faq', 'FAQ'], ['data', 'Data']]
+    const tabs = [['overview', 'Overview'], ['fxscore', 'Score'], ['prices', 'Prices'], ['score', 'Checks'], ['web', 'Website'], ['market', 'Market'], ['money', 'Accounts'], ['company', 'Company'], ['owners', 'Owners'], ['directors', 'Directors'], ['charges', 'Borrowing'], ['history', 'Timeline'], ['faq', 'FAQ'], ['data', 'Data']]
       .filter(([id]) => ['fxscore', 'market', 'data'].includes(id) || has(id));
     const tabsHtml = `<nav class="fxtabs" aria-label="On this page"><div class="fxw">${tabs.map(([id, l]) => `<a href="#${id}">${l}</a>`).join('')}</div></nav>`;
     const sameHtml = side.same ? card(side.same) : '';
     const tipsHtml = side.tips ? card(side.tips) : '';
     const consumer = `<div class="fxw fxgrid"><div class="fxcol">${scoreHtml}${card(sec('overview'))}${card(sec('prices'))}${card(sec('score'))}${card(sec('web'))}${card(sec('regulator'))}</div><aside class="fxrail">${contact}${tipsHtml}${sameHtml}</aside></div>`;
-    const analyst = `<div class="fxw fxan"><div class="fxsh"><p class="fxk">For analysts and researchers</p><h2>Company data and market position</h2></div>${market}${card(sec('money'))}${card(sec('company'))}${card(sec('owners'))}${card(sec('charges'))}${card(sec('history'))}</div>`;
+    const analyst = `<div class="fxw fxan"><div class="fxsh"><p class="fxk">For analysts and researchers</p><h2>Company data and market position</h2></div>${market}${card(sec('money'))}${card(sec('company'))}${card(sec('owners'))}${card(sec('directors'))}${card(sec('charges'))}${card(sec('history'))}</div>`;
     const tail = `<div class="fxw fxtail">${card(sec('faq'))}${dataHtml}${topHtml}${relHtml}${pnHtml}</div>`;
     const bar2 = `<div class="fxmbar">${webUrl ? `<a class="fxbtn pri" href="${esc(webUrl)}" rel="nofollow noopener" target="_blank">Visit website</a>` : ''}<a class="fxbtn${webUrl ? '' : ' pri'}" href="${esc(regUrl)}" rel="noopener" target="_blank">Check ${esc(regName)}</a></div>`;
     main.innerHTML = heroHtml + tabsHtml + consumer + analyst + tail + bar2;

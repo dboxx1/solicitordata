@@ -25,6 +25,7 @@ const WEBD = fs.existsSync('data/web.json') ? read('data/web.json') : {};
 const EVENTS = fs.existsSync('data/events.json') ? read('data/events.json') : [];
 const FEESD = fs.existsSync('data/fees.json') ? read('data/fees.json') : {};
 const CHGD = fs.existsSync('data/charges.json') ? read('data/charges.json') : {};
+const OFFD = fs.existsSync('data/officers.json') ? read('data/officers.json') : {};
 const SNAPS = fs.existsSync('data/snapshots') ? fs.readdirSync('data/snapshots').filter(f => /^\d{4}-\d{2}\.json$/.test(f)).sort().map(f => read('data/snapshots/' + f)) : [];
 const NOW = new Date((SRC.companiesPulled || new Date().toISOString()).slice(0, 10) + 'T12:00:00Z');
 const ISO = NOW.toISOString().slice(0, 10);
@@ -85,6 +86,13 @@ const NOT_FIRM = /\b(ASSOCIATION|SOCIETY|BENEVOLENT|SOFTWARE|PROPERT(Y|IES)|INDE
 const LAWNAME = /\b(SOLICITORS?|LAW|LAWYERS|LEGAL|LLP|ADVOCATES|NOTARIES|ATTORNEYS)\b/i;
 const NOT_LAW_BODY = /\b(REGULATION AUTHORITY|LAW SOCIETY|LEGAL OMBUDSMAN|BAR COUNCIL|DISCIPLINARY TRIBUNAL)\b/i;
 const ownerName = o => o.kind === 'individual' ? o.name.replace(/\s+/g, ' ') : tc(o.name);
+// officers come as "SURNAME, Forenames": shown "Forenames Surname" (a suffix such as III kept as it is)
+const nameCase = w => /^(I{1,3}|IV|VI{0,3}|IX)$/.test(w) ? w : w.toLowerCase().replace(/(^|[-'\u2019])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/^Mc([a-z])/, (m, a) => 'Mc' + a.toUpperCase());
+const offName = (s, role) => { if (/^corporate/.test(role) || !s.includes(',')) return tc(s); const i = s.indexOf(','), fix = x => x.split(' ').map(w => w === w.toUpperCase() ? nameCase(w) : w).join(' '); return `${fix(s.slice(i + 1).trim())} ${fix(s.slice(0, i).trim())}`.trim(); };
+const ROLE = {director:'Director', secretary:'Secretary', 'llp-member':'LLP member', 'llp-designated-member':'Designated member', 'corporate-director':'Corporate director', 'corporate-secretary':'Corporate secretary', 'corporate-llp-member':'Corporate LLP member', 'corporate-llp-designated-member':'Corporate designated member', 'nominee-director':'Nominee director', 'nominee-secretary':'Nominee secretary', 'corporate-nominee-director':'Corporate nominee director', 'corporate-nominee-secretary':'Corporate nominee secretary', 'judicial-factor':'Judicial factor', 'cic-manager':'CIC manager', member:'Member'};
+const roleOf = r => ROLE[r] || (r ? r[0].toUpperCase() + r.slice(1).replace(/-/g, ' ') : 'Officer');
+const roleLc = r => roleOf(r).replace(/^(?!LLP|CIC)\S/, c => c.toLowerCase());
+const isBoard = r => /director|llp-(designated-)?member/.test(r || '');
 // charges: lender names tidied for display, and a key that joins spellings of the same lender
 const ORG_HOLDER = /\b(bank|banking|plc|p\.l\.c|limited|ltd|llp|l\.l\.p|lp|finance|financial|capital|funding|lending|lender|credit|council|building society|society|group|holdings?|partners|securities|leasing|investments?|fund|corporation|company|co\b|n\.?a\.?|ag|s\.?a\.?|gmbh|inc|b\.?v\.?|association|authority|university|college|church|hmrc|commissioners|secretary of state|lloyds|barclays|natwest|hsbc|santander|investec|allica|nucleus|coutts|handelsbanken|oaknorth|shawbrook|aldermore|cynergy|metro|tsb|clydesdale|yorkshire|virgin|close brothers|ultimate|iwoca|funding circle|svb|rbs|royal bank|ulster|danske|aib|bank of ireland|bank of scotland)\b/i; // organisations only: anyone else is a private person and isn't named
 const HOLDER_ROLE = /\b(administrators?|receivers?|liquidators?|executors?|personal representatives?)\b/i;
@@ -122,7 +130,8 @@ const F = RAW.map(r => {
   };
   const out = SHELL.test(r.name) ? 'shell' : NOT_LAW_BODY.test(r.name) ? 'not-firm' : r.why !== 'sic' && NOT_FIRM.test(r.name) ? 'not-firm' : (r.acc.cat || '').toUpperCase() === 'DORMANT' ? 'dormant' : '';
   const emp = [...fin].reverse().find(x => x.emp != null);
-  return {...r, nm, town, pc, nation, region: regionOf(nation, pc, town), own, exOwn, fin, web, fee, chg, emp: emp ? emp.emp : null, empD: emp ? emp.d : null, stmt, stKey: st, accL, accR, ck, sc: Object.values(ck).filter(Boolean).length, yrs: yrsSince(r.inc), out};
+  const ofr = OFFD[r.n], offs = ofr ? ofr.o.map(([name, role, from, to]) => ({name:offName(name, role), role, from, to})) : [];
+  return {...r, nm, town, pc, nation, region: regionOf(nation, pc, town), own, exOwn, fin, web, fee, chg, emp: emp ? emp.emp : null, empD: emp ? emp.d : null, stmt, dirs:offs.filter(o => !o.to), exDirs:offs.filter(o => o.to).sort((a, z) => z.to.localeCompare(a.to)), exN:ofr ? (ofr.r ?? 0) : 0, offAt:ofr ? ofr.at : null, nDir:ofr ? offs.filter(o => !o.to && isBoard(o.role)).length : null, stKey: st, accL, accR, ck, sc: Object.values(ck).filter(Boolean).length, yrs: yrsSince(r.inc), out};
 });
 // slugs: the firm's name, with the company number added where two names collide
 { const seen = {}; for (const f of F) { const s = slugify(f.nm) || f.n.toLowerCase(); seen[s] = (seen[s] || 0) + 1; }
@@ -603,6 +612,7 @@ function trendsData(L) {
     }
     for (const x of f.prev || []) if (x.until) add(x.until, 'r', f, tc(x.name));
     if (f.web && f.web.first && f.web.first > WEB0) add(f.web.first, 'w', f, f.web.host);
+    for (const o of [...f.dirs, ...f.exDirs]) if (isBoard(o.role)) { if (o.from && f.inc && days(f.inc, o.from) > 60) add(o.from, 'd', f); if (o.to) add(o.to, 'e', f); }
   }
   for (const f of LIVE) for (const c of f.chg) { add(c.d, 'g', f, c.h.find(Boolean) || ''); add(c.s, 'q', f); }
   for (const e of EVENTS) { const f = BYN[e.n]; if (!f || !LIVESET.has(f)) continue;
@@ -613,7 +623,8 @@ function trendsData(L) {
   return {firms, ev, regions:REGIONS, from:TR_FROM, today:ISO, link:[...probe, L('firm/') + '?n=']};
 }
 const HAS_CHG = F.some(f => f.chg.length) || EVENTS.some(e => /^charge-/.test(e.t));
-const TR_TYPES = [['n', 'New firms'], ['o', 'New owners (people)'], ['c', 'Company owners'], ['x', 'Owners leaving'], ['r', 'Renames'], ['w', 'Websites found'], ['p', 'Prices found'], ...(HAS_CHG ? [['g', 'New charges'], ['q', 'Charges satisfied']] : [])];
+const HAS_DIR = F.some(f => f.offAt);
+const TR_TYPES = [['n', 'New firms'], ['o', 'New owners (people)'], ['c', 'Company owners'], ['x', 'Owners leaving'], ...(HAS_DIR ? [['d', 'New directors'], ['e', 'Directors leaving']] : []), ['r', 'Renames'], ['w', 'Websites found'], ['p', 'Prices found'], ...(HAS_CHG ? [['g', 'New charges'], ['q', 'Charges satisfied']] : [])];
 const trendSide = (pre = 365, types = TR_TYPES.map(t => t[0])) => acc('cal', 'Date range', `<div class="xf xfs cfm trf"><div class="prs" role="group" aria-label="Quick ranges">${[[30, '30 days'], [90, '90 days'], [365, '12 months'], [1095, '3 years'], [0, 'All']].map(([d, l]) => `<button type="button" data-pr="${d}"${d === pre ? ' aria-pressed="true"' : ''}>${l}</button>`).join('')}</div>
 <div class="xr2"><label class="xl">From<input type="date" id="tfrom" min="${TR_FROM}" max="${ISO}"></label><label class="xl">To<input type="date" id="tto" min="${TR_FROM}" max="${ISO}"></label></div></div>`)
   + (types.length > 1 ? acc('list', 'Type of change', `<div class="xf xfs cfm trf">${TR_TYPES.filter(([k]) => types.includes(k)).map(([k, l]) => `<label class="xo"><input type="checkbox" data-t="${k}" checked><span>${esc(l)}</span></label>`).join('')}</div>`) : '')
@@ -621,13 +632,13 @@ const trendSide = (pre = 365, types = TR_TYPES.map(t => t[0])) => acc('cal', 'Da
 <div class="xfoot"><button type="button" class="xapply" id="tapply">Show changes</button></div></div>`);
 function changesPage() {
   const depth = 1, L = linker(depth), p = 'changes/';
-  const body = `<main class="hp bpg">${phero({dash:1, kicker:'Market moves', h1:'What\u2019s changing among UK law firms', lede:`New firms, new owners, firms bought by companies, renames, and new websites and prices, from the Companies House register and firms\u2019 own sites. Pick any date range, back to ${new Date(TR_FROM).getUTCFullYear()}.`})}
+  const body = `<main class="hp bpg">${phero({dash:1, kicker:'Market moves', h1:'What\u2019s changing among UK law firms', lede:`New firms, new owners and directors, firms bought by companies, renames, and new websites and prices, from the Companies House register and firms\u2019 own sites. Pick any date range, back to ${new Date(TR_FROM).getUTCFullYear()}.`})}
 <div class="wrap ins-w">
 <div class="csum"><span id="tline">Last 12 months \u00B7 All of the UK</span><button type="button" class="gbtn cchg" data-open="side" aria-controls="side">Change</button></div>
 <dl class="kpis" id="tk"></dl>
 <article class="ic" id="tchart"><header><h2 id="tct">Changes over time</h2></header><div class="viz" id="tcv"><p class="dload">Loading\u2026</p></div><p class="src" id="tcs"></p></article>
 <section class="card" id="tlist"><header><h2 style="font-size:16px">Every change</h2><span class="mute" style="font-size:13px" id="tln"></span></header><div class="tblw"><table class="tbl lawt ctbl"><thead><tr><th scope="col">Date</th><th scope="col">Law firm</th><th scope="col">What happened</th><th scope="col">Where</th></tr></thead><tbody id="trows"></tbody></table></div><p class="cmore"><button type="button" id="tmore" hidden>Show more</button></p></section>
-<p class="mute">From the Companies House register: incorporations, people with significant control (added and ceased, counted from 60 days after a firm was set up), previous names and registered charges. Owners who are people are counted, not named. Websites and prices are counted from when ${NAME} began reading firms\u2019 sites.</p>
+<p class="mute">From the Companies House register: incorporations, people with significant control (added and ceased, counted from 60 days after a firm was set up), previous names and registered charges. Owners and directors who are people are counted, not named; directors count from 60 days after a firm was set up. Websites and prices are counted from when ${NAME} began reading firms\u2019 sites.</p>
 <div class="tip" id="tip" role="status" hidden></div></div></main>`;
   return page({dash:true, side:['Filters', trendSide()], p, depth, title:`UK law firm market trends: new firms, owners and changes by date`, desc:`New law firms, new owners, company takeovers, renames and new websites across ${gb(LIVE.length)} UK law firms, for any date range and region, from Companies House.`, active:'changes', body, crumbs:[['Market trends']],
     scripts:`<script>window.TR=${JSON.stringify({data:L('assets/trends.json'), types:Object.fromEntries(TR_TYPES)}).replace(/</g, '\\u003c')}</script><script src="${L('assets/trends.js')}"></script><script src="${L('assets/home.js')}"></script>`});
@@ -743,6 +754,7 @@ const dynData = f => strip({
   ck:CHECKS.map(([k, , fact]) => [f.ck[k] ? 1 : 0, fact(f)]), sc:f.sc, ov:overview(f), emp:f.emp, empD:f.empD,
   web:f.web ? strip({url:f.web.url, host:f.web.host, tel:f.web.tel, sra:f.web.sra, badge:f.web.badge, areas:f.web.areas, pcs:f.web.pcs, careers:f.web.careers, soc:f.web.soc, at:f.web.at}) : null,
   fin:f.fin.slice(-6), rg:f.region,
+  dirs:f.offAt ? f.dirs.map(o => [o.name, roleOf(o.role), o.from || '']) : null, ex:f.exDirs.slice(0, 10).map(o => [o.name, roleOf(o.role), o.from || '', o.to]), exN:f.exN, nDir:f.nDir, offAt:f.offAt,
   fee:f.fee ? {at:f.fee.at, pages:f.fee.pages, p:Object.fromEntries(Object.keys(PK).filter(k => f.fee.p[k]).map(k => [k, [f.fee.p[k].lo, f.fee.p[k].hi, f.fee.p[k].pg, f.fee.p[k].b250]]))} : null,
 });
 function dynFirmPage() {
@@ -754,7 +766,7 @@ function dynFirmPage() {
 }
 
 // ---------- firm pages ----------
-const SECL = {score:'Checks', web:'Website', prices:'Prices', money:'Accounts', company:'Company', charges:'Borrowing', owners:'Owners', history:'Timeline', regulator:'Regulator', faq:'Quick answers'};
+const SECL = {score:'Checks', web:'Website', prices:'Prices', money:'Accounts', company:'Company', charges:'Borrowing', owners:'Owners', directors:'Directors', history:'Timeline', regulator:'Regulator', faq:'Quick answers'};
 const secnav = main => {
   const ids = [...main.matchAll(/<section class="card" id="([a-z]+)"/g)].map(m => m[1]).filter((v, i, a) => SECL[v] && a.indexOf(v) === i);
   return `<nav class="secnav" id="secnav" aria-label="On this page"><a href="#overview">Overview</a>${ids.map(id => `<a href="#${id}">${SECL[id]}</a>`).join('')}<a href="#related">Nearby</a></nav>`;
@@ -830,8 +842,10 @@ function firmPage(f) {
   main += priceCard(f, L);
   // accounts figures: a small chart per figure over the years, then the table
   if (f.fin.length) {
-    const cols = [['emp', 'Employees', v => gb(v)], ['turn', 'Turnover', money], ['profit', 'Profit', money], ['net', 'Net assets', money], ['cash', 'Cash', money], ['nca', 'Net current assets', money], ['debt', 'Owed to the firm', money]].filter(([k]) => f.fin.some(r => r[k] != null));
+    const cols = [['emp', 'Employees', v => gb(v)], ['turn', 'Turnover', money], ['profit', 'Profit', money], ['net', 'Net assets', money], ['cash', 'Cash', money], ['nca', 'Net current assets', money], ['debt', 'Owed to the firm', money], ['cr1', 'Owes within a year', money], ['cr2', 'Owes after a year', money], ['ret', 'Retained profits', money]].filter(([k]) => f.fin.some(r => r[k] != null) && !((k === 'turn' || k === 'profit') && f.fin.some(r => r.gross != null || r.op != null || r.pbt != null || r.staff != null || r.dirpay != null)));
     const rows = [...f.fin].reverse().slice(0, 6);
+    const plc = [['turn', 'Turnover'], ['gross', 'Gross profit'], ['op', 'Operating profit'], ['pbt', 'Profit before tax'], ['profit', 'Profit after tax'], ['staff', 'Staff costs'], ['dirpay', 'Directors\u2019 pay'], ['talcl', 'Capital employed']].filter(([k]) => rows.some(r => r[k] != null));
+    const pl = rows.some(r => r.gross != null || r.op != null || r.pbt != null || r.staff != null || r.dirpay != null) ? `<h3 class="finh">Profit and loss</h3><div class="tblw"><table class="tbl lawt fin"><thead><tr><th scope="col">Year to</th>${plc.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(shortD(r.d))}</td>${plc.map(([k]) => `<td>${r[k] != null ? money(r[k]) : '<span class="na">\u2014</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
     const e = f.fin.filter(r => r.emp != null), n = f.fin.filter(r => r.net != null);
     const trend = [e.length > 1 ? (e[e.length - 1].emp === e[e.length - 2].emp ? `Average employees stayed at ${gb(e[e.length - 1].emp)} in the year to ${shortD(e[e.length - 1].d)}.` : `Average employees went from ${gb(e[e.length - 2].emp)} to ${gb(e[e.length - 1].emp)} in the year to ${shortD(e[e.length - 1].d)}.`) : '', n.length > 1 ? `Net assets ${n[n.length - 1].net >= n[n.length - 2].net ? 'rose' : 'fell'} from ${money(n[n.length - 2].net)} to ${money(n[n.length - 1].net)}.` : ''].filter(Boolean).join(' ');
     // charts: figures with two or more years, all zero or above (one axis from zero), most useful first
@@ -840,7 +854,7 @@ function firmPage(f) {
       .map(([k, l, fm]) => [l, fm, yrs.filter(r => r[k] != null).map(r => [yl(r.d), r[k], `<b>${fm(r[k])}</b> ${esc(l.toLowerCase())}, year to ${esc(shortD(r.d))}`])])
       .filter(([, , d]) => d.length >= 2 && d.every(x => x[1] >= 0)).slice(0, 4);
     const viz = charts.length ? `<div class="fcharts">${charts.map(([l, fm, d]) => `<div class="fch"><h3>${esc(l)}</h3>${colChart(`${l} by year`, d, {fmt:fm})}</div>`).join('')}</div>` : '';
-    main += `<section class="card" id="money"><header><h2 style="font-size:16px">${esc(f.nm)} accounts</h2><span class="mute" style="font-size:13px">From filed accounts</span></header>${trend ? `<p>${esc(trend)}</p>` : ''}${viz}<div class="tblw"><table class="tbl lawt fin"><thead><tr><th scope="col">Year to</th>${cols.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(shortD(r.d))}</td>${cols.map(([k, , fm]) => `<td>${r[k] != null ? fm(r[k]) : '<span class="na">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Read from the accounts ${esc(f.nm)} filed at Companies House. Small firms can file shortened accounts, so turnover and profit are often not shown. “Owed to the firm” is debtors: mostly fees billed and work in progress. <a href="${chUrl(f.n)}/filing-history" rel="nofollow noopener">Filed accounts ↗</a></p></section>`;
+    main += `<section class="card" id="money"><header><h2 style="font-size:16px">${esc(f.nm)} accounts</h2><span class="mute" style="font-size:13px">From filed accounts</span></header>${trend ? `<p>${esc(trend)}</p>` : ''}${viz}<div class="tblw"><table class="tbl lawt fin"><thead><tr><th scope="col">Year to</th>${cols.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(shortD(r.d))}</td>${cols.map(([k, , fm]) => `<td>${r[k] != null ? fm(r[k]) : '<span class="na">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${pl}<p class="note">Read from the accounts ${esc(f.nm)} filed at Companies House. Small firms can file shortened accounts, so turnover and profit are often not shown. “Owes within a year” and “after a year” are creditors: what the firm owes suppliers, lenders and HMRC. Retained profits are the profits kept in the business over the years. “Owed to the firm” is debtors: mostly fees billed and work in progress. <a href="${chUrl(f.n)}/filing-history" rel="nofollow noopener">Filed accounts ↗</a></p></section>`;
   }
   // company
   main += `<section class="card" id="company"><header><h2 style="font-size:16px">${esc(f.nm)} on Companies House</h2>${statusPill(f)}</header>` + kv([
@@ -852,17 +866,28 @@ function firmPage(f) {
     ['Next accounts due', f.acc.due ? esc(longD(f.acc.due)) + (past(f.acc.due) ? ' <b style="color:var(--tv)">overdue</b>' : '') : ''],
     ['Confirmation statement', f.cs.due ? `Next due ${esc(longD(f.cs.due))}` + (past(f.cs.due) ? ' <b style="color:var(--tv)">overdue</b>' : '') + (f.cs.last ? ` <span class="mute">\u00B7 last made up to ${esc(longD(f.cs.last))}</span>` : '') : ''],
     ['Charges outstanding', f.charges ? `${gb(f.charges)} <span class="mute">\u00B7 <a href="#charges">secured borrowing</a></span>` : ''],
+    [isLLP(f) ? 'Members' : 'Directors', f.nDir != null ? `${gb(f.nDir)} <span class="mute">\u00B7 <a href="#directors">who they are</a></span>` : ''],
     ['Previous names', f.prev && f.prev.length ? f.prev.map(x => esc(tc(x.name)) + (x.until ? ` <span class="mute">until ${esc(x.until.slice(0, 4))}</span>` : '')).join('<br>') : ''],
   ]) + `<p class="note">From the Companies House bulk register, ${esc(SYNC)} snapshot. <a href="${chUrl(f.n)}/filing-history" rel="nofollow noopener">Filing history on Companies House \u2197</a></p></section>`;
   main += chargesCard(f);
   // owners
   if (f.own.length || f.stmt) main += `<section class="card" id="owners"><header><h2 style="font-size:16px">Who owns ${esc(f.nm)}</h2><span class="mute" style="font-size:13px">People with significant control</span></header>${f.own.length ? `<ul class="ppl">${f.own.map(o => { const x = o.kind === 'corporate-entity' && o.reg && BYN[o.reg]; const nm = esc(ownerName(o)); return `<li><span>${x && firmHref(x, L) ? `<a href="${firmHref(x, L)}">${nm}</a>` : nm}</span><small>${esc(kindOf(o.kind))}${o.control ? ' \u00B7 ' + esc([...new Set(o.control.map(ctl))].slice(0, 2).join(', ')) : ''}${o.since ? ` \u00B7 since ${esc(monYr(o.since))}` : ''}</small></li>`; }).join('')}</ul>` : '<p>The firm has filed a statement instead of naming people with significant control.</p>'}<p class="note">From the Companies House register of people with significant control. <a href="${chUrl(f.n)}/persons-with-significant-control" rel="nofollow noopener">See it on Companies House \u2197</a></p></section>`;
+  // directors (the register of officers): names, roles and dates only
+  if (f.offAt) {
+    const li = o => `<li><span>${esc(o.name)}</span><small>${esc([roleOf(o.role), o.from && (o.to ? `${monYr(o.from)} to ${monYr(o.to)}` : `since ${monYr(o.from)}`), !o.to && o.from && (yrsSince(o.from) < 1 ? 'under a year' : plural(yrsSince(o.from), 'year'))].filter(Boolean).join(' \u00B7 '))}</small></li>`;
+    const who = isLLP(f) ? ['member', 'members'] : ['director', 'directors'];
+    main += `<section class="card" id="directors"><header><h2 style="font-size:16px">Who runs ${esc(f.nm)}</h2><span class="mute" style="font-size:13px">${plural(f.nDir, ...who)}${f.exN ? ` \u00B7 ${gb(f.exN)} past` : ''}</span></header>`
+      + (f.dirs.length ? `<ul class="ppl">${f.dirs.map(li).join('')}</ul>` : '<p>No current officers on the register.</p>')
+      + (f.exDirs.length ? `<details class="pex"><summary>Past officers (${gb(f.exN || f.exDirs.length)})</summary><ul class="ppl">${f.exDirs.slice(0, 25).map(li).join('')}</ul></details>` : '')
+      + `<p class="note">From the Companies House register of officers, read ${esc(shortD(f.offAt))}. Names, roles and dates only. <a href="${chUrl(f.n)}/officers" rel="nofollow noopener">See it on Companies House \u2197</a></p></section>`;
+  }
   // timeline
   { const T = [];
     if (f.inc) T.push([f.inc, 'Incorporated at Companies House']);
     for (const x of f.prev || []) if (x.until) T.push([x.until, `Changed its name from ${tc(x.name)}`]);
     for (const o of f.own) if (o.since) T.push([o.since, `${o.kind === 'individual' ? 'Owner' : 'Corporate owner'} on record: ${ownerName(o)}`]);
     for (const o of f.exOwn) if (typeof o.ceased === 'string') T.push([o.ceased, `${ownerName(o)} stopped being an owner`]);
+    for (const o of [...f.dirs, ...f.exDirs]) if (isBoard(o.role)) { if (o.from && o.from > (f.inc || '')) T.push([o.from, `${o.name} joined as ${roleLc(o.role)}`]); if (o.to) T.push([o.to, `${o.name} stepped down as ${roleLc(o.role)}`]); }
     const finD = new Set(f.fin.map(r => r.d));
     for (const r of f.fin) T.push([r.d, `Year end: ${[r.emp != null && plural(r.emp, 'employee'), r.net != null && 'net assets ' + money(r.net), r.turn != null && 'turnover ' + money(r.turn)].filter(Boolean).join(', ') || 'accounts filed'}`]);
     if (f.acc.last && !finD.has(f.acc.last)) T.push([f.acc.last, `Accounts made up to this date (${f.accL.toLowerCase()})`]);
@@ -876,6 +901,7 @@ function firmPage(f) {
   // quick answers
   const qa = [];
   qa.push([`Who owns ${f.nm}?`, f.own.length ? `Companies House lists ${andList(f.own.slice(0, 4).map(ownerName))}${f.own.length > 4 ? ` and ${f.own.length - 4} more` : ''} as ${f.own.length === 1 ? 'a person' : 'people or companies'} with significant control over ${f.nm}.` : `${f.nm} hasn\u2019t named any people with significant control on the Companies House register.`]);
+  { const b = f.dirs.filter(o => isBoard(o.role)); if (b.length) qa.push([`Who are the ${isLLP(f) ? 'members' : 'directors'} of ${f.nm}?`, `Companies House lists ${andList(b.slice(0, 5).map(o => o.name))}${b.length > 5 ? ` and ${b.length - 5} more` : ''} as current ${isLLP(f) ? 'members' : 'directors'} of ${f.nm}.`]); }
   if (f.town) qa.push([`Where is ${f.nm} based?`, `The registered office of ${f.nm} is in ${f.town}, ${f.nation}${f.pc ? `, postcode ${f.pc}` : ''}.`]);
   if (f.inc) qa.push([`When was ${f.nm} set up?`, `${f.nm} was incorporated on ${longD(f.inc)}, ${ageTxt(f.inc)} ago, under company number ${f.n}.`]);
   if (W) qa.push([`What is ${f.nm}\u2019s website?`, `${f.nm}\u2019s website is ${W.host}. ${NAME} confirmed it because the site shows the firm\u2019s company number, ${f.n}.${W.sra ? ` The site gives its SRA number as ${W.sra}.` : ''}`]);

@@ -258,3 +258,9 @@
 .socl.socb a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .socl.socb :is(.bi,.si){width:16px;height:16px;flex:none}
 .socl.socb .lin{flex:none;width:16px;text-align:center;font:800 13px/1 Inter,sans-serif;letter-spacing:-.02em}
+
+/* directors: past officers folded away; the profit and loss table's heading */
+details.pex{border-top:1px solid var(--line)}
+details.pex>summary{cursor:pointer;padding:11px var(--s,16px);font-size:13.5px;color:var(--mute)}
+details.pex[open]>summary{border-bottom:1px solid var(--line)}
+h3.finh{font-size:14px;font-weight:600;margin:0;padding:18px var(--s,16px) 0}
