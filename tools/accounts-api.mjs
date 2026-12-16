@@ -6,6 +6,8 @@
 //
 //   CH_API_KEY=... node tools/accounts-api.mjs --minutes 320
 //   CH_API_KEY=... node tools/accounts-api.mjs --max 20          (testing)
+//   CH_API_KEY=... node tools/accounts-api.mjs --refresh         re-read every firm once (from 16 Dec 2026), for figures the parser has
+//                                                                learned since; run it again to carry on where it stopped
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +17,7 @@ const KEY = process.env.CH_API_KEY;
 if (!KEY) { console.error('accounts-api: no CH_API_KEY, skipping'); process.exit(0); }
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
+const REFRESH = args.includes('--refresh'), REFRESH_FROM = '2026-12-16';
 const MAX = +(opt('--max') || 0) || Infinity, STOP = Date.now() + (+(opt('--minutes') || 320)) * 60e3;
 const OUT = 'data', FILE = path.join(OUT, 'accounts.json'), SEEN_FILE = path.join(OUT, 'accounts-api.json');
 const log = (...a) => console.error(new Date().toISOString().slice(11, 19), ...a);
@@ -24,7 +27,7 @@ const firms = read(path.join(OUT, 'firms.json'), []);
 const accts = read(FILE, {}), seen = read(SEEN_FILE, {});
 const SIZE = {GROUP:6, FULL:5, MEDIUM:4, SMALL:3, 'AUDITED ABRIDGED':3, 'UNAUDITED ABRIDGED':2, 'TOTAL EXEMPTION FULL':2, 'TOTAL EXEMPTION SMALL':2, 'MICRO ENTITY':1};
 // due: active firms that file accounts, whose latest accounts we haven't checked; bigger firms first
-const due = firms.filter(f => f.st === 'Active' && f.acc.last && !/DORMANT|NO ACCOUNTS/i.test(f.acc.cat || '') && seen[f.n] !== f.acc.last)
+const due = firms.filter(f => f.st === 'Active' && f.acc.last && !/DORMANT|NO ACCOUNTS/i.test(f.acc.cat || '') && (REFRESH ? !(seen['@' + f.n] >= REFRESH_FROM) : seen[f.n] !== f.acc.last))
   .sort((a, z) => (SIZE[(z.acc.cat || '').toUpperCase()] || 0) - (SIZE[(a.acc.cat || '').toUpperCase()] || 0) || a.n.localeCompare(z.n));
 log(due.length, 'firms to check');
 
@@ -69,6 +72,7 @@ try {
       }
     }
     if (r.ok || r.status === 404) seen[f.n] = f.acc.last;
+    if (REFRESH && (r.ok || r.status === 404)) seen['@' + f.n] = new Date().toISOString().slice(0, 10);
     if (++done % 100 === 0) { log(done, 'firms,', docs, 'accounts read,', pdf, 'PDF or paper'); save(); }
   }
 } finally { save(); }

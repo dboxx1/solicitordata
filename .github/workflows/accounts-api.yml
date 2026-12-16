@@ -13,6 +13,10 @@ on:
       officers:
         description: Minutes for directors (the first read of every firm is about 140)
         default: '30'
+      refresh:
+        description: Re-read every firm's accounts for figures added to the parser (about 5 hours; carries on where it stopped)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -31,7 +35,7 @@ jobs:
         with:
           node-version: 20
       - name: Read accounts from the API
-        run: node tools/accounts-api.mjs --minutes ${{ inputs.minutes || '320' }}
+        run: node tools/accounts-api.mjs --minutes ${{ inputs.minutes || '320' }} ${{ inputs.refresh && '--refresh' || '' }}
         env:
           CH_API_KEY: ${{ secrets.CH_API_KEY }}
       - name: Read directors from the API
