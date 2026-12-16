@@ -54,6 +54,7 @@ export function parseIx(html) {
     // a headcount is never scaled: some accounts software marks it scale="-2" (as if pence), which would turn 428 staff into 4
     if (key !== 'emp') v *= Math.pow(10, +(attr(m[1], 'scale') || 0));
     if (attr(m[1], 'sign') === '-') v = -v;
+    if (key === 'emp') v = Math.abs(v); // nor is it ever negative
     const row = (out[end] ||= {});
     if (row[key] === undefined) row[key] = Math.round(v);
   }
