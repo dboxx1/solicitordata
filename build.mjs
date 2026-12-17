@@ -565,7 +565,7 @@ function home() {
   const cols = [[], [], []]; cards.forEach((c, i) => cols[i % 3].push(c.replace(/^<(article|a) class="mc/, `<$1 style="order:${i}" class="mc`)));
   // the hero's character field is drawn from real register data: company numbers and registered-office postcodes
   const glyphs = RANKED.slice(0, 240).map(f => f.n + (f.pc ? ' ' + f.pc : '')).join(' ').replace(/[^A-Z0-9 ]/gi, '').toUpperCase();
-  const logoFirms = RANKED.filter(f => f.web && f.web.logo && /^https:/.test(f.web.logo) && firmHref(f, L)).slice(0, 6);
+  const logoFirms = RANKED.filter(f => f.web && f.web.logo && /^https:/.test(f.web.logo) && f.web.lt !== 'x' && firmHref(f, L)).slice(0, 6);
   const tryQ = [RANKED[0] && RANKED[0].nm.split(' ')[0], 'Manchester', RANKED[3] && RANKED[3].n, 'LS1', 'Cardiff'].filter(Boolean);
   const body = `<section class="hero2 hfull sc"><div class="h2bg" aria-hidden="true"><canvas class="gly" data-g="${esc(glyphs)}"></canvas><i class="prism p1"></i><i class="prism p2"></i></div><div class="wrap"><div class="h2c">
 <p class="eyb"><i class="ld"></i>// Register snapshot ${esc(SYNC)} //</p>
@@ -576,7 +576,7 @@ function home() {
 </div>
 <dl class="h2stats hst4 xfr">${homeStats(L).map(([v, t, u]) => `<div><dt>${t}</dt><dd><a href="${L(u)}">${v}</a></dd></div>`).join('')}</dl>
 </div></section>
-${logoFirms.length >= 4 ? `<section class="hlogos" aria-label="Some of the largest firms on the register"><div class="wrap"><p class="eyb">// Among ${gb(LIVE.length)} firms on the register //</p><div class="hlg xfr">${logoFirms.map(f => `<a href="${firmHref(f, L)}" title="${esc(f.nm)}"><img src="${esc(f.web.logo)}" alt="${esc(f.nm)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.alt}))"></a>`).join('')}</div></div></section>` : ''}
+${logoFirms.length >= 4 ? `<section class="hlogos" aria-label="Some of the largest firms on the register"><div class="wrap"><p class="eyb">// Among ${gb(LIVE.length)} firms on the register //</p><div class="hlg xfr">${logoFirms.map(f => `<a href="${firmHref(f, L)}" title="${esc(f.nm)}"><img src="${esc(f.web.logo)}"${f.web.lt ? ` class="lt-${f.web.lt}"` : ''} alt="${esc(f.nm)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.alt}))"></a>`).join('')}</div></div></section>` : ''}
 ${homeCards(L)}`;
   const ld = [{'@context':'https://schema.org', '@type':'WebSite', description:'Directory of UK law firms built from the Companies House register.', potentialAction:{'@type':'SearchAction', target:{'@type':'EntryPoint', urlTemplate:SITE + '/directory/?q={search_term_string}'}, 'query-input':'required name=search_term_string'}}];
   return page({p:'', depth, site:true, title:`${NAME}: search every UK law firm and the legal market`, desc:`${gb(LIVE.length)} UK law firms and solicitors from Companies House: who owns them, how long they\u2019ve traded, whether filings are on time, and six checks for each.`, active:'home', body, ld, scripts:`<script src="${L('assets/home.js')}"></script>`});

@@ -302,7 +302,8 @@ else if (opt('--firm')) {
           for (const a of r.areas || []) if (!(o.areas || []).includes(a)) ev(n, 'area-added', undefined, a);
           for (const [k, u] of Object.entries(r.soc || {})) if (!(o.soc || {})[k]) ev(n, 'social-added', k, u);
         }
-        web[n] = {...r, first: (o && o.first) || TODAY};
+        // the logo's tone (tools/logo-tone.mjs) carries over while the logo address stays the same
+        web[n] = {...r, first: (o && o.first) || TODAY, ...(o && o.ltu && o.ltu === r.logo ? {lt: o.lt, ltu: o.ltu} : {})};
       } else if (o && o.url) web[n] = {...o, lost: TODAY};
       else web[n] = r;
     }

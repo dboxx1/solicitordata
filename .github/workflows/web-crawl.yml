@@ -61,6 +61,8 @@ jobs:
           path: parts
           pattern: web-*
       - run: node tools/web-crawl.mjs --merge parts
+      - name: Read new logos (light or dark ink, own background)
+        run: npm i --no-save --no-audit --no-fund sharp && node tools/logo-tone.mjs
       - name: Commit
         run: |
           git config user.name "SolicitorData bot"

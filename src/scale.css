@@ -67,7 +67,15 @@
 .hlg a:first-child{border-left:0}
 .hlg a:hover{background-color:var(--bg)}
 .hlg img{max-width:100%;max-height:40px;object-fit:contain;filter:grayscale(1) contrast(1.1);opacity:.7;transition:opacity .15s,filter .15s}
-.hlg a:hover img{opacity:1;filter:none}
+.hlg a:hover img{opacity:1}
+/* each logo by what it is (tools/logo-tone.mjs): d dark ink, l white ink, w own light box, k own dark box, o own coloured box */
+.hlg img.lt-l{filter:grayscale(1) invert(1) contrast(1.1)}
+.hlg img.lt-w{mix-blend-mode:multiply}
+.hlg img.lt-k{filter:grayscale(1) invert(1) brightness(1.25) contrast(1.4);mix-blend-mode:multiply}
+:root[data-mode=dark] .hlg img.lt-d{filter:grayscale(1) invert(1) contrast(1.1)}
+:root[data-mode=dark] .hlg img.lt-l{filter:grayscale(1) contrast(1.1)}
+:root[data-mode=dark] .hlg img.lt-w{filter:grayscale(1) invert(1) brightness(.85) contrast(1.4);mix-blend-mode:screen}
+:root[data-mode=dark] .hlg img.lt-k{filter:grayscale(1) brightness(.8) contrast(1.5);mix-blend-mode:screen}
 .hlg a{text-decoration:none}.hlg b{font:500 12px var(--mono);color:var(--mute);text-align:center}
 @media(max-width:800px){.hlg{grid-template-columns:repeat(3,minmax(0,1fr))}.hlg a:nth-child(4){border-left:0}.hlg a:nth-child(n+4){border-top:1px solid var(--line)}}
 
