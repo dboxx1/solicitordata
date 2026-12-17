@@ -754,7 +754,7 @@ const dynData = f => strip({
   ck:CHECKS.map(([k, , fact]) => [f.ck[k] ? 1 : 0, fact(f)]), sc:f.sc, ov:overview(f), emp:f.emp, empD:f.empD,
   web:f.web ? strip({url:f.web.url, host:f.web.host, tel:f.web.tel, sra:f.web.sra, badge:f.web.badge, areas:f.web.areas, pcs:f.web.pcs, careers:f.web.careers, soc:f.web.soc, at:f.web.at}) : null,
   fin:f.fin.slice(-6), rg:f.region,
-  dirs:f.offAt ? f.dirs.map(o => [o.name, roleOf(o.role), o.from || '']) : null, ex:f.exDirs.slice(0, 10).map(o => [o.name, roleOf(o.role), o.from || '', o.to]), exN:f.exN, nDir:f.nDir, offAt:f.offAt,
+  dirs:f.offAt ? f.dirs.map(o => [o.name, roleOf(o.role), o.from || '']) : null, ex:f.exDirs.slice(0, 40).map(o => [o.name, roleOf(o.role), o.from || '', o.to]), exN:f.exN, nDir:f.nDir, offAt:f.offAt,
   fee:f.fee ? {at:f.fee.at, pages:f.fee.pages, p:Object.fromEntries(Object.keys(PK).filter(k => f.fee.p[k]).map(k => [k, [f.fee.p[k].lo, f.fee.p[k].hi, f.fee.p[k].pg, f.fee.p[k].b250]]))} : null,
 });
 function dynFirmPage() {
@@ -811,7 +811,7 @@ function chargesCard(f) {
   if (!tot) return '';
   const last = f.chg.find(c => c.d);
   const lead = `${f.nm} has registered ${plural(tot, 'charge')} at Companies House${tot > out ? `: ${gb(out)} outstanding and ${gb(sat)} satisfied` : out === 1 ? ', still outstanding' : ', all still outstanding'}.${last ? ` The most recent, created on ${longD(last.d)}, is ${CHK[last.k][1]}${last.h.some(Boolean) ? ` held by ${last.h.filter(Boolean).join(', ')}` : ''}.` : ''}`;
-  const tbl = det ? `<div class="tblw"><table class="tbl lawt"><thead><tr><th scope="col">Created</th><th scope="col">Kind</th><th scope="col">Held by</th><th scope="col">Status</th></tr></thead><tbody>${f.chg.slice(0, 12).map(c => `<tr><td>${c.d ? esc(shortD(c.d)) : '—'}</td><td>${esc(CHK[c.k][0])}</td><td>${esc(holderTxt(c.h))}</td><td>${esc(chStatus(c.st))}${c.s ? ` <span class="mute">${esc(shortD(c.s))}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>${f.chg.length > 12 ? `<p class="mute">And ${gb(f.chg.length - 12)} older.</p>` : ''}` : '';
+  const tbl = det ? `<div class="tblw"><table class="tbl lawt"><thead><tr><th scope="col">Created</th><th scope="col">Kind</th><th scope="col">Held by</th><th scope="col">Status</th></tr></thead><tbody>${f.chg.slice(0, 300).map(c => `<tr><td>${c.d ? esc(shortD(c.d)) : '—'}</td><td>${esc(CHK[c.k][0])}</td><td>${esc(holderTxt(c.h))}</td><td>${esc(chStatus(c.st))}${c.s ? ` <span class="mute">${esc(shortD(c.s))}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>${f.chg.length > 300 ? `<p class="mute">And ${gb(f.chg.length - 300)} older.</p>` : ''}` : '';
   return `<section class="card" id="charges"><header><h2 style="font-size:16px">${esc(f.nm)} secured borrowing</h2><span class="mute" style="font-size:13px">Register of charges</span></header><p>${esc(lead)}</p>${tbl}<p class="note">A charge is security a firm gives a lender, such as a bank for a loan or overdraft, or a landlord for a rent deposit. It’s a normal part of business finance and doesn’t by itself say anything about a firm’s health. Lenders who are private individuals aren’t named. <a href="${chUrl(f.n)}/charges" rel="nofollow noopener">Charges on Companies House ↗</a></p></section>`;
 }
 function firmPage(f) {
@@ -878,7 +878,7 @@ function firmPage(f) {
     const who = isLLP(f) ? ['member', 'members'] : ['director', 'directors'];
     main += `<section class="card" id="directors"><header><h2 style="font-size:16px">Who runs ${esc(f.nm)}</h2><span class="mute" style="font-size:13px">${plural(f.nDir, ...who)}${f.exN ? ` \u00B7 ${gb(f.exN)} past` : ''}</span></header>`
       + (f.dirs.length ? `<ul class="ppl">${f.dirs.map(li).join('')}</ul>` : '<p>No current officers on the register.</p>')
-      + (f.exDirs.length ? `<details class="pex"><summary>Past officers (${gb(f.exN || f.exDirs.length)})</summary><ul class="ppl">${f.exDirs.slice(0, 25).map(li).join('')}</ul></details>` : '')
+      + (f.exDirs.length ? `<details class="pex"><summary>Past officers (${gb(f.exN || f.exDirs.length)})</summary><ul class="ppl">${f.exDirs.slice(0, 300).map(li).join('')}</ul></details>` : '')
       + `<p class="note">From the Companies House register of officers, read ${esc(shortD(f.offAt))}. Names, roles and dates only. <a href="${chUrl(f.n)}/officers" rel="nofollow noopener">See it on Companies House \u2197</a></p></section>`;
   }
   // timeline
@@ -895,7 +895,7 @@ function firmPage(f) {
     for (const c of f.chg) { if (c.d) T.push([c.d, `Registered a charge: ${CHK[c.k][1]}${c.h.some(Boolean) ? ', held by ' + c.h.filter(Boolean).join(', ') : ''}`]); if (c.s) T.push([c.s, `A charge from ${monYr(c.d || c.s)} was satisfied`]); }
     for (const e of EV_BY[f.n] || []) if (EVT[e.t] && !['accounts', 'statement', 'listed'].includes(e.t) && !(f.chg.length && /^charge-/.test(e.t))) T.push([e.d, EVT[e.t](e)]);
     T.sort((a, z) => z[0].localeCompare(a[0]));
-    if (T.length > 1) main += `<section class="card" id="history"><header><h2 style="font-size:16px">${esc(f.nm)} timeline</h2><span class="mute" style="font-size:13px">${plural(T.length, 'event')}</span></header><ol class="tl">${T.slice(0, 20).map(([d, t]) => `<li><time datetime="${d}">${esc(shortD(d))}</time><span>${esc(t)}</span></li>`).join('')}</ol><p class="note">From the Companies House register, filed accounts and the firm\u2019s website, plus changes ${NAME} has seen since it started tracking in ${esc(monYr(ISO))}.</p></section>`; }
+    if (T.length > 1) main += `<section class="card" id="history"><header><h2 style="font-size:16px">${esc(f.nm)} timeline</h2><span class="mute" style="font-size:13px">${plural(T.length, 'event')}</span></header><ol class="tl">${T.slice(0, 120).map(([d, t]) => `<li><time datetime="${d}">${esc(shortD(d))}</time><span>${esc(t)}</span></li>`).join('')}</ol><p class="note">From the Companies House register, filed accounts and the firm\u2019s website, plus changes ${NAME} has seen since it started tracking in ${esc(monYr(ISO))}.</p></section>`; }
   // regulator
   main += `<section class="card" id="regulator"><header><h2 style="font-size:16px">Is ${esc(f.nm)} regulated?</h2></header><p>Companies House doesn\u2019t say whether a firm is authorised to practise law. ${f.nation === 'Scotland' ? 'Solicitors in Scotland are regulated by the Law Society of Scotland.' : f.nation === 'Northern Ireland' ? 'Solicitors in Northern Ireland are regulated by the Law Society of Northern Ireland.' : 'Solicitors and law firms in England and Wales are regulated by the Solicitors Regulation Authority (SRA).'} ${W && W.sra ? `${esc(f.nm)}\u2019s website gives its SRA number as ${esc(W.sra)}${W.badge ? ' and shows the SRA\u2019s badge' : ''}. ` : ''}Search for ${esc(f.nm)}${W && W.sra ? ` or number ${esc(W.sra)}` : ''} on <a href="${reg[1]}" rel="noopener">${esc(reg[2])} \u2197</a> before you instruct it.</p><p class="note">${NAME} will add each firm\u2019s regulator record when it adds the SRA\u2019s own data.</p></section>`;
   // quick answers

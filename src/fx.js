@@ -87,7 +87,7 @@
     $$('section[id]').forEach(s => {
       const lists = [...$$('table.tbl > tbody', s).filter(b => !b.closest('table').classList.contains('stmt')), ...$$('ul.ppl', s)];
       lists.forEach(l => {
-        if (l.closest('details, .clip')) return;
+        if (l.closest('.fxmore, .clip')) return;
         const rows = [...l.children].filter(c => /^(TR|LI)$/.test(c.tagName));
         if (rows.length <= 12) return;
         const host = l.tagName === 'TBODY' ? (l.closest('.tblw') || l.closest('table')) : l;
