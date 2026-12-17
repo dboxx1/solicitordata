@@ -268,8 +268,9 @@ h3.finh{font-size:14px;font-weight:600;margin:0;padding:18px var(--s,16px) 0}
 /* long lists and tables: 10 rows, a fade, then "Show all N" (checkbox + label, no script) */
 .clip{position:relative}
 .clip:not(:has(> .clipx:checked)) :is(tbody > tr, ul.ppl > li):nth-child(n+11){display:none}
-.clip:not(:has(> .clipx:checked)) > :is(.tblw, table, ul, ol){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 96px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 96px),transparent)}
-.clipb{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;margin:6px auto 4px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;font-weight:600;color:var(--ink);background:var(--bg);cursor:pointer;user-select:none}
+/* the fade stops 1px short of the bottom, so the last row's dividing line stays: the button then sits between two lines */
+.clip:not(:has(> .clipx:checked)) > :is(.tblw, table, ul, ol){-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 96px),transparent calc(100% - 1px),#000 calc(100% - 1px));mask-image:linear-gradient(to bottom,#000 calc(100% - 96px),transparent calc(100% - 1px),#000 calc(100% - 1px))}
+.clipb{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;margin:18px auto;padding:8px 16px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;font-weight:600;color:var(--ink);background:var(--bg);cursor:pointer;user-select:none}
 .clipb:hover{border-color:var(--ink2)}
 .clipb::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
 .clip:has(> .clipx:checked) .clipb::after{transform:translateY(2px) rotate(-135deg)}
