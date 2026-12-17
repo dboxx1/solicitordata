@@ -14,7 +14,7 @@
   const REGIONS = ['London', 'South East', 'East of England', 'South West', 'West Midlands', 'East Midlands', 'Yorkshire and the Humber', 'North West', 'North East', 'Wales', 'Scotland', 'Northern Ireland'];
   let AS_OF = '12 December 2026';
   const ASOF_ISO = '2026-12-12';
-  const LAW99 = 'https://law99.co.uk/audit/';
+  const LAW99 = ''; // was https://law99.co.uk/audit/ (audit box off for now)
   const T = Date.parse(ASOF_ISO + 'T12:00:00Z');
   const yearsOf = inc => inc ? Math.max(0, (T - Date.parse(inc + 'T12:00:00Z')) / 31557600000) : 0;
   const partsOf = (checks, yrs, web, fee) => ({reg: Math.round(W.reg * (checks || 0) / 6), age: Math.round(W.age * Math.min(yrs, 20) / 20), web: web ? W.web : 0, fee: fee ? W.fee : 0});
@@ -156,7 +156,9 @@
       ${town ? `<div><dt>Town</dt><dd>${townLink}${C.tn ? ` <small>${gb(C.tn)} firm${C.tn === 1 ? '' : 's'}</small>` : ''}</dd></div>` : ''}
     </dl>${acts('col')}</section>`;
 
-    const law = `<section class="fxlaw"><p class="fxk">For law firms</p><h3>Is this your firm?</h3><p>See how your website, Google rankings and AI search visibility compare with ${C.tn ? `the ${gb(C.tn)} firms in ${esc(town)}` : 'firms near you'}. A free 48-hour audit from LAW99, the agency built on SolicitorData.</p><a class="fxbtn pri" href="${LAW99}?firm=${encodeURIComponent(C.n)}" rel="noopener" target="_blank">Get a free audit${I.ext}</a></section>`;
+    // the LAW99 audit box: off for now (Joel, 17 Dec 2026); set PROMO to true to bring it back
+    const PROMO = false;
+    const law = !PROMO ? '' : `<section class="fxlaw"><p class="fxk">For law firms</p><h3>Is this your firm?</h3><p>See how your website, Google rankings and AI search visibility compare with ${C.tn ? `the ${gb(C.tn)} firms in ${esc(town)}` : 'firms near you'}. A free 48-hour audit from LAW99, the agency built on SolicitorData.</p><a class="fxbtn pri" href="${LAW99}?firm=${encodeURIComponent(C.n)}" rel="noopener" target="_blank">Get a free audit${I.ext}</a></section>`;
 
     // Market position: the analyst's view
     const yn = v => v ? `<span class="fxy">${I.tick}Yes</span>` : `<span class="fxn">${I.dash}No</span>`;
