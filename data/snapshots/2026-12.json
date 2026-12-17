@@ -1,66 +1,66 @@
 {
  "month": "2026-12",
- "asOf": "2026-12-16",
- "firms": 11986,
- "llp": 795,
+ "asOf": "2026-12-17",
+ "firms": 11982,
+ "llp": 796,
  "byRegion": {
   "London": 3627,
-  "South East": 1455,
+  "South East": 1453,
   "East of England": 735,
-  "South West": 703,
-  "West Midlands": 916,
-  "East Midlands": 533,
+  "South West": 704,
+  "West Midlands": 915,
+  "East Midlands": 534,
   "Yorkshire and the Humber": 807,
-  "North West": 1699,
+  "North West": 1697,
   "North East": 246,
-  "Wales": 354,
+  "Wales": 353,
   "Scotland": 638,
   "Northern Ireland": 265
  },
  "status": {
-  "ok": 11288,
-  "od": 376,
-  "so": 322,
+  "ok": 11293,
+  "od": 363,
+  "so": 326,
   "ins": 311
  },
  "websites": 3165,
- "corpOwned": 850,
- "priced": 1338,
+ "corpOwned": 851,
+ "priced": 1337,
  "prices": {
   "conv.p": {
-   "n": 233,
+   "n": 235,
    "lq": 660,
-   "med": 945,
+   "med": 925,
    "uq": 1250
   },
   "conv.s": {
-   "n": 211,
+   "n": 215,
    "lq": 650,
    "med": 900,
    "uq": 1200
   },
   "conv.pl": {
-   "n": 67,
-   "lq": 875,
+   "n": 69,
+   "lq": 850,
    "med": 1175,
-   "uq": 1675
+   "uq": 1650
   },
   "conv.sl": {
-   "n": 50,
-   "lq": 863,
-   "med": 1100,
-   "uq": 1638
+   "n": 53,
+   "lq": 850,
+   "med": 1095,
+   "uq": 1600
   },
   "conv.r": {
-   "n": 167,
+   "n": 168,
    "lq": 500,
    "med": 650,
    "uq": 850
   },
   "prob.g": {
-   "n": 161,
+   "n": 159,
    "lq": 850,
-   "med": 1200,
+   "med": 1095,
    "uq": 1500
   },
   "prob.f": {
@@ -76,19 +76,19 @@
    "uq": 3000
   },
   "wills.s": {
-   "n": 296,
+   "n": 292,
    "lq": 179,
    "med": 250,
    "uq": 349
   },
   "wills.m": {
-   "n": 185,
+   "n": 184,
    "lq": 300,
    "med": 400,
-   "uq": 515
+   "uq": 504
   },
   "lpa.s": {
-   "n": 211,
+   "n": 209,
    "lq": 300,
    "med": 395,
    "uq": 495
@@ -100,7 +100,7 @@
    "uq": 500
   },
   "emptrib": {
-   "n": 186,
+   "n": 185,
    "lq": 2000,
    "med": 5000,
    "uq": 10000
@@ -112,13 +112,13 @@
    "uq": 1000
   },
   "immig": {
-   "n": 411,
+   "n": 409,
    "lq": 500,
    "med": 735,
    "uq": 1000
   },
   "debt": {
-   "n": 216,
+   "n": 217,
    "lq": 150,
    "med": 300,
    "uq": 750
@@ -136,8 +136,8 @@
    "uq": 350
   },
   "hr.s": {
-   "n": 191,
-   "lq": 193,
+   "n": 190,
+   "lq": 191,
    "med": 225,
    "uq": 275
   },
@@ -151,7 +151,7 @@
    "n": 484,
    "lq": 170,
    "med": 220,
-   "uq": 279
+   "uq": 280
   }
  }
 }
