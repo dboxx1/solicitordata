@@ -80,6 +80,24 @@
     const town = C.town || '', townLink = C.townUrl ? `<a href="${esc(C.townUrl)}">${esc(town)}</a>` : esc(town);
 
     // ---- adapt the existing sections
+    // long lists and tables: the first 10 rows, a fade and "Show all N". The rest stay in the page (so search engines
+    // read them); a checkbox and label open them with CSS alone, on static and in-browser pages alike
+    const CLIP_NOUN = {directors:'officers', owners:'owners', history:'events', charges:'charges', contracts:'contracts', licence:'licences', hse:'notices', ea:'actions', cqc:'locations', ofsted:'settings', related:'firms'};
+    let clipN = 0;
+    $$('section[id]').forEach(s => {
+      const lists = [...$$('table.tbl > tbody', s).filter(b => !b.closest('table').classList.contains('stmt')), ...$$('ul.ppl', s)];
+      lists.forEach(l => {
+        if (l.closest('details, .clip')) return;
+        const rows = [...l.children].filter(c => /^(TR|LI)$/.test(c.tagName));
+        if (rows.length <= 12) return;
+        const host = l.tagName === 'TBODY' ? (l.closest('.tblw') || l.closest('table')) : l;
+        const id = 'clip-' + s.id + '-' + (++clipN), box = doc.createElement('div'), cb = doc.createElement('input'), lab = doc.createElement('label');
+        box.className = 'clip'; cb.setAttribute('type', 'checkbox'); cb.setAttribute('id', id); cb.className = 'clipx vh';
+        lab.setAttribute('for', id); lab.className = 'clipb';
+        lab.innerHTML = `<span class="clipm">Show all ${gb(rows.length)}${CLIP_NOUN[s.id] ? ' ' + CLIP_NOUN[s.id] : ''}</span><span class="clipl">Show fewer</span>`;
+        host.parentNode.insertBefore(box, host); box.appendChild(cb); box.appendChild(host); box.appendChild(lab);
+      });
+    });
     const card = el => { if (!el) return ''; el.classList.remove('card'); el.classList.add('fxc'); $$('h2[style]', el).forEach(h => h.removeAttribute('style')); $$('header>span[style]', el).forEach(s => s.removeAttribute('style')); return el.outerHTML; };
     // About: two paragraphs up front, the rest on request
     const ov = sec('overview');
