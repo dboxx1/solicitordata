@@ -13,7 +13,8 @@
     let hid = new Set();
     try { hid = new Set(JSON.parse(localStorage.getItem(key) || '[]').filter(i => i > 0 && i < ths.length)); } catch (e) { /* storage unavailable */ }
     const box = document.createElement('details'); box.className = 'tcol';
-    box.innerHTML = '<summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="16" rx="1.5"/><rect x="16" y="4" width="5" height="16" rx="1.5"/></svg>Columns<em></em></summary><div class="tcm" role="group" aria-label="Columns to show"></div>';
+    // a small three-dot button in the card's corner; the menu says what it's for
+    box.innerHTML = '<summary aria-label="Choose columns" title="Choose columns"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><em></em></summary><div class="tcm" role="group" aria-label="Columns to show"><p class="tch">Show columns</p></div>';
     const em = box.querySelector('em'), menu = box.querySelector('.tcm'), boxes = [];
     const apply = () => {
       st.textContent = [...hid].map(i => `table[data-tc="${id}"] tr>:nth-child(${i + 1}){display:none}`).join('');
