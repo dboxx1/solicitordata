@@ -1075,3 +1075,34 @@ details.glance .glg>div:nth-child(3n){border-right:0}
 
 /* accent buttons: OpenScale mix with near-black text */
 .hero2 .hsearch .btn,.hero2 .hsearch .btn:hover,.chip.rdl,#cxcsv,.rcard .chip,.pgr .pgn[aria-current]{background:linear-gradient(135deg,#E08A4A 0%,#E7C35A 32%,#B9D48A 62%,#9FD6C9 100%)!important;color:#0e0e10!important;text-shadow:none}
+
+/* ---------- public tenders: a list of notices, soonest closing first ---------- */
+.tnd{list-style:none;margin:0;padding:0}
+.tnd > li{padding:16px 0;border-bottom:1px solid var(--line)}
+.tnd > li:last-child{border-bottom:0}
+.tnd > li[hidden]{display:none}
+.tnd-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.tnd-t{font-weight:600;font-size:15.5px;line-height:1.35;color:var(--ink);text-decoration:none}
+.tnd-t:hover{text-decoration:underline}
+.tnd-t::after{content:' \2197';font-weight:400;color:var(--mute)}
+.tnd-v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.tnd-m{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--ink2)}
+.tnd-c.soon{color:var(--acc);font-weight:600}
+.tnd-d{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--mute)}
+.tnd-f{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+/* inside a card: the same side padding as the card's heading and notes */
+.card>.tnd,.card>.tnd-f{padding-left:var(--s);padding-right:var(--s)}
+.card>.tnd-f{padding-top:var(--s);margin-top:0}
+.tnd-f button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink2);cursor:pointer}
+.tnd-f button b{font-weight:600;color:var(--ink);margin-left:4px}
+.tnd-f button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tnd-f button.on b{color:var(--bg)}
+.tnd-empty{margin:8px 0;color:var(--ink2)}
+.tnd-home{padding:40px 0 8px}
+.tnd-hh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px}
+.tnd-hh h2{margin:0}
+.tnd-hh a{font-size:14px;font-weight:600;white-space:nowrap}
+.tnd-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.tnd-g > li:nth-last-child(2):nth-child(odd){border-bottom:0}
+.tnd-g .tnd-d{display:none}
+@media(max-width:760px){.tnd-g{grid-template-columns:minmax(0,1fr)}.tnd-g > li:nth-last-child(2):nth-child(odd){border-bottom:1px solid var(--line)}.tnd-top{flex-direction:column;gap:4px}}
