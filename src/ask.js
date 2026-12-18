@@ -198,7 +198,7 @@
     [/fees|cost|price|how much/i, '<text x="12" y="17" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" font-family="Inter,sans-serif">£</text>'],
     [/ in /i, '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/>']];
   const EG = [...document.querySelectorAll('#asktry [data-q]')];
-  EG.forEach(b => { const k = KIND.find(([re]) => re.test(b.dataset.q)); if (k) b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${k[1]}</svg>`);
+  EG.forEach(b => {
     b.addEventListener('click', e => { e.preventDefault(); q.value = b.dataset.q; grow(); state(); show(true); }); });
   // the placeholder cycles through the examples while the box is empty
   if (EG.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { let n = 0; setInterval(() => { if (q.value || document.activeElement === q) return; n = (n + 1) % EG.length; q.placeholder = 'e.g. ' + EG[n].dataset.q; }, 3500); }
