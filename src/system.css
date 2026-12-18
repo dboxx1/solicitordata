@@ -1,0 +1,70 @@
+/* =====================================================================================================================
+   system.css: the design rules every page follows. It loads last, so where an older rule says something different,
+   this one settles it.
+
+   Spacing   4 · 8 · 12 · 16 · 24 · 32, and one gutter, --s: 16px on phones, 20px on tablets, 24px on desktops
+   Type      12 labels (small capitals) · 14 secondary (notes, sources, sub-lines) · 16 body · 18 card titles ·
+             20–22 panel titles · page titles from the header
+   Weight    titles and headline numbers bold (700), body regular
+   Corners   frames and cards square; controls (buttons, inputs, menus, badges, tags) var(--r), 4px; filter pills round
+   Targets   anything you tap is at least 44px high on a phone
+   ===================================================================================================================== */
+:root{--t-label:12px;--t-sm:14px;--t-md:16px;--t-title:18px;--tap:44px}
+html{overflow-x:clip}
+
+/* ---------- body text: 16px wherever it's something to read ---------- */
+html :is(.hct p,.dscard p,.fxmeta,.fxc>p,.fxc .tips li,.card .tips li,.tnd-ol li,.apil li,.api p,.fxhow p,.fxhow li){font-size:var(--t-md);line-height:1.55}
+.api p{opacity:1}
+
+/* ---------- secondary text: 14px (notes, sources, sub-lines, hints) ---------- */
+html :is(.note,.src,.ic .src,.dp .src,.xnote,.fxsn,.fxcmp,.ovn,.ckn,.fx #overview .ovn,.fxc .ckn,.wheg,.tnd-d,.lgd,.mk-t){font-size:var(--t-sm);line-height:1.5}
+html .whsrc{font-size:13px}
+
+/* ---------- titles: one size for every card's title, bold ---------- */
+html :is(.card>header h2,.ic h2,.dp h2,.dscard h2,.fxc>header h2,.mc h2){font-size:var(--t-title)!important;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+html :is(.ask h2,.whs h2){font-size:22px;font-weight:700}
+@media(max-width:760px){html :is(.card>header h2,.ic h2,.dp h2,.dscard h2,.fxc>header h2,.mc h2){font-size:17px!important}html :is(.ask h2,.whs h2){font-size:20px}}
+
+/* ---------- labels: one style of small capitals ---------- */
+html :is(.tc-m dt,.tc-h,.tnd-gh,.askbl,.tcm .tch,.tc-f dt){font-size:10.5px;letter-spacing:.08em}
+
+/* ---------- corners: controls and badges share one radius ---------- */
+html :is(.tc-badge,.tc-tags span,.tcm,.tcol>summary,.whl :is(select,input),.whgo,.askf,.askgo,.tnd-go,.askbgo,.apil li,.hcard .mk-t){border-radius:var(--r)}
+html .dsh :is(.whl :is(select,input),.whgo,.askf,.askgo,.tcol>summary){border-radius:0}
+
+/* ---------- buttons: one height on desktop, 44px on phones ---------- */
+html :is(.xapply,.xrst,.gbtn,.xpri,.fxcopy){min-height:36px}
+@media(max-width:760px){
+  html :is(.pager button,.xapply,.xrst,.gbtn,.xpri,.fxcopy,.tca,.fchip,.bk,.chip,.tcol>summary,.whgo,.tnd-go){min-height:var(--tap)}
+  html .pager button{min-width:var(--tap)}
+  html :is(.chip,.fchip){display:inline-flex;align-items:center}
+  html .tcol>summary{min-width:var(--tap)}
+  html .tcm label{min-height:var(--tap);box-sizing:border-box}
+  html .fgl{display:inline-block;padding:10px 0}
+}
+
+/* ---------- grids: a card left alone on its row takes the whole row (FILL_JS marks it) ---------- */
+html :is(.dgrid,.insg,.dsgrid,.tnd,.pcols,.minis)>.rfill{grid-column:1/-1!important}
+
+/* ---------- corners: the explorer and top-bar controls match the rest ---------- */
+html :is(.xtile .xi,.xviews,.xact button,.xpri,.xpg button,.gsearch,.gtop .mode,.gcta,.gbtn){border-radius:var(--r)}
+
+/* ---------- tender cards: the facts at 15px ---------- */
+html .tc-m dd{font-size:var(--t-md)}
+
+/* ---------- phones: links in lists and charts get a 44px tap area without changing how they look ---------- */
+@media(max-width:760px){
+  html :is(.ib li>a,.ask .try a,.rk a.nm,.mvt a.nm,.more,.tnd-hh a,.dsh .pgc .regl a,.fxlnk){display:inline-block;padding:11px 0;margin:-11px 0}
+}
+
+/* ---------- stat cards: the line under the number wraps instead of being cut off, at secondary size ---------- */
+html .kpi .ks{white-space:normal;overflow:visible;text-overflow:clip;font-size:13px;line-height:1.4}
+html .kpi .ks b{font-size:13px}
+
+/* ---------- reading sizes everywhere else: prose 16px, rows in lists and timelines 15px, labels in key facts 14px ---------- */
+html :is(.pcard p,.dsp,.fxdl dd,.fxc .tips,.fxc .kv dd,.ahead p){font-size:var(--t-md)}
+html .fxc .kv dt{font-size:var(--t-sm)}
+html :is(.rk li,.tgrid li,.tl li,.gtab,.fxpn){font-size:15px}
+
+/* a note that's a link or a remark, not about the data, has no label */
+html .note.nl::before{content:none!important;display:none!important}
