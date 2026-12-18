@@ -1207,3 +1207,21 @@ html .ins-w>.card>header+p{padding-top:4px}
 html .card>p.note,html .ins-w>.card>p.note{font-size:14px;color:var(--mute)}
 /* notes about where figures come from carry a small label */
 html :is(.card>p.note,.ins-w>p.note,.ic>p.src,.dp>p.src,.fxc .note)::before{content:'About this data';display:block;margin-bottom:6px;font:500 10.5px/1.2 var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+/* ---------- directory: "Find firms near you" (what and where, then nearest first) ---------- */
+.whs{padding:var(--s);background:var(--bg)}
+.whs h2{margin:0 0 14px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.whf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.whl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.whl>span{font-size:14px;font-weight:600;color:var(--ink)}
+.whl :is(select,input){height:50px;width:100%;box-sizing:border-box;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:var(--cr,8px)}
+.whl :is(select,input):focus{outline:2px solid var(--ink);outline-offset:1px}
+.whgo{height:50px;padding:0 28px;border:0;border-radius:var(--cr,8px);background:var(--ink);color:var(--bg);font:inherit;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.whgo:hover{opacity:.9}
+.whgo:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.whmsg{margin:12px 0 0;padding:10px 14px;border:1px solid color-mix(in srgb,var(--warn) 50%,transparent);border-radius:var(--cr,8px);color:var(--ink);font-size:14.5px}
+.whmsg[hidden]{display:none}
+.whsrc{margin:0;padding:12px 2px 0;font-size:12px;line-height:1.5;color:var(--mute)}
+.dmi{display:block;font-weight:700;color:var(--ink);font-size:14px;margin-bottom:2px}
+.dtel{color:inherit;white-space:nowrap}
+@media(max-width:760px){.whf{grid-template-columns:minmax(0,1fr)}.whgo{width:100%}}
+.wheg{margin:8px 0 0;font-size:13.5px;color:var(--mute)}
