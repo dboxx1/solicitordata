@@ -1181,3 +1181,10 @@ html :is(.tbl td a.bn,a.bn,.mvl li a,.rk a.nm,.mvt a,.ib li>a,.tgrid li a,.xt td
 
 /* links: the underline thickens on hover */
 html a:hover,html a:focus-visible{text-decoration-thickness:2px!important;text-decoration-color:currentColor}
+/* tender cards: two across, one on phones; the Open badge as a square-cornered box */
+.tnd{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.tnd{grid-template-columns:minmax(0,1fr)}}
+.tc-badge{border-radius:2px;padding:4px 8px 4px 7px;border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.tc-badge::before{border-radius:1px;box-shadow:none}
+
+.tc-tags span{border-radius:2px}
