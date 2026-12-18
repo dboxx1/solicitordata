@@ -10,7 +10,8 @@
    Targets   anything you tap is at least 44px high on a phone
    ===================================================================================================================== */
 :root{--t-label:12px;--t-sm:14px;--t-md:16px;--t-title:18px;--tap:44px}
-html{overflow-x:clip}
+/* no overflow clip on html or the main column: on iPhone a clipped ancestor makes the sticky section bar jitter while scrolling (body's clip still stops sideways scroll) */
+.dsh .amain{overflow-x:visible;min-width:0}
 
 /* ---------- body text: 16px wherever it's something to read ---------- */
 html :is(.hct p,.dscard p,.fxmeta,.fxc>p,.fxc .tips li,.card .tips li,.tnd-ol li,.apil li,.api p,.fxhow p,.fxhow li){font-size:var(--t-md);line-height:1.55}
@@ -78,5 +79,11 @@ html .note.nl::before{content:none!important;display:none!important}
   .prs button,.xviews button{min-height:44px}
   :is(.tgrid a,.fxtop li>a,.fxrk a,a.tnd-t,.pf>a,.gcta){position:relative}
   th>button{padding-block:14px;margin-block:-14px}
-  :is(.tgrid a,.fxtop li>a,.fxrk a,a.tnd-t,.pf>a,.gcta)::after{content:"";position:absolute;inset:-11px -4px}
+  :is(.tgrid a,.fxtop li>a,.fxrk a,a.tnd-t,.pf>a,.gcta)::after{content:"";position:absolute;inset:-11px 0}
 }
+
+/* screen-reader tables beside charts: kept inside the card so they never widen the page */
+table.vh{white-space:normal;left:0;top:0}
+
+/* section heads with a link on the right: the link drops below the title when there isn't room */
+.tnd-hh{flex-wrap:wrap;row-gap:4px}.tnd-hh h2{min-width:0}

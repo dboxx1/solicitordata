@@ -102,15 +102,36 @@
 // ---------- framed-grid effects: headline decode and the register character field ----------
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, CH = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789#/%*<>';
-  // decode: each letter cycles through random characters, then settles, left to right
+  // decode: each letter cycles through random characters, then settles, left to right. The headline keeps the exact
+  // lines it has at rest: the line breaks are read from the plain text first and held with <br>, each word is held at its
+  // final width, and nothing else may wrap while it plays (balanced wrapping isn't applied to the held words otherwise).
+  const LOW = 'abcdeghknopqrsuvxyz', UP = 'ABCDEFGHJKLNPRSTUVXYZ0123456789#/%*<>'; // no m or w: too wide
+  const rnd = c => { const set = c !== c.toUpperCase() ? LOW : UP; return set[Math.random() * set.length | 0]; };
   const decode = el => {
     const parts = [...el.querySelectorAll('span')].length ? [...el.querySelectorAll('span')] : [el];
     parts.forEach(p => {
       const txt = p.dataset.t || (p.dataset.t = p.textContent), n = txt.length, t0 = performance.now(), dur = 300 + n * 18;
+      // where each line starts, and each word's width, from the text as it sits now
+      p.textContent = txt;
+      const tn = p.firstChild, words = [], re = /\S+/g; let m;
+      while ((m = re.exec(txt))) {
+        const r = document.createRange(); r.setStart(tn, m.index); r.setEnd(tn, m.index + m[0].length);
+        const rs = r.getClientRects(), a = rs[0], z = rs[rs.length - 1] || a;
+        words.push({w: m[0], at: m.index, top: a ? a.top : 0, width: a ? (rs.length > 1 ? r.getBoundingClientRect().width : a.width) : 0});
+      }
+      const h = p.getBoundingClientRect().height;
+      p.style.whiteSpace = 'nowrap'; p.style.minHeight = h + 'px';
+      p.textContent = '';
+      words.forEach((x, i) => {
+        if (i) { if (x.top > words[i - 1].top + 2) p.append(document.createElement('br')); else p.append(txt.slice(words[i - 1].at + words[i - 1].w.length, x.at)); }
+        const b = document.createElement('span');
+        b.style.cssText = `display:inline-block;white-space:pre;overflow-x:clip;width:${x.width}px`;
+        b.setAttribute('aria-hidden', 'true'); b.textContent = x.w; p.append(b); x.b = b;
+      });
       const step = now => {
         const k = Math.min(1, (now - t0) / dur), done = Math.floor(k * n);
-        p.textContent = txt.slice(0, done) + [...txt.slice(done)].map(c => c === ' ' ? ' ' : CH[Math.random() * CH.length | 0]).join('');
-        if (k < 1) requestAnimationFrame(step); else p.textContent = txt;
+        words.forEach(x => { x.b.textContent = [...x.w].map((c, j) => x.at + j < done ? c : rnd(c)).join(''); });
+        if (k < 1) requestAnimationFrame(step); else { p.textContent = txt; p.style.whiteSpace = ''; p.style.minHeight = ''; }
       };
       requestAnimationFrame(step);
     });
