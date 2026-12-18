@@ -162,11 +162,11 @@
     if (!P) { location.href = C.search + '?q=' + encodeURIComponent(raw); return; }
     last = raw;
     const U = understand(raw, P), R = plan(U, P, rows), ch = chips(U), [best, ...rest] = R;
-    const row = x => `<li><a class="askrow" href="${esc(x.href)}"><span class="sxi">${ico(x)}</span><span class="sxt"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span><span class="sxa" aria-hidden="true">→</span></a></li>`;
+    const row = x => `<li><a class="askrow" href="${esc(x.href)}"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></a></li>`;
     out.innerHTML = (ch.length ? `<p class="askread"><span>We read this as</span>${ch.map(([k, v]) => `<b><i>${esc(k)}</i>${esc(v)}</b>`).join('')}</p>` : '')
-      + (best ? `<a class="askbest" href="${esc(best.href)}"><span class="askbl">Best match</span><span class="askbm"><span class="sxi">${ico(best)}</span><span class="sxt"><b>${esc(best.title)}</b><small>${esc(best.sub)}</small></span><span class="askbgo">Open ${ARROW}</span></span></a>`
+      + (best ? `<a class="askbest" href="${esc(best.href)}"><span class="askbl">Best match</span><b>${esc(best.title)}</b><small>${esc(best.sub)}</small></a>`
         : `<p class="askno"><b>Nothing matched those words yet.</b> Try a town, a region or a firm’s name, or search everything.</p>`)
-      + `<ul class="asklist">${rest.map(row).join('')}<li><a class="askrow askall" href="${esc(C.search + '?q=' + encodeURIComponent(raw))}"><span class="sxi">${ico({kind:'search'})}</span><span class="sxt"><b>Search everything for “${esc(raw)}”</b><small>Firms, towns and every page</small></span><span class="sxa" aria-hidden="true">→</span></a></li></ul>`;
+      + `<ul class="asklist">${rest.map(row).join('')}<li><a class="askrow askall" href="${esc(C.search + '?q=' + encodeURIComponent(raw))}"><b>Search everything for “${esc(raw)}”</b><small>Firms, towns and every page</small></a></li></ul>`;
     if (hint) hint.innerHTML = best ? 'Press <kbd>Enter</kbd> to open the best match, or <kbd>↓</kbd> to pick another.' : 'Press <kbd>Enter</kbd> to search everything.';
     if (now && window.matchMedia('(max-width:700px)').matches) out.scrollIntoView({behavior:'smooth', block:'start'});
   };

@@ -131,27 +131,20 @@
 .askread>span{margin-right:4px}
 .askread b{display:inline-flex;align-items:baseline;gap:6px;font-weight:600;color:var(--ink);background:var(--soft);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
 .askread b i{font:500 10px/1 var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.askbest{display:block;padding:16px 18px;border:1px solid var(--ink);border-radius:var(--cr,10px);background:var(--bg);color:var(--ink);text-decoration:none;transition:background .15s}
-.askbest:hover{background:var(--soft)}
-.askbest:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.askbl{display:block;margin-bottom:10px;font:500 10.5px/1 var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--brand,#0B8A5E)}
-.askbm{display:flex;align-items:center;gap:14px}
-.askbm .sxt b{font-size:17px;white-space:normal}
-.askbm .sxt small{white-space:normal;font-size:13px}
-.askbgo{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:calc(var(--cr,10px) * .7);background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:600}
-.askbgo svg{width:16px;height:16px}
-.asklist{list-style:none;margin:10px 0 0;padding:0;border:1px solid var(--line);border-radius:var(--cr,10px)}
-.asklist li+li{border-top:1px solid var(--line)}
-.askrow{display:flex;align-items:center;gap:14px;padding:12px 16px;color:var(--ink);text-decoration:none}
-.askrow:hover,.askrow:focus-visible{background:var(--soft);outline:0}
-.askrow .sxa{transition:transform .15s}
-.askrow:hover .sxa,.askrow:focus-visible .sxa{transform:translateX(3px);color:var(--ink)}
-.askrow .sxi{width:34px;height:34px}
-.askno{margin:0;padding:14px 16px;border:1px dashed var(--line2);border-radius:var(--cr,10px);color:var(--ink2)}
-.askw{margin:0;color:var(--mute)}
-.ask .sxi>span{font:600 16px/1 Inter,sans-serif}
-.ask .askall .sxi{background:var(--soft);color:var(--ink)}
-.askall .sxt b{font-weight:500}
+/* answers as plain text links, a line between each */
+.askbest{display:block;padding:4px 0 16px;color:var(--ink);text-decoration:none}
+.askbl{display:block;margin-bottom:8px;font:500 10.5px/1 var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--brand,#0B8A5E)}
+.askbest b{display:block;font-size:20px;font-weight:700;line-height:1.3}
+.askbest small{display:block;margin-top:4px;font-size:14px;color:var(--mute)}
+.asklist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.asklist li{border-bottom:1px solid var(--line)}
+.askrow{display:block;padding:12px 0;color:var(--ink);text-decoration:none}
+.askrow b{display:block;font-size:16px;font-weight:600;line-height:1.35}
+.askrow small{display:block;margin-top:2px;font-size:13.5px;color:var(--mute)}
+.askall b{font-weight:500}
+:is(.askbest,.askrow) b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+:is(.askbest,.askrow):is(:hover,:focus-visible) b{text-decoration-thickness:2px;text-decoration-color:currentColor}
+:is(.askbest,.askrow):focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media(max-width:700px){.ask h2{font-size:20px}.askf textarea{font-size:16px}.askbm{flex-wrap:wrap}.askbgo{width:100%;justify-content:center}.askhint{display:none}}
 
 /* dashboard hero: a dark band behind the header that runs halfway down the Ask box */
