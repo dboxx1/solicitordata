@@ -1591,9 +1591,10 @@ const T_NOTE = `From the UK government\u2019s two official notice services, read
 const tDue = t => { const n = tDays(t.closes); return n <= 0 ? 'Closes today' : n === 1 ? 'Closes tomorrow' : n <= 60 ? `Closes in ${n} days` : `Closes ${shortD(t.closes.slice(0, 10))}`; };
 const tItem = (t, L) => { const m = t.more || {}, d = t.desc && t.desc.trim().toLowerCase() !== (t.title || '').trim().toLowerCase() ? t.desc : '';
   const tags = [m.sme ? 'Suits small firms' : '', m.vcse ? 'Suits charities' : '', (m.lots || []).length > 1 ? `${m.lots.length} lots` : ''].filter(Boolean);
-  return `<li class="tc" data-r="${esc(t.region || 'Other')}"><div class="tc-h"><span class="tc-due${tDays(t.closes) <= 7 ? ' soon' : ''}">${tDue(t)}</span><span class="tc-src">${T_SRC[t.src]}</span></div>
-<a class="tnd-t" href="${L(tPath(t))}">${esc(t.title || 'Untitled notice')}</a><p class="tc-b">${esc(t.buyer || 'Public buyer')}</p>${d ? `<p class="tnd-d">${esc(d.length > 260 ? d.slice(0, 257).replace(/\s+\S*$/, '') + '\u2026' : d)}</p>` : ''}${tags.length ? `<p class="tc-tags">${tags.map(x => `<span>${x}</span>`).join('')}</p>` : ''}
-<dl class="tc-f"><div><dt>Value</dt><dd>${t.value ? money(t.value) : '<span class="mute">Not given</span>'}</dd></div><div><dt>Closes</dt><dd>${esc(shortD(t.closes.slice(0, 10)))}</dd></div><div><dt>Region</dt><dd>${esc(t.region || 'UK-wide')}</dd></div></dl></li>`; };
+  const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  return `<li class="tc" data-r="${esc(t.region || 'Other')}"><div class="tc-h"><span class="tc-badge">Open</span><span class="tc-due${tDays(t.closes) <= 7 ? ' soon' : ''}">${tDue(t)}</span></div>
+<a class="tnd-t" href="${L(tPath(t))}">${esc(t.title || 'Untitled notice')}</a>
+<dl class="tc-m">${row('Buyer', esc(t.buyer || 'Public buyer'))}${row('Value', t.value ? `<b>${money(t.value)}</b>` : '<span class="mute">Not given</span>')}${row('Closes', esc(tWhen(t.closes)))}${row('Region', esc(t.region || 'UK-wide'))}${row('Listed on', `${T_SRC[t.src]} <span class="mute">\u00B7 ${esc(shortD(t.pub))}</span>`)}</dl>${tags.length ? `<p class="tc-tags">${tags.map(x => `<span>${x}</span>`).join('')}</p>` : ''}${d ? `<p class="tnd-d">${esc(d.length > 220 ? d.slice(0, 217).replace(/\s+\S*$/, '') + '\u2026' : d)}</p>` : ''}</li>`; };
 function tendersPage() {
   const depth = 1, L = linker(depth), p = 'tenders/';
   const week = T_OPEN.filter(t => tDays(t.closes) <= 7).length, fresh = T_OPEN.filter(t => t.pub >= new Date(NOW.getTime() - 7 * 864e5).toISOString().slice(0, 10)).length;
