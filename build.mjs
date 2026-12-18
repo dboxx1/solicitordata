@@ -85,8 +85,13 @@ const tRegion = (pc, txt) => { const a = (String(pc || '').toUpperCase().match(/
 const tCaps = x => /[a-z]/.test(x || '') ? x || '' : tc(x); // notices in capitals: written normally
 // text written all in capitals: in sentences
 const tSent = x => /[a-z]/.test(x || '') ? x || '' : String(x || '').toLowerCase().replace(/(^|[.!?]\s+|\n)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+// buyers' names compared without punctuation, 'the' or 'limited'
+const bKey = s => String(s || '').toUpperCase().replace(/&/g, ' AND ').replace(/\b(THE|LIMITED|LTD)\b/g, ' ').replace(/[^A-Z0-9]+/g, '');
 // tenders still open and those closed in the last month (their pages stay up, marked closed and kept out of search)
-const T_ALL = TEND ? (TEND.open || []).map(r => ({id:r[0], src:r[1], pub:r[2], closes:r[3], title:tCaps(r[4]), buyer:tCaps(r[5]), value:r[6], region:tRegion(r[7], r[8]), url:r[9], desc:tSent(r[10]), more:r[11] || {}})) : [];
+const T_ROWS = TEND ? (TEND.open || []).map(r => ({id:r[0], src:r[1], pub:r[2], closes:r[3], title:tCaps(r[4]), buyer:tCaps(r[5]), value:r[6], region:tRegion(r[7], r[8]), url:r[9], desc:tSent(r[10]), more:r[11] || {}})) : [];
+// the same tender published twice (a second notice with the same title, buyer and closing date): the newer one only
+const tKey = t => bKey(t.title) + '|' + bKey(t.buyer) + '|' + t.closes.slice(0, 10);
+const T_ALL = (() => { const m = new Map(); for (const t of T_ROWS) { const o = m.get(tKey(t)); if (!o || t.pub > o.pub) m.set(tKey(t), t); } return T_ROWS.filter(t => m.get(tKey(t)) === t); })();
 const T_OPEN = T_ALL.filter(t => t.closes.slice(0, 10) >= ISO), T_CLOSED = T_ALL.filter(t => t.closes.slice(0, 10) < ISO);
 const T_AWD = TEND ? (TEND.awarded || []).map(r => ({id:r[0], src:r[1], date:r[2], title:tCaps(r[3]), buyer:tCaps(r[4]), value:r[5], winner:tCaps(r[6]), n:r[7], others:r[8], url:r[9], more:r[10] || {}})) : [];
 const T_ON = !!TEND && (T_OPEN.length + T_AWD.length > 0);
@@ -94,8 +99,6 @@ const T_ON = !!TEND && (T_OPEN.length + T_AWD.length > 0);
 const tSlug = (title, id) => { const a = slugify(title || 'tender'), b = a.length > 70 ? a.slice(0, 70).replace(/-[^-]*$/, '') : a; return (b || 'tender') + '-' + hash(String(id)).toString(36); };
 const tPath = t => `tenders/${tSlug(t.title, t.id)}/`, aPath = a => `tenders/awarded/${tSlug(a.title, a.id)}/`;
 const T_FILES = T_ON ? T_ALL.length + T_AWD.length : 0;
-// buyers' names compared without punctuation, 'the' or 'limited'
-const bKey = s => String(s || '').toUpperCase().replace(/&/g, ' AND ').replace(/\b(THE|LIMITED|LTD)\b/g, ' ').replace(/[^A-Z0-9]+/g, '');
 const regPath = r => `regions/${slugify(r)}/`;
 const kindOf = k => ({individual:'Person', 'corporate-entity':'Company', 'legal-person':'Legal person', 'super-secure':'Details protected'}[k] || null);
 const ctl = s => { const p = s.match(/(\d+)-to-(\d+)-percent/), r = p ? `${p[1]}\u2013${p[2]}%` : '';
@@ -183,7 +186,7 @@ const stLabel = f => f.stKey === 'ins' ? f.st : STL[f.stKey][1];
 const mono = f => f.nm.replace(/^The /i, '').split(/[\s&]+/).filter(w => /^[A-Za-z0-9]/.test(w) && !/^(Ltd|Limited|LLP|PLC|Solicitors?|And|Co|Law|Legal|Lawyers)$/i.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || f.nm[0].toUpperCase();
 
 // ---------- money, areas, socials, timeline ----------
-const money = v => { if (v == null) return ''; const a = Math.abs(v), s = v < 0 ? '\u2212' : ''; return s + '\u00A3' + (a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'm' : a >= 1e3 ? Math.round(a / 1e3) + 'k' : gb(a)); };
+const money = v => { if (v == null) return ''; const a = Math.abs(v), s = v < 0 ? '\u2212' : ''; return s + '\u00A3' + (a >= 1e9 ? (a / 1e9).toFixed(a >= 1e10 ? 0 : 1).replace(/\.0$/, '') + 'bn' : a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'm' : a >= 1e3 ? Math.round(a / 1e3) + 'k' : gb(a)); };
 const shortD = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
 const AREA = {conveyancing:'Conveyancing', family:'Family and divorce', wills:'Wills and probate', trusts:'Trusts and private client', injury:'Personal injury', clinneg:'Clinical negligence', employment:'Employment', immigration:'Immigration', crime:'Criminal defence', commprop:'Commercial property', corporate:'Corporate and commercial', disputes:'Disputes and litigation', housing:'Housing', ip:'Intellectual property', insolvency:'Insolvency', cop:'Court of Protection', tax:'Tax', education:'Education', agri:'Agriculture and rural', regulatory:'Regulatory', mental:'Mental health', care:'Community care', sport:'Sports law', media:'Media and defamation', construction:'Construction'};
 const SOCN = {li:['LinkedIn', 'in'], fb:['Facebook', 'facebook'], x:['X', 'x'], ig:['Instagram', 'instagram'], yt:['YouTube', 'youtube'], tt:['TikTok', 'tiktok']};
@@ -1584,8 +1587,13 @@ const T_SRC = {cf:'Contracts Finder', ft:'Find a Tender'};
 const tDays = d => Math.ceil((Date.parse(d.length > 10 ? d + ':00Z' : d + 'T23:59:00Z') - NOW.getTime()) / 864e5);
 const tCloses = t => { const n = tDays(t.closes); return `Closes ${shortD(t.closes.slice(0, 10))}${n <= 0 ? ' (today)' : n === 1 ? ' (tomorrow)' : n <= 14 ? ` (${n} days)` : ''}`; };
 const T_NOTE = `From the UK government\u2019s two official notice services, read every morning: Contracts Finder (contracts in England worth more than about \u00A312,000) and Find a Tender (higher-value contracts across the UK). Picked by the industry codes (CPV) on each notice. Lower-value contracts in Scotland, Wales and Northern Ireland are on Public Contracts Scotland, Sell2Wales and eTendersNI. Contains public sector information licensed under the Open Government Licence v3.0.`;
-const tItem = (t, L) => `<li data-r="${esc(t.region || 'Other')}"><div class="tnd-top"><a class="tnd-t" href="${L(tPath(t))}">${esc(t.title || 'Untitled notice')}</a>${t.value ? `<span class="tnd-v">${money(t.value)}</span>` : ''}</div>
-<p class="tnd-m">${[esc(t.buyer), t.region ? esc(t.region) : '', `<span class="tnd-c${tDays(t.closes) <= 7 ? ' soon' : ''}">${tCloses(t)}</span>`, `<span class="mute">${T_SRC[t.src]}</span>`].filter(Boolean).join(' \u00B7 ')}</p>${t.desc && t.desc.trim().toLowerCase() !== (t.title || '').trim().toLowerCase() ? `<p class="tnd-d">${esc(t.desc.length > 300 ? t.desc.slice(0, 297).replace(/\s+\S*$/, '') + '\u2026' : t.desc)}</p>` : ''}</li>`;
+// a tender as a card: when it closes, what it is, who's buying, then the same three facts in the same place on every card
+const tDue = t => { const n = tDays(t.closes); return n <= 0 ? 'Closes today' : n === 1 ? 'Closes tomorrow' : n <= 60 ? `Closes in ${n} days` : `Closes ${shortD(t.closes.slice(0, 10))}`; };
+const tItem = (t, L) => { const m = t.more || {}, d = t.desc && t.desc.trim().toLowerCase() !== (t.title || '').trim().toLowerCase() ? t.desc : '';
+  const tags = [m.sme ? 'Suits small firms' : '', m.vcse ? 'Suits charities' : '', (m.lots || []).length > 1 ? `${m.lots.length} lots` : ''].filter(Boolean);
+  return `<li class="tc" data-r="${esc(t.region || 'Other')}"><div class="tc-h"><span class="tc-due${tDays(t.closes) <= 7 ? ' soon' : ''}">${tDue(t)}</span><span class="tc-src">${T_SRC[t.src]}</span></div>
+<a class="tnd-t" href="${L(tPath(t))}">${esc(t.title || 'Untitled notice')}</a><p class="tc-b">${esc(t.buyer || 'Public buyer')}</p>${d ? `<p class="tnd-d">${esc(d.length > 260 ? d.slice(0, 257).replace(/\s+\S*$/, '') + '\u2026' : d)}</p>` : ''}${tags.length ? `<p class="tc-tags">${tags.map(x => `<span>${x}</span>`).join('')}</p>` : ''}
+<dl class="tc-f"><div><dt>Value</dt><dd>${t.value ? money(t.value) : '<span class="mute">Not given</span>'}</dd></div><div><dt>Closes</dt><dd>${esc(shortD(t.closes.slice(0, 10)))}</dd></div><div><dt>Region</dt><dd>${esc(t.region || 'UK-wide')}</dd></div></dl></li>`; };
 function tendersPage() {
   const depth = 1, L = linker(depth), p = 'tenders/';
   const week = T_OPEN.filter(t => tDays(t.closes) <= 7).length, fresh = T_OPEN.filter(t => t.pub >= new Date(NOW.getTime() - 7 * 864e5).toISOString().slice(0, 10)).length;
@@ -1595,7 +1603,8 @@ function tendersPage() {
   const chips = `<div class="tnd-f" role="group" aria-label="Filter by region"><button type="button" class="on" data-f="">All <b>${gb(T_OPEN.length)}</b></button>${regs.map(([r, n]) => `<button type="button" data-f="${esc(r)}">${esc(r)} <b>${gb(n)}</b></button>`).join('')}${other ? `<button type="button" data-f="Other">UK-wide or not given <b>${gb(other)}</b></button>` : ''}</div>`;
   const hero = phero({dash:1, kicker:'Tenders', h1:'Open UK legal services tenders', lede:`Public sector contracts for law firms that are open to bids now, soonest closing first, with a link to apply on the government\u2019s own site. Updated every morning.`,
     stats:[[gb(T_OPEN.length), 'Open now'], [gb(week), 'Closing in 7 days'], [gb(fresh), 'Published in the last 7 days'], ...(val ? [[money(val), 'Combined value, where given']] : [])]});
-  const list = T_OPEN.length ? `${chips}<ol class="tnd" id="tnd">${T_OPEN.map(t => tItem(t, L)).join('')}</ol><p class="tnd-none mute" id="tndn" hidden>No open tenders in this region right now.</p>`
+  const grp = [['Closing in the next 7 days', t => tDays(t.closes) <= 7], ['Closing in 8 to 30 days', t => tDays(t.closes) > 7 && tDays(t.closes) <= 30], ['Closing later', t => tDays(t.closes) > 30]].map(([h, fn]) => [h, T_OPEN.filter(fn)]).filter(g => g[1].length);
+  const list = T_OPEN.length ? `${chips}${grp.map(([h, ts]) => `<h3 class="tnd-gh">${h} <b>${gb(ts.length)}</b></h3><ol class="tnd">${ts.map(t => tItem(t, L)).join('')}</ol>`).join('')}<p class="tnd-none mute" id="tndn" hidden>No open tenders in this region right now.</p>`
     : `<p class="tnd-empty">No legal services tenders are open right now. New ones are added every morning; meanwhile, see <a href="${L('tenders/awarded/')}">who won what in the last 90 days</a>.</p>`;
   const body = `<main class="hp bpg">${hero}
 <div class="wrap ins-w">
@@ -1605,7 +1614,7 @@ function tendersPage() {
   const side = ['Filters', sideList(L, p, 'Tenders', [['#open', 'Open to bids'], ['tenders/awarded/', 'Recently awarded']])];
   const ld = T_OPEN.length ? [{'@context':'https://schema.org', '@type':'ItemList', name:`Open UK legal services tenders`, numberOfItems:T_OPEN.length, itemListElement:T_OPEN.slice(0, 50).map((t, i) => ({'@type':'ListItem', position:i + 1, name:t.title, url:SITE + '/' + tPath(t)}))}] : [];
   return page({dash:true, side, p, depth, title:`Open UK legal services tenders and public contracts`, desc:`${plural(T_OPEN.length, 'open legal services tender')} from UK councils, the NHS and other public buyers, with closing dates, values and links to apply. Updated every morning.`, active:'tenders', body, ld, crumbs:[['Open tenders']],
-    scripts:`<script>(()=>{const f=document.querySelector('.tnd-f'),l=document.getElementById('tnd'),n=document.getElementById('tndn');if(!f||!l)return;const set=r=>{let c=0;for(const li of l.children){const on=!r||li.dataset.r===r;li.hidden=!on;if(on)c++;}for(const b of f.querySelectorAll('button'))b.classList.toggle('on',b.dataset.f===r);n.hidden=c>0;};f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.f);const u=new URL(location);b.dataset.f?u.searchParams.set('r',b.dataset.f):u.searchParams.delete('r');history.replaceState(null,'',u);});const r=new URLSearchParams(location.search).get('r');if(r&&f.querySelector('[data-f="'+CSS.escape(r)+'"]'))set(r);})();</script>`});
+    scripts:`<script>(()=>{const f=document.querySelector('.tnd-f'),ls=[...document.querySelectorAll('#open ol.tnd')],n=document.getElementById('tndn');if(!f||!ls.length)return;const set=r=>{let c=0;for(const l of ls){let k=0;for(const li of l.children){const on=!r||li.dataset.r===r;li.hidden=!on;if(on){c++;k++}}l.hidden=!k;const h=l.previousElementSibling;if(h&&h.matches('.tnd-gh')){h.hidden=!k;h.querySelector('b').textContent=k}}for(const b of f.querySelectorAll('button'))b.classList.toggle('on',b.dataset.f===r);n.hidden=c>0;};f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.f);const u=new URL(location);b.dataset.f?u.searchParams.set('r',b.dataset.f):u.searchParams.delete('r');history.replaceState(null,'',u);});const r=new URLSearchParams(location.search).get('r');if(r&&f.querySelector('[data-f="'+CSS.escape(r)+'"]'))set(r);})();</script>`});
 }
 function awardedPage() {
   const depth = 2, L = linker(depth), p = 'tenders/awarded/';
