@@ -11,6 +11,10 @@ on:
         description: Print what it would get from the last few days, save nothing
         type: boolean
         default: false
+      full:
+        description: Read the whole window again (60 days of tenders, 90 of awards), to fill in details on every page
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -22,14 +26,14 @@ concurrency:
 jobs:
   tenders:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with: {ref: main}
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - name: Read the notices
-        run: node tools/tenders-pull.mjs ${{ inputs.dry && '--dry --days 2' || '' }}
+        run: node tools/tenders-pull.mjs ${{ inputs.dry && '--dry --days 2' || '' }} ${{ inputs.full && '--full' || '' }}
       - name: Commit
         if: ${{ !inputs.dry }}
         run: |

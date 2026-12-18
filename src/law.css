@@ -1084,7 +1084,7 @@ details.glance .glg>div:nth-child(3n){border-right:0}
 .tnd-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
 .tnd-t{font-weight:600;font-size:15.5px;line-height:1.35;color:var(--ink);text-decoration:none}
 .tnd-t:hover{text-decoration:underline}
-.tnd-t::after{content:' \2197';font-weight:400;color:var(--mute)}
+.tnd-t[target]::after{content:' \2197';font-weight:400;color:var(--mute)}
 .tnd-v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
 .tnd-m{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--ink2)}
 .tnd-c.soon{color:var(--acc);font-weight:600}
@@ -1106,3 +1106,15 @@ details.glance .glg>div:nth-child(3n){border-right:0}
 .tnd-g > li:nth-last-child(2):nth-child(odd){border-bottom:0}
 .tnd-g .tnd-d{display:none}
 @media(max-width:760px){.tnd-g{grid-template-columns:minmax(0,1fr)}.tnd-g > li:nth-last-child(2):nth-child(odd){border-bottom:1px solid var(--line)}.tnd-top{flex-direction:column;gap:4px}}
+/* a tender's own page */
+.tnd-body{padding:2px var(--s) 4px;font-size:15px;line-height:1.65;color:var(--ink2);overflow-wrap:anywhere}
+.tnd-body p{margin:12px 0}
+.card>.tnd-h3{font-size:14px;font-weight:600;margin:18px var(--s) 4px;color:var(--ink)}
+.card>.tnd-ol{margin:0 0 14px;padding:0 var(--s) 0 calc(var(--s) + 18px);font-size:14.5px;line-height:1.55}
+.tnd-ol li{margin:7px 0}
+.ins-w>.card>p>.tnd-go{display:inline-flex;align-items:center;gap:6px;margin:6px 0 10px;padding:11px 16px;border-radius:var(--r);background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;text-decoration:none}
+.tnd-go:hover{opacity:.88}
+.tnd-how{font-size:14px}
+.dhd h1 .tnd-long{font-size:.68em;line-height:1.2;display:block}
+.card>.tblw+.note{margin-top:12px}
+.tnd-shut{margin:0 0 var(--sep);padding:12px 16px;border:1px solid var(--line);border-radius:var(--r);font-size:14px;color:var(--ink2)}

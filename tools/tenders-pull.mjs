@@ -4,17 +4,20 @@
 // Open Government Licence v3.0.
 //
 // SolicitorData's version (the OptixData sites share another): legal services, CPV 791. Every morning this reads the notices published since the last run (the first run reads 60 days of tenders
-// and 90 of awards), keeps those carrying one of a site's codes, then drops tenders that have closed and awards more
-// than 90 days old.
+// and 90 of awards), keeps those carrying one of a site's codes, then drops tenders closed more than 30 days ago (their
+// pages stay up for a month, marked closed) and awards more than 90 days old.
 //
 // Writes data/tenders.json:
-//   {open: [[ocid, src, published, closes, title, buyer, value, buyer postcode, buyer region, url, description], ...],
-//    awarded: [[award id, src, date, title, buyer, value, winner, our firm's number or '', other winners, url], ...],
+//   {open: [[ocid, src, published, closes, title, buyer, value, buyer postcode, buyer region, url, description, more], ...],
+//    awarded: [[award id, src, date, title, buyer, value, winner, our firm's number or '', other winners, url, more], ...],
+// where `more` holds what each tender's own page shows: the full description, codes, procedure, contract dates, lots,
+// suitability for small firms and charities, documents, the buyer's town and website and, for awards, every supplier.
 //    '~': {at}}
 // and state/tenders.json: the last day read for each source and stage.
 //
 //   node tools/tenders-pull.mjs              carry on from the last run (or start)
 //   node tools/tenders-pull.mjs --dry        read, print what each site would get, save nothing
+//   node tools/tenders-pull.mjs --full       read the whole window again (60 days of tenders, 90 of awards)
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,14 +29,14 @@ const writeMap = (file, map) => fs.writeFileSync(file, '{\n' + Object.keys(map).
 const sites = async () => [{id:'law', data:path.join(ROOT, 'data'), cfg:{cpv:['791']}}];
 
 const args = process.argv.slice(2);
-const DRY = args.includes('--dry');
+const DRY = args.includes('--dry'), FULL = args.includes('--full');
 const UA = 'SolicitorDataBot/1.0 (+https://solicitordata.com; public tenders for the UK law firm directory)';
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const STATE_FILE = path.join(ROOT, 'state', 'tenders.json');
 const TODAY = new Date().toISOString().slice(0, 10), NOW = new Date().toISOString();
 const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
-const KEEP_AWARDS = 90, FIRST_TENDERS = 60;
+const KEEP_AWARDS = 90, FIRST_TENDERS = 60, KEEP_CLOSED = 30;
 const URL_OF = {
   cf: (stage, from, to) => `https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Search?stages=${stage}&limit=100&publishedFrom=${from}T00:00:00&publishedTo=${to}T00:00:00`,
   // Find a Tender's stage filter only finds a few older-style notices, so it's read whole and sorted by each release's tag
@@ -108,9 +111,46 @@ const buyerOf = rel => {
   const parties = rel.parties || [];
   const p = (rel.buyer && parties.find(x => x.id === rel.buyer.id)) || parties.find(x => (x.roles || []).includes('buyer')) || rel.buyer || {};
   const a = p.address || {};
-  return {name: String((rel.buyer && rel.buyer.name) || p.name || '').replace(/\s+/g, ' ').trim().slice(0, 120), pc: String(a.postalCode || '').toUpperCase().trim().slice(0, 9), region: String(a.region || '').trim().slice(0, 40)};
+  const nm = v => Array.isArray(v) ? v.join(' ') : String(v || '');
+  return {name: nm((rel.buyer && rel.buyer.name) || p.name).replace(/\s+/g, ' ').trim().slice(0, 120), pc: String(a.postalCode || '').toUpperCase().trim().slice(0, 9), region: String(a.region || '').trim().slice(0, 40),
+    town: clean(a.locality, 60), web: url((p.details && p.details.url) || (p.contactPoint && p.contactPoint.url) || '')};
 };
 const clean = (s, n) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+// longer text for a tender's own page: paragraphs kept, tags and entities undone, email addresses left on the notice
+const ENT = {amp:'&', lt:'<', gt:'>', quot:'"', apos:"'", nbsp:' ', pound:'\u00A3', rsquo:'\u2019', lsquo:'\u2018', ldquo:'\u201C', rdquo:'\u201D', ndash:'\u2013', mdash:'\u2014', hellip:'\u2026'};
+const text = (s, n) => String(s || '').replace(/<br\s*\/?>|<\/(p|li|div|h\d)>/gi, '\n').replace(/<[^>]+>/g, ' ')
+  .replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(parseInt(e.slice(1).replace(/^x/i, ''), /^#x/i.test(e) ? 16 : 10) || 32) : ENT[e.toLowerCase()] ?? m)
+  .replace(/[\w.+'-]+@[\w-]+(\.[\w-]+)+/g, '(email on the notice)').replace(/\r/g, '').replace(/[ \t\f\v\u00A0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+  .slice(0, n).replace(/(.{40,}?)\s+\S*$/s, (m, a) => m.length >= n - 1 ? a + '\u2026' : m);
+const day16 = d => String(d || '').slice(0, 16);
+const url = u => /^https?:\/\/[^\s]+$/i.test(String(u || '').trim()) ? String(u).trim().slice(0, 300) : '';
+const drop = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length)));
+// the codes a notice carries, with their names, main ones first
+function codesOf(rel) {
+  const m = new Map(), t = rel.tender || {}, add = c => { if (c && c.id && (!c.scheme || /cpv/i.test(c.scheme))) { const k = String(c.id).replace(/\D/g, '').slice(0, 8); if (k && !m.has(k)) m.set(k, clean(c.description, 90)); } };
+  add(t.classification); for (const it of t.items || []) add(it.classification);
+  for (const it of t.items || []) (it.additionalClassifications || []).forEach(add); (t.additionalClassifications || []).forEach(add);
+  return [...m].slice(0, 10);
+}
+// what a tender's own page shows beyond the list
+function moreOf(rel, n) {
+  const t = rel.tender || {}, lots = t.lots || [], b = buyerOf(rel);
+  const per = t.contractPeriod || (lots.find(l => l.contractPeriod) || {}).contractPeriod || {};
+  const suit = [t.suitability, ...lots.map(l => l.suitability)].filter(Boolean);
+  const vals = [t.minValue, t.value, t.maxValue, ...lots.map(l => l.value)].map(amount).filter(Boolean);
+  return drop({
+    d: text(t.description, n), cpv: codesOf(rel),
+    m: clean(t.procurementMethodDetails || ({open:'Open procedure', selective:'Restricted procedure', limited:'Limited tendering', direct:'Direct award'})[t.procurementMethod] || '', 90),
+    sme: suit.some(x => x.sme) ? 1 : '', vcse: suit.some(x => x.vcse) ? 1 : '',
+    st: String(per.startDate || '').slice(0, 10), en: String(per.endDate || '').slice(0, 10), dd: per.durationInDays || '',
+    lo: vals.length > 1 ? Math.min(...vals) : '', hi: vals.length > 1 ? Math.max(...vals) : '',
+    lots: lots.length > 1 ? lots.slice(0, 15).map(l => [clean(l.title || l.description, 160), amount(l.value)]) : [],
+    q: day16(t.enquiryPeriod && t.enquiryPeriod.endDate),
+    how: text(t.submissionMethodDetails, 400),
+    docs: (t.documents || []).map(d => [clean(d.title || d.description || d.documentType, 120), url(d.url)]).filter(d => d[1]).slice(0, 8),
+    town: b.town, web: b.web, oc: rel.ocid,
+  });
+}
 const amount = v => v && typeof v.amount === 'number' && v.amount > 1 ? Math.round(v.amount) : null;
 
 // ---------- the lists ----------
@@ -125,10 +165,10 @@ function takeTender(rel, src) {
   const t = rel.tender || {};
   if (/cancelled|unsuccessful|complete|withdrawn/i.test(t.status || '')) { for (const s of all) OUT[s.id].open.delete(rel.ocid); return; }
   const closes = String((t.tenderPeriod && t.tenderPeriod.endDate) || '');
-  if (!closes || closes < NOW) return;
+  if (!closes || closes < addDays(TODAY, -KEEP_CLOSED)) return;
   const hit = sitesFor(cpvOf(rel)); if (!hit.length) return;
   const b = buyerOf(rel);
-  const row = [rel.ocid, src, String(rel.date || t.datePublished || '').slice(0, 10), closes.slice(0, 16), clean(t.title, 200), b.name, amount(t.value) ?? amount(t.maxValue) ?? amount(t.minValue), b.pc, b.region, NOTICE[src](rel), clean(t.description, 320)];
+  const row = [rel.ocid, src, String(rel.date || t.datePublished || '').slice(0, 10), closes.slice(0, 16), clean(t.title, 200), b.name, amount(t.value) ?? amount(t.maxValue) ?? amount(t.minValue), b.pc, b.region, NOTICE[src](rel), clean(t.description, 320), moreOf(rel, 6000)];
   for (const s of hit) OUT[s.id].open.set(rel.ocid, row);
 }
 function takeAward(rel, src) {
@@ -143,6 +183,11 @@ function takeAward(rel, src) {
     const date = String(a.date || (con[0] && (con[0].dateSigned || con[0].date)) || rel.date || '').slice(0, 10);
     if (!date || date < addDays(TODAY, -KEEP_AWARDS)) continue;
     const title = clean(a.title || t.title, 200).replace(/\s*[-:|,]?\s*(driver|employee|staff|user)( name)?\s*:.*$/i, '');
+    const more = moreOf(rel, 2500); delete more.docs; delete more.q; delete more.how; delete more.sme; delete more.vcse;
+    if (a.description) more.d = text(a.description, 2500) || more.d;
+    const ac = con.find(c => c.period) || {};
+    if (ac.period) { more.st = String(ac.period.startDate || more.st || '').slice(0, 10); more.en = String(ac.period.endDate || more.en || '').slice(0, 10); }
+    if (b.pc) more.pc = b.pc; if (b.region) more.rg = b.region;
     for (const s of hit) {
       // the winner we can name on the page: one of our firms if any of the suppliers is, else the first
       let ours = '', name = '';
@@ -153,7 +198,12 @@ function takeAward(rel, src) {
         if (n && FIRMS[s.id].no.has(n)) { ours = n; name = p.name || ''; break; }
       }
       if (!name) name = sups[0].name || '';
-      OUT[s.id].awarded.set(a.id, [a.id, src, date, title, b.name, value, clean(name, 120), ours, sups.length - 1, NOTICE[src](rel)]);
+      // every supplier on the award, with our firm's number where it's one of ours
+      const sup = sups.slice(0, 30).map(p => { const ids = [p.identifier, ...(p.additionalIdentifiers || [])].filter(Boolean);
+        let n = ids.map(x => /COH/i.test(x.scheme || '') || (!x.scheme && /^(\d{8}|[A-Z]{2}\d{6})$/.test(String(x.id || '').trim())) ? normNo(x.id) : '').find(Boolean) || '';
+        if (!n || !FIRMS[s.id].no.has(n)) n = FIRMS[s.id].np.get(normName((p.identifier && p.identifier.legalName) || p.name) + '|' + normPc(p.address && p.address.postalCode)) || '';
+        return [clean(p.name, 120), n && FIRMS[s.id].no.has(n) ? n : ''] });
+      OUT[s.id].awarded.set(a.id, [a.id, src, date, title, b.name, value, clean(name, 120), ours, sups.length - 1, NOTICE[src](rel), {...more, ...(sups.length > 1 ? {sup} : {})}]);
     }
   }
 }
@@ -198,7 +248,7 @@ for (const [src, stage, day] of retry) { const fn = PASSES.find(p => p[0] === sr
 for (const [src, stage, fn, first] of PASSES) {
   const key = `${src}-${stage}`;
   // from the day after the last full day read (re-reading the last two days, which may have filled in since)
-  let day = state[key] ? addDays(state[key], -1) : addDays(TODAY, -first);
+  let day = state[key] && !FULL ? addDays(state[key], -1) : addDays(TODAY, -first);
   if (DRY) day = addDays(TODAY, -(+(args[args.indexOf('--days') + 1]) || 3));
   let n = 0, d0 = day;
   for (; day <= TODAY; day = addDays(day, 1)) n += await readDay(src, stage, day, fn);
@@ -211,9 +261,11 @@ log(`${tSeen} tender notices and ${aSeen} awards read${skipped.length ? `, ${ski
 const cutoff = addDays(TODAY, -KEEP_AWARDS);
 for (const s of all) {
   const o = OUT[s.id];
-  const open = [...o.open.values()].filter(r => r[3] >= NOW.slice(0, 16)).sort((a, z) => a[3].localeCompare(z[3]));
+  // still open, soonest closing first; then those closed in the last month (their pages say so), latest closed first
+  const kept = [...o.open.values()].filter(r => r[3] >= addDays(TODAY, -KEEP_CLOSED));
+  const open = [...kept.filter(r => r[3] >= NOW.slice(0, 16)).sort((a, z) => a[3].localeCompare(z[3])), ...kept.filter(r => r[3] < NOW.slice(0, 16)).sort((a, z) => z[3].localeCompare(a[3]))];
   const awarded = [...o.awarded.values()].filter(r => r[2] >= cutoff).sort((a, z) => z[2].localeCompare(a[2]) || (z[5] || 0) - (a[5] || 0)).slice(0, 1500);
-  log(`${s.id}: ${open.length} open tenders, ${awarded.length} awards in the last ${KEEP_AWARDS} days (${awarded.filter(r => r[7]).length} won by firms in the directory)`);
+  log(`${s.id}: ${open.filter(r => r[3] >= NOW.slice(0, 16)).length} open tenders (and ${open.filter(r => r[3] < NOW.slice(0, 16)).length} closed this month), ${awarded.length} awards in the last ${KEEP_AWARDS} days (${awarded.filter(r => r[7]).length} won by firms in the directory)`);
   if (DRY) {
     for (const r of open.slice(0, 3)) log('   open', r[3], r[1], r[6], r[5].slice(0, 40), r[7], r[8], '|', r[4].slice(0, 70), r[9]);
     for (const r of awarded.slice(0, 2)) log('   award', r[2], r[6], r[7], '|', r[3].slice(0, 60), r[9]);

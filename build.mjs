@@ -83,9 +83,19 @@ const tRegion = (pc, txt) => { const a = (String(pc || '').toUpperCase().match(/
   const t = String(txt || '').trim(); const nuts = t.toUpperCase().match(/^UK[C-N]/); if (nuts) return NUTS1[nuts[0]];
   return REGIONS.find(r => r.toLowerCase() === t.toLowerCase()) || null; };
 const tCaps = x => /[a-z]/.test(x || '') ? x || '' : tc(x); // notices in capitals: written normally
-const T_OPEN = TEND ? (TEND.open || []).map(r => ({id:r[0], src:r[1], pub:r[2], closes:r[3], title:tCaps(r[4]), buyer:tCaps(r[5]), value:r[6], region:tRegion(r[7], r[8]), url:r[9], desc:r[10] || ''})).filter(t => t.closes.slice(0, 10) >= ISO) : [];
-const T_AWD = TEND ? (TEND.awarded || []).map(r => ({id:r[0], src:r[1], date:r[2], title:tCaps(r[3]), buyer:tCaps(r[4]), value:r[5], winner:tCaps(r[6]), n:r[7], others:r[8], url:r[9]})) : [];
+// text written all in capitals: in sentences
+const tSent = x => /[a-z]/.test(x || '') ? x || '' : String(x || '').toLowerCase().replace(/(^|[.!?]\s+|\n)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+// tenders still open and those closed in the last month (their pages stay up, marked closed and kept out of search)
+const T_ALL = TEND ? (TEND.open || []).map(r => ({id:r[0], src:r[1], pub:r[2], closes:r[3], title:tCaps(r[4]), buyer:tCaps(r[5]), value:r[6], region:tRegion(r[7], r[8]), url:r[9], desc:tSent(r[10]), more:r[11] || {}})) : [];
+const T_OPEN = T_ALL.filter(t => t.closes.slice(0, 10) >= ISO), T_CLOSED = T_ALL.filter(t => t.closes.slice(0, 10) < ISO);
+const T_AWD = TEND ? (TEND.awarded || []).map(r => ({id:r[0], src:r[1], date:r[2], title:tCaps(r[3]), buyer:tCaps(r[4]), value:r[5], winner:tCaps(r[6]), n:r[7], others:r[8], url:r[9], more:r[10] || {}})) : [];
 const T_ON = !!TEND && (T_OPEN.length + T_AWD.length > 0);
+// each tender and award has a page: /tenders/<its title>-<a short code from its id>/ and /tenders/awarded/<...>/
+const tSlug = (title, id) => { const a = slugify(title || 'tender'), b = a.length > 70 ? a.slice(0, 70).replace(/-[^-]*$/, '') : a; return (b || 'tender') + '-' + hash(String(id)).toString(36); };
+const tPath = t => `tenders/${tSlug(t.title, t.id)}/`, aPath = a => `tenders/awarded/${tSlug(a.title, a.id)}/`;
+const T_FILES = T_ON ? T_ALL.length + T_AWD.length : 0;
+// buyers' names compared without punctuation, 'the' or 'limited'
+const bKey = s => String(s || '').toUpperCase().replace(/&/g, ' AND ').replace(/\b(THE|LIMITED|LTD)\b/g, ' ').replace(/[^A-Z0-9]+/g, '');
 const regPath = r => `regions/${slugify(r)}/`;
 const kindOf = k => ({individual:'Person', 'corporate-entity':'Company', 'legal-person':'Legal person', 'super-secure':'Details protected'}[k] || null);
 const ctl = s => { const p = s.match(/(\d+)-to-(\d+)-percent/), r = p ? `${p[1]}\u2013${p[2]}%` : '';
@@ -1574,7 +1584,7 @@ const T_SRC = {cf:'Contracts Finder', ft:'Find a Tender'};
 const tDays = d => Math.ceil((Date.parse(d.length > 10 ? d + ':00Z' : d + 'T23:59:00Z') - NOW.getTime()) / 864e5);
 const tCloses = t => { const n = tDays(t.closes); return `Closes ${shortD(t.closes.slice(0, 10))}${n <= 0 ? ' (today)' : n === 1 ? ' (tomorrow)' : n <= 14 ? ` (${n} days)` : ''}`; };
 const T_NOTE = `From the UK government\u2019s two official notice services, read every morning: Contracts Finder (contracts in England worth more than about \u00A312,000) and Find a Tender (higher-value contracts across the UK). Picked by the industry codes (CPV) on each notice. Lower-value contracts in Scotland, Wales and Northern Ireland are on Public Contracts Scotland, Sell2Wales and eTendersNI. Contains public sector information licensed under the Open Government Licence v3.0.`;
-const tItem = (t, L) => `<li data-r="${esc(t.region || 'Other')}"><div class="tnd-top"><a class="tnd-t" href="${esc(t.url)}" rel="nofollow noopener" target="_blank">${esc(t.title || 'Untitled notice')}</a>${t.value ? `<span class="tnd-v">${money(t.value)}</span>` : ''}</div>
+const tItem = (t, L) => `<li data-r="${esc(t.region || 'Other')}"><div class="tnd-top"><a class="tnd-t" href="${L(tPath(t))}">${esc(t.title || 'Untitled notice')}</a>${t.value ? `<span class="tnd-v">${money(t.value)}</span>` : ''}</div>
 <p class="tnd-m">${[esc(t.buyer), t.region ? esc(t.region) : '', `<span class="tnd-c${tDays(t.closes) <= 7 ? ' soon' : ''}">${tCloses(t)}</span>`, `<span class="mute">${T_SRC[t.src]}</span>`].filter(Boolean).join(' \u00B7 ')}</p>${t.desc && t.desc.trim().toLowerCase() !== (t.title || '').trim().toLowerCase() ? `<p class="tnd-d">${esc(t.desc.length > 300 ? t.desc.slice(0, 297).replace(/\s+\S*$/, '') + '\u2026' : t.desc)}</p>` : ''}</li>`;
 function tendersPage() {
   const depth = 1, L = linker(depth), p = 'tenders/';
@@ -1593,7 +1603,7 @@ function tendersPage() {
 <section class="card" id="next"><header><h2 style="font-size:16px">Recently awarded</h2></header><p>${plural(T_AWD.length, 'legal services contract')} ${T_AWD.length === 1 ? 'was' : 'were'} awarded in the last 90 days. <a href="${L('tenders/awarded/')}">See who won them \u2192</a></p></section>
 </div></main>`;
   const side = ['Filters', sideList(L, p, 'Tenders', [['#open', 'Open to bids'], ['tenders/awarded/', 'Recently awarded']])];
-  const ld = T_OPEN.length ? [{'@context':'https://schema.org', '@type':'ItemList', name:`Open UK legal services tenders`, numberOfItems:T_OPEN.length, itemListElement:T_OPEN.slice(0, 50).map((t, i) => ({'@type':'ListItem', position:i + 1, name:t.title, url:t.url}))}] : [];
+  const ld = T_OPEN.length ? [{'@context':'https://schema.org', '@type':'ItemList', name:`Open UK legal services tenders`, numberOfItems:T_OPEN.length, itemListElement:T_OPEN.slice(0, 50).map((t, i) => ({'@type':'ListItem', position:i + 1, name:t.title, url:SITE + '/' + tPath(t)}))}] : [];
   return page({dash:true, side, p, depth, title:`Open UK legal services tenders and public contracts`, desc:`${plural(T_OPEN.length, 'open legal services tender')} from UK councils, the NHS and other public buyers, with closing dates, values and links to apply. Updated every morning.`, active:'tenders', body, ld, crumbs:[['Open tenders']],
     scripts:`<script>(()=>{const f=document.querySelector('.tnd-f'),l=document.getElementById('tnd'),n=document.getElementById('tndn');if(!f||!l)return;const set=r=>{let c=0;for(const li of l.children){const on=!r||li.dataset.r===r;li.hidden=!on;if(on)c++;}for(const b of f.querySelectorAll('button'))b.classList.toggle('on',b.dataset.f===r);n.hidden=c>0;};f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.f);const u=new URL(location);b.dataset.f?u.searchParams.set('r',b.dataset.f):u.searchParams.delete('r');history.replaceState(null,'',u);});const r=new URLSearchParams(location.search).get('r');if(r&&f.querySelector('[data-f="'+CSS.escape(r)+'"]'))set(r);})();</script>`});
 }
@@ -1606,7 +1616,7 @@ function awardedPage() {
   const wins = {}; for (const a of T_AWD) { const k = a.n && BYN[a.n] ? 'n:' + a.n : 'w:' + a.winner.toUpperCase(); (wins[k] ||= {a, c:0}).c++; }
   const top = Object.values(wins).filter(w => w.a.winner).sort((a, z) => z.c - a.c).slice(0, 10);
   const who = a => a.n && BYN[a.n] ? fname(BYN[a.n], L) : esc(a.winner);
-  const row = a => `<tr><td>${esc(shortD(a.date))}</td><td><a href="${esc(a.url)}" rel="nofollow noopener" target="_blank">${esc(a.title || 'Untitled notice')}</a></td><td>${esc(a.buyer)}</td><td>${who(a)}${a.others ? ` <span class="mute">and ${plural(a.others, 'other')}</span>` : ''}</td><td class="num">${a.value ? money(a.value) + (a.others ? ' <span class="mute">shared</span>' : '') : '<span class="mute">\u2014</span>'}</td></tr>`;
+  const row = a => `<tr><td>${esc(shortD(a.date))}</td><td><a href="${L(aPath(a))}">${esc(a.title || 'Untitled notice')}</a></td><td>${esc(a.buyer)}</td><td>${who(a)}${a.others ? ` <span class="mute">and ${plural(a.others, 'other')}</span>` : ''}</td><td class="num">${a.value ? money(a.value) + (a.others ? ' <span class="mute">shared</span>' : '') : '<span class="mute">\u2014</span>'}</td></tr>`;
   const hero = phero({dash:1, kicker:'Tenders', h1:'Recently awarded UK legal services contracts', lede:`Who won what in the last 90 days: public sector legal services contracts, the buyers, the winners and the values, newest first. Winners link to their page where they\u2019re in the directory.`,
     stats:[[gb(T_AWD.length), 'Contracts awarded'], ...(val ? [[money(val), 'Value won by a single firm']] : []), [gb(new Set(T_AWD.map(a => a.buyer)).size), 'Public buyers'], [gb(new Set(ours.map(a => a.n)).size), 'Winners in the directory']]});
   const cards = [buyers.length ? ins('buyers', 'Buyers', 'Who\u2019s buying', 'Public bodies awarding the most legal services contracts in the last 90 days.', barRows(buyers.map(([b, c]) => [b, c, null, gb(c)])), '') : '',
@@ -1618,7 +1628,7 @@ ${cards.length ? `<div class="insg">${cards.join('')}</div>` : ''}
 <section class="card"><header><h2 style="font-size:16px">Open to bids now</h2></header><p>${plural(T_OPEN.length, 'open legal services tender')}. <a href="${L('tenders/')}">See the open tenders \u2192</a></p></section>
 </div></main>`;
   const side = ['Filters', sideList(L, p, 'Tenders', [['tenders/', 'Open to bids'], ['#list', 'Recently awarded']])];
-  return page({dash:true, side, p, depth, title:`Recently awarded UK legal services contracts: buyers and winners`, desc:`${plural(T_AWD.length, 'legal services contract')} awarded by UK public bodies in the last 90 days: who bought, who won and for how much.`, active:'tenders', body, crumbs:[['Open tenders', L('tenders/')], ['Recently awarded']]});
+  return page({dash:true, side, p, depth, title:`Recently awarded UK legal services contracts: buyers and winners`, desc:`${plural(T_AWD.length, 'legal services contract')} awarded by UK public bodies in the last 90 days: who bought, who won and for how much.`, active:'tenders', body, crumbs:[['Open tenders', 'tenders/'], ['Recently awarded']]});
 }
 // a strip for the home page: the newest open tenders
 const tendersStrip = L => {
@@ -1626,6 +1636,82 @@ const tendersStrip = L => {
   const pick = [...T_OPEN].sort((a, z) => z.pub.localeCompare(a.pub) || a.closes.localeCompare(z.closes)).slice(0, 4);
   return `<section class="hsec tnd-home"><div class="wrap"><div class="tnd-hh"><h2>Open legal services tenders</h2><a href="${L('tenders/')}">All ${gb(T_OPEN.length)} open tenders \u2192</a></div><ol class="tnd tnd-g">${pick.map(t => tItem(t, L)).join('')}</ol></div></section>`;
 };
+// ---------- a page for each tender and each award ----------
+const tParas = s => esc(s).split(/\n{2,}/).map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('');
+const tWhen = d => d.length > 10 && !/T(00:00|23:59)/.test(d) ? `${longD(d.slice(0, 10))} at ${d.slice(11, 16)}` : longD(d.slice(0, 10));
+const tCodes = m => (m.cpv || []).map(([c, d]) => `${esc(c)}${d ? ` <span class="mute">${esc(tSent(d))}</span>` : ''}`).join('<br>');
+const tPeriod = m => m.st && m.en ? `${esc(longD(m.st))} to ${esc(longD(m.en))}` : m.st ? `From ${esc(longD(m.st))}` : m.en ? `Until ${esc(longD(m.en))}` : m.dd ? `${gb(m.dd)} days` : '';
+const tValue = (v, m) => m.lo && m.hi && m.lo !== m.hi ? `${money(m.lo)} to ${money(m.hi)}` : v ? money(v) : '';
+const tNo = x => { try { return decodeURIComponent(String(x.url || '').split('/').pop()) || x.id; } catch (e) { return x.id; } };
+const tH1 = s => s.length > 90 ? `<span class="tnd-long">${esc(s)}</span>` : esc(s);
+const tSrcLink = (x, what) => `<a class="btn tnd-go" href="${esc(x.url)}" rel="nofollow noopener" target="_blank">${what} on ${T_SRC[x.src]} \u2197</a>`;
+// directory firms that have won contracts from a buyer (from the firms' own contract records), most contracts first
+let BUYIX = null;
+const buyerFirms = buyer => {
+  if (!BUYIX) { BUYIX = new Map(); for (const f of F) if (!f.out && f.con) for (const r of f.con) { const k = bKey(r[2]); if (!k) continue; const m = BUYIX.get(k) || new Map(); BUYIX.set(k, m); const e = m.get(f) || {c:0, won:0, last:''}; m.set(f, e); e.c++; if (!r[6] && r[4] > 0) e.won += r[4]; if (r[1] > e.last) e.last = r[1]; } }
+  return [...(BUYIX.get(bKey(buyer)) || new Map())].sort((a, z) => z[1].c - a[1].c || z[1].last.localeCompare(a[1].last));
+};
+const buyerCard = (buyer, L, skip = null) => {
+  const firms = buyerFirms(buyer).slice(0, 12), awd = T_AWD.filter(a => a !== skip && bKey(a.buyer) === bKey(buyer)).slice(0, 8);
+  if (!firms.length && !awd.length) return '';
+  return `<section class="card" id="buyer"><header><h2 style="font-size:16px">Who has won work from ${esc(buyer)}</h2></header>${firms.length ? `<p>${plural(buyerFirms(buyer).length, 'law firm')} in the directory ${buyerFirms(buyer).length === 1 ? 'has' : 'have'} won public contracts from ${esc(buyer)} before.</p><div class="tblw"><table class="tbl lawt" data-nocols><thead><tr><th scope="col">Firm</th><th scope="col" class="num">Contracts</th><th scope="col">Latest</th><th scope="col" class="num">Won alone</th></tr></thead><tbody>${firms.map(([f, e]) => `<tr><td>${fname(f, L)}</td><td class="num">${gb(e.c)}</td><td>${e.last ? esc(shortD(e.last)) : ''}</td><td class="num">${e.won ? money(e.won) : '<span class="mute">\u2014</span>'}</td></tr>`).join('')}</tbody></table></div>` : ''}${awd.length ? `<h3 class="tnd-h3">Other ${esc(buyer)} awards in the last 90 days</h3><ul class="tnd-ol">${awd.map(a => `<li><a href="${L(aPath(a))}">${esc(a.title || 'Untitled notice')}</a> <span class="mute">${esc(shortD(a.date))}${a.value ? ' \u00B7 ' + money(a.value) : ''}</span></li>`).join('')}</ul>` : ''}<p class="note">From award notices on Contracts Finder and Find a Tender, matched to firms by company number or exact name and postcode.</p></section>`;
+};
+function tenderPage(t) {
+  const p = tPath(t), depth = 2, L = linker(depth), m = t.more, open = t.closes.slice(0, 10) >= ISO, n = tDays(t.closes);
+  const awd = T_AWD.find(a => a.more.oc && a.more.oc === t.id);
+  const desc = m.d && m.d.length >= (t.desc || '').length ? tSent(m.d) : t.desc;
+  const hero = dhead({kicker:'Tender', h1:tH1(t.title || 'Untitled notice'), lede:`${esc(t.buyer || 'A public buyer')} ${open ? 'is asking for bids' : 'asked for bids'}${t.region ? ` in ${esc(t.region)}` : ''}. ${open ? `Bids close ${esc(tWhen(t.closes))}.` : `Bids closed ${esc(longD(t.closes.slice(0, 10)))}.`}`,
+    stats:[[tValue(t.value, m) || '<span class="mute">Not given</span>', 'Value, as published'], [esc(shortD(t.closes.slice(0, 10))), open ? 'Closes' : 'Closed'], [open ? (n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${gb(n)} days`) : 'Closed', 'Time left'], [esc(shortD(t.pub)), 'Published']]});
+  const lots = (m.lots || []).length ? `<h3 class="tnd-h3">${plural(m.lots.length, 'lot')}</h3><ol class="tnd-ol">${m.lots.map(([lt, lv]) => `<li>${esc(tSent(lt) || 'Lot')}${lv ? ` <span class="mute">\u00B7 ${money(lv)}</span>` : ''}</li>`).join('')}</ol>` : '';
+  const facts = kv([['Buyer', `${esc(t.buyer)}${m.town ? ` <span class="mute">\u00B7 ${esc(tCaps(m.town))}</span>` : ''}`], ['Buyer\u2019s website', m.web ? `<a href="${esc(m.web)}" rel="nofollow noopener" target="_blank">${esc(m.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''], ['Region', esc(t.region || '')],
+    [open ? 'Closes' : 'Closed', esc(tWhen(t.closes))], ['Questions by', m.q ? esc(tWhen(m.q)) : ''], ['Published', esc(longD(t.pub))], ['Value', tValue(t.value, m)], ['Contract period', tPeriod(m)], ['Procedure', esc(m.m || '')],
+    ['Suitable for', [m.sme ? 'Small and medium-sized firms' : '', m.vcse ? 'Charities and social enterprises' : ''].filter(Boolean).join(', ')], ['Category codes', tCodes(m)], ['Notice', `${T_SRC[t.src]} <span class="mute">\u00B7 ${esc(tNo(t))}</span>`]]);
+  const docs = (m.docs || []).length ? `<h3 class="tnd-h3">Documents named on the notice</h3><ul class="tnd-ol">${m.docs.map(([dt, du]) => `<li><a href="${esc(du)}" rel="nofollow noopener" target="_blank">${esc(dt || 'Document')} \u2197</a></li>`).join('')}</ul>` : '';
+  const apply = open ? `<p>Bids go to ${esc(t.buyer || 'the buyer')} through the official notice, not through ${NAME}. The notice has the full specification, the documents, any questions and answers, and how to submit.</p>${m.how ? `<p class="tnd-how"><b>How to submit, from the notice:</b> ${esc(m.how)}</p>` : ''}<p>${tSrcLink(t, 'Read the notice and bid')}</p>${docs}`
+    : `<p>This tender closed on ${esc(longD(t.closes.slice(0, 10)))}.${awd ? ` It was awarded to ${awd.n && BYN[awd.n] ? fname(BYN[awd.n], L) : esc(awd.winner)}${awd.others ? ` and ${plural(awd.others, 'other supplier')}` : ''} on ${esc(longD(awd.date))}: <a href="${L(aPath(awd))}">see the award</a>.` : ' The award will be listed here once it\u2019s published.'}</p><p>${tSrcLink(t, 'Read the notice')}</p>`;
+  const like = T_OPEN.filter(x => x !== t).sort((a, z) => ((z.region && z.region === t.region) - (a.region && a.region === t.region)) || (bKey(z.buyer) === bKey(t.buyer)) - (bKey(a.buyer) === bKey(t.buyer)) || a.closes.localeCompare(z.closes)).slice(0, 5);
+  const body = `<main class="hp bpg">${hero}
+<div class="wrap ins-w">
+${open ? '' : `<p class="tnd-shut">This tender has closed. <a href="${L('tenders/')}">See the ${plural(T_OPEN.length, 'tender')} open now \u2192</a></p>`}
+<section class="card" id="about"><header><h2 style="font-size:16px">About this tender</h2></header><div class="tnd-body">${desc ? tParas(desc) : `<p>${esc(t.title)}.</p>`}</div>${lots}</section>
+<section class="card" id="details"><header><h2 style="font-size:16px">Key details</h2></header>${facts}</section>
+<section class="card" id="apply"><header><h2 style="font-size:16px">${open ? 'How to bid' : 'The outcome'}</h2></header>${apply}</section>
+${buyerCard(t.buyer, L)}
+${like.length ? `<section class="card tnd-card" id="more"><header><h2 style="font-size:16px">${t.region && like.every(x => x.region === t.region) ? `More open tenders in ${esc(t.region)}` : 'More open tenders'}</h2><a class="mute" style="font-size:13px" href="${L('tenders/')}">All ${gb(T_OPEN.length)} \u2192</a></header><ol class="tnd">${like.map(x => tItem(x, L)).join('')}</ol></section>` : ''}
+<p class="note">${T_NOTE}</p>
+</div></main>`;
+  const side = ['On this page', sideList(L, p, 'Tenders', [['#about', 'About this tender'], ['#details', 'Key details'], ['#apply', open ? 'How to bid' : 'The outcome'], ...(buyerFirms(t.buyer).length || T_AWD.some(a => bKey(a.buyer) === bKey(t.buyer)) ? [['#buyer', 'Who has won work']] : []), ['tenders/', 'All open tenders'], ['tenders/awarded/', 'Recently awarded']])];
+  const short = (t.title || 'Tender').length > 62 ? t.title.slice(0, 60).replace(/\s+\S*$/, '') + '\u2026' : t.title || 'Tender';
+  return page({dash:true, side, p, depth, title:`${short}: ${open ? 'tender' : 'closed tender'}`, robots:open ? '' : 'noindex,follow', active:'tenders', body, crumbs:[['Open tenders', 'tenders/'], [short]],
+    desc:`${t.buyer || 'A public buyer'} ${open ? 'is asking for bids' : 'asked for bids'}: ${t.title}.${t.value ? ` Value ${money(t.value)}.` : ''} ${open ? 'Closes' : 'Closed'} ${longD(t.closes.slice(0, 10))}.${t.region ? ' ' + t.region + '.' : ''}`.slice(0, 158)});
+}
+// an award page goes to search engines when it says more than the line in the list: a description, a winner in the directory, or the buyer's record
+const awardRich = a => (a.more.d || '').length >= 160 || (a.n && BYN[a.n]) || (a.more.sup || []).some(([, n]) => n && BYN[n]) || buyerFirms(a.buyer).length > 0;
+function awardPage(a) {
+  const p = aPath(a), depth = 3, L = linker(depth), m = a.more;
+  const sup = (m.sup && m.sup.length ? m.sup : [[a.winner, a.n]]).map(([nm, n]) => ({nm:tCaps(nm), f:n && BYN[n]}));
+  const nSup = m.sup && m.sup.length ? m.sup.length : (a.others || 0) + 1, rest = nSup - sup.length; // older records name one supplier and count the rest
+  const who = x => x.f ? fname(x.f, L) : esc(x.nm);
+  const tnd = T_ALL.find(t => m.oc && t.id === m.oc);
+  const months = m.st && m.en ? Math.max(1, Math.round((Date.parse(m.en) - Date.parse(m.st)) / (30.44 * 864e5))) : 0, reg = tRegion(m.pc, m.rg);
+  const hero = dhead({kicker:'Contract awarded', h1:tH1(a.title || 'Untitled notice'), lede:`${esc(a.buyer || 'A public buyer')} awarded this contract to ${who(sup[0])}${nSup > 1 ? ` and ${plural(nSup - 1, 'other supplier')}` : ''} on ${esc(longD(a.date))}.`,
+    stats:[[a.value ? money(a.value) : '<span class="mute">Not given</span>', nSup > 1 ? 'Value, shared' : 'Value'], [esc(shortD(a.date)), 'Awarded'], [gb(nSup), nSup === 1 ? 'Supplier' : 'Suppliers'], months ? [plural(months, 'month'), 'Contract length'] : reg ? [esc(reg), 'Region'] : [T_SRC[a.src], 'Published on']]});
+  const winners = `<ul class="tnd-ol">${sup.map(x => `<li>${who(x)}${x.f ? ` <span class="mute">\u00B7 ${esc(x.f.town || '')}${x.f.con ? `${x.f.town ? ' \u00B7 ' : ''}${plural(x.f.con.length, 'public contract')} on record` : ''}</span>` : ''}</li>`).join('')}${rest > 0 ? `<li class="mute">and ${plural(rest, 'other supplier')}, named on the notice</li>` : ''}</ul>`;
+  const facts = kv([['Buyer', esc(a.buyer)], ['Region', esc(tRegion(m.pc, m.rg) || '')], ['Awarded', esc(longD(a.date))], ['Value', a.value ? money(a.value) + (nSup > 1 ? ' <span class="mute">\u00B7 for every supplier on the award together</span>' : '') : ''], ['Contract period', tPeriod(m)], ['Procedure', esc(m.m || '')], ['Category codes', tCodes(m)], ['Notice', `${T_SRC[a.src]} <span class="mute">\u00B7 ${esc(tNo(a))}</span>`]]);
+  const body = `<main class="hp bpg">${hero}
+<div class="wrap ins-w">
+<section class="card" id="about"><header><h2 style="font-size:16px">About this contract</h2></header><div class="tnd-body">${m.d ? tParas(tSent(m.d)) : `<p>${esc(a.title)}.</p>`}</div>${tnd ? `<p class="note">It was advertised as <a href="${L(tPath(tnd))}">${esc(tnd.title)}</a>.</p>` : ''}</section>
+<section class="card" id="winners"><header><h2 style="font-size:16px">${nSup === 1 ? 'Who won it' : `The ${gb(nSup)} suppliers`}</h2></header>${winners}${sup.some(x => x.f) ? '' : `<p class="note">${nSup === 1 ? 'The winner isn\u2019t' : rest > 0 ? 'The supplier named here isn\u2019t' : 'None of the suppliers is'} in the ${NAME} directory.</p>`}</section>
+<section class="card" id="details"><header><h2 style="font-size:16px">Key details</h2></header>${facts}<p>${tSrcLink(a, 'Read the award notice')}</p></section>
+${buyerCard(a.buyer, L, a)}
+<section class="card"><header><h2 style="font-size:16px">Open to bids now</h2></header><p>${plural(T_OPEN.length, 'open legal services tender')}. <a href="${L('tenders/')}">See the open tenders \u2192</a></p></section>
+<p class="note">${T_NOTE}</p>
+</div></main>`;
+  const side = ['On this page', sideList(L, p, 'Tenders', [['#about', 'About this contract'], ['#winners', 'Who won it'], ['#details', 'Key details'], ['tenders/awarded/', 'Recently awarded'], ['tenders/', 'Open tenders']])];
+  const short = (a.title || 'Contract').length > 56 ? a.title.slice(0, 54).replace(/\s+\S*$/, '') + '\u2026' : a.title || 'Contract';
+  return page({dash:true, side, p, depth, title:`${short}: contract awarded`, robots:awardRich(a) ? '' : 'noindex,follow', active:'tenders', body, crumbs:[['Open tenders', 'tenders/'], ['Recently awarded', 'tenders/awarded/'], [short]],
+    desc:`${a.buyer || 'A public buyer'} awarded ${a.title} to ${sup[0].nm}${nSup > 1 ? ` and ${nSup - 1} more` : ''} on ${longD(a.date)}${a.value ? `, worth ${money(a.value)}` : ''}.`.slice(0, 158)});
+}
 // ---------- API & MCP ----------
 function apiPage() {
   const depth = 1, L = linker(depth);
@@ -2293,7 +2379,9 @@ put(rkPath('largest-law-firms-by-region') + 'index.html', regionLeadersPage());
 put('consolidation/index.html', ownershipPage());
 put('talent/index.html', talentPage());
 put('borrowing/index.html', borrowingPage());
-if (T_ON) { put('tenders/index.html', tendersPage()); put('tenders/awarded/index.html', awardedPage()); }
+if (T_ON) { put('tenders/index.html', tendersPage()); put('tenders/awarded/index.html', awardedPage());
+  for (const t of T_ALL) put(tPath(t) + 'index.html', tenderPage(t));
+  for (const a of T_AWD) put(aPath(a) + 'index.html', awardPage(a)); }
 put('api/index.html', apiPage());
 for (const m of EDITIONS) put(idxPath(m) + 'index.html', indexPage(m));
 put('research/index.html', researchPage());
@@ -2340,7 +2428,7 @@ for (const k of AREA_PAGED) put(pracPath(k) + 'index.html', practiceHub(k));
 for (const [k, t] of PRAC_ALL) if (PRAC_PAGED.has(k + '|' + t)) put(pracPath(k, t) + 'index.html', practiceTown(k, t));
 for (const f of F) if (hasPage(f)) put(firmPath(f) + 'index.html', fxFirm(firmPage(f), f));
 if (MODE === 'prod') {
-  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'borrowing/', 'talent/', ...(T_ON ? ['tenders/', 'tenders/awarded/'] : []), ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'research/', 'reports/', 'guides/', ...GUIDES.map(guidePath), 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].filter(t => TOWNS[t].length >= TOWN_INDEX_MIN).map(townPath), 'solicitors/', ...[...AREA_PAGED].map(k => pracPath(k)), ...PRAC_ALL.filter(([k, t]) => PRAC_PAGED.has(k + '|' + t)).map(([k, t]) => pracPath(k, t)), ...PREG_ALL.filter(([x, y]) => PREG_ON.has(x.s + '|' + y)).map(([x, y]) => pregPath(x, y)), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
+  const urls = ['', 'directory/', 'insights/', 'pricing/', ...PSEC_ON.map(x => pricePath(x.s)), 'regions/', ...REG_ON.map(regPath), 'rankings/', 'consolidation/', 'borrowing/', 'talent/', ...(T_ON ? ['tenders/', 'tenders/awarded/', ...T_OPEN.map(tPath), ...T_AWD.filter(awardRich).map(aPath)] : []), ...EDITIONS.map(idxPath), 'api/', 'explorer/', 'research/', 'reports/', 'guides/', ...GUIDES.map(guidePath), 'data/', ...DATASETS.map(x => dataPath(x.s)), 'solicitors-in/', 'changes/', 'about/', ...[...TOWN_PAGED].filter(t => TOWNS[t].length >= TOWN_INDEX_MIN).map(townPath), 'solicitors/', ...[...AREA_PAGED].map(k => pracPath(k)), ...PRAC_ALL.filter(([k, t]) => PRAC_PAGED.has(k + '|' + t)).map(([k, t]) => pracPath(k, t)), ...PREG_ALL.filter(([x, y]) => PREG_ON.has(x.s + '|' + y)).map(([x, y]) => pregPath(x, y)), ...RANKED.filter(f => hasPage(f) && f.stKey !== 'ins' && f.sc >= 3).map(firmPath)];
   // sitemaps by type (so Search Console reports each kind of page separately); a firm page's date is the last time its facts changed
   const firmMod = new Map();
   for (const f of LIVE) { const ds = [f.inc, f.acc.last, f.cs.last, ...(EV_BY[f.n] || []).map(e => e.d), f.web && f.web.first, ...f.chg.flatMap(c => [c.d, c.s]), ...[...f.own, ...f.exOwn].flatMap(o => [o.since, typeof o.ceased === 'string' ? o.ceased : null])].filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d)).map(d => d.slice(0, 10)).filter(d => d <= ISO).sort(); firmMod.set(firmPath(f), ds.pop() || ISO); }
