@@ -68,3 +68,15 @@ html :is(.rk li,.tgrid li,.tl li,.gtab,.fxpn){font-size:15px}
 
 /* a note that's a link or a remark, not about the data, has no label */
 html .note.nl::before{content:none!important;display:none!important}
+
+/* ---------- external-link arrow: a drawn icon sized to the text it follows (replaces the small ↗ character) ---------- */
+.xa{display:inline-block;width:1em;height:1em;margin-left:.2em;vertical-align:-.14em;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 18.5 18.5 5.5M8 5.5h10.5V16'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 18.5 18.5 5.5M8 5.5h10.5V16'/%3E%3C/svg%3E") center/contain no-repeat}
+.fxbtn .xa,.bt .xa,.btn .xa{width:1.05em;height:1.05em}
+
+/* ---------- phones: bigger tap areas for the last small targets (range buttons, view tabs, table sort headers, list links) without moving anything ---------- */
+@media (max-width:760px){
+  .prs button,.xviews button{min-height:44px}
+  :is(.tgrid a,.fxtop li>a,.fxrk a,a.tnd-t,.pf>a,.gcta){position:relative}
+  th>button{padding-block:14px;margin-block:-14px}
+  :is(.tgrid a,.fxtop li>a,.fxrk a,a.tnd-t,.pf>a,.gcta)::after{content:"";position:absolute;inset:-11px -4px}
+}

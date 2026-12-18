@@ -24,7 +24,7 @@
     web: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm2.9 11H9.1c.2 2.6 1.2 4.9 2.9 6.6 1.7-1.7 2.7-4 2.9-6.6zm4.9 0h-2.9a13 13 0 0 1-1.7 5.9A8 8 0 0 0 19.8 13zM7.1 13H4.2a8 8 0 0 0 4.6 5.9A13 13 0 0 1 7.1 13zm1.7-7.9A8 8 0 0 0 4.2 11h2.9a13 13 0 0 1 1.7-5.9zM12 4.4c-1.7 1.7-2.7 4-2.9 6.6h5.8c-.2-2.6-1.2-4.9-2.9-6.6zm3.2.7a13 13 0 0 1 1.7 5.9h2.9a8 8 0 0 0-4.6-5.9z"/></svg>',
     reg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6zm-1.2 13.6-3.6-3.6 1.6-1.6 2 2 4.8-4.8 1.6 1.6z"/></svg>',
     doc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5zM8 12v1.8h8V12zm0 4v1.8h8V16z"/></svg>',
-    ext: ' <span aria-hidden="true">↗</span>',
+    ext: '\u2060<span class="xa" aria-hidden="true"></span>',
     tick: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     dash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
   };
@@ -109,7 +109,7 @@
         ps.slice(2).forEach(p => more.appendChild(p));
         $('.ovw', ov).appendChild(more);
       }
-      const hd = $('header h2', ov); if (hd) hd.textContent = 'About ' + name;
+      const hd = $('header h2', ov); if (hd) hd.textContent = 'About';
     }
     // Prices: say how each one compares with the UK median
     const pr = sec('prices');
@@ -128,7 +128,7 @@
     // Timeline: the latest eight events, the rest on request
     const hi = sec('history');
     if (hi) { const lis = $$('.tl > li', hi); if (lis.length > 10) { const d = doc.createElement('details'); d.className = 'fxmore fxtlm'; d.innerHTML = `<summary>Show all ${lis.length} events</summary><ol class="tl"></ol>`; lis.slice(8).forEach(li => d.querySelector('ol').appendChild(li)); $('.tl', hi).after(d); } }
-    const rg = sec('regulator'); if (rg) { const hd = $('header h2', rg); if (hd) hd.textContent = 'Is it regulated?'; }
+    const rg = sec('regulator'); if (rg) { const hd = $('header h2', rg); if (hd) hd.textContent = 'Regulation'; }
 
     // ---- new pieces
     const P = C.parts, tw = C.twS, rgS = C.rgS, uk = C.ukS;
@@ -161,7 +161,7 @@
         ${tile('Website', C.web ? 'Linked to this company' : 'Not linked yet', P.web, W.web, pick().pw != null ? `${pc(pick().pw)} of ${esc(where)} have one we can link` : '')}
         ${tile('Published prices', C.fee ? 'Publishes prices' : 'None found', P.fee, W.fee, pick().pf != null ? `${pc(pick().pf)} of ${esc(where)} publish prices` : '')}
       </div>
-      <details class="fxhow"><summary>How the score works</summary><div><p>The SolicitorData Score measures how complete and up to date a firm’s public record is, out of 100. It is worked out the same way for all ${gb(C.ukN || 11986)} firms, from public records only, and firms can’t pay to change it.</p><ul><li><b>Register health, 45 points:</b> the six Companies House checks below, 7.5 points each.</li><li><b>Track record, 25 points:</b> years trading, up to 20 years.</li><li><b>Website, 15 points:</b> a website we can link to this company, because it shows the company number or registered office.</li><li><b>Published prices, 15 points:</b> prices published on that website.</li></ul><p>It isn’t a rating of legal skill or client service. Always check a firm with its regulator before you instruct it. <a href="${esc(C.root)}about/${C.ix}#score">Full method</a></p></div></details>
+      <details class="fxhow"><summary>How the score works</summary><div><p>The SolicitorData Score measures how complete and up to date a firm’s public record is, out of 100. It is worked out the same way for all ${gb(C.ukN || 11986)} firms, from public records only, and firms can’t pay to change it.</p><ul><li><b>Register health, 45 points:</b> the six Companies House checks below, 7.5 points each.</li><li><b>Track record, 25 points:</b> years trading, up to 20 years.</li><li><b>Website, 15 points:</b> a website we can link to this company, because it shows the company number or registered office.</li><li><b>Published prices, 15 points:</b> prices published on that website.</li></ul><p>It isn’t a rating of legal skill or client service. <a href="${esc(C.root)}about/${C.ix}#score">Full method</a></p></div></details>
     </section>`;
 
     const contact = `<section class="fxc fxcon"><header><h2>Contact and details</h2></header><dl class="fxdl">
@@ -227,14 +227,16 @@
 
     // ---- assemble
     const has = id => !!sec(id);
-    const tabs = [['overview', 'Overview'], ['fxscore', 'Score'], ['prices', 'Prices'], ['score', 'Checks'], ['web', 'Website'], ['market', 'Market'], ['money', 'Accounts'], ['charges', 'Borrowing'], ['directors', 'Directors'], ['owners', 'Owners'], ['company', 'Company'], ['history', 'Timeline'], ['faq', 'FAQ'], ['data', 'Data']]
+    const tabs = [['overview', 'About'], ['fxscore', 'Score'], ['prices', 'Prices'], ['score', 'Checks'], ['web', 'Website'], ['market', 'Market'], ['money', 'Accounts'], ['charges', 'Borrowing'], ['directors', 'Directors'], ['owners', 'Owners'], ['company', 'Company'], ['history', 'Timeline'], ['faq', 'FAQ'], ['data', 'Data']]
       .filter(([id]) => ['fxscore', 'market', 'data'].includes(id) || has(id));
-    const tabsHtml = `<nav class="fxtabs" aria-label="On this page"><div class="fxw">${tabs.map(([id, l]) => `<a href="#${id}">${l}</a>`).join('')}</div></nav>`;
     const sameHtml = side.same ? card(side.same) : '';
-    const tipsHtml = side.tips ? card(side.tips) : '';
+    const tipsHtml = ''; // no hiring advice: the platform reports, it doesn't advise
     const consumer = `<div class="fxw fxgrid"><div class="fxcol">${scoreHtml}${card(sec('overview'))}${card(sec('prices'))}${card(sec('score'))}${card(sec('web'))}${card(sec('regulator'))}</div><aside class="fxrail">${contact}${tipsHtml}${side.tend ? card(side.tend) : ''}${sameHtml}</aside></div>`;
     const analyst = `<div class="fxw fxan"><div class="fxsh"><p class="fxk">For analysts and researchers</p><h2>Company data and market position</h2></div>${market}${card(sec('money'))}${card(sec('charges'))}${card(sec('directors'))}${card(sec('owners'))}${card(sec('company'))}${card(sec('history'))}</div>`;
     const tail = `<div class="fxw fxtail">${card(sec('faq'))}${dataHtml}${topHtml}${relHtml}${pnHtml}</div>`;
+    // tabs in the order their sections appear on the page, so the active tab only ever moves one way as you scroll
+    { const body = consumer + analyst + tail, at = id => { const k = body.indexOf(`id="${id}"`); return k < 0 ? 1e9 : k; }; tabs.sort((a, z) => at(a[0]) - at(z[0])); }
+    const tabsHtml = `<nav class="fxtabs" aria-label="On this page"><div class="fxw">${tabs.map(([id, l]) => `<a href="#${id}">${l}</a>`).join('')}</div></nav>`;
     const bar2 = `<div class="fxmbar">${webUrl ? `<a class="fxbtn pri" href="${esc(webUrl)}" rel="nofollow noopener" target="_blank">Visit website</a>` : ''}<a class="fxbtn${webUrl ? '' : ' pri'}" href="${esc(regUrl)}" rel="noopener" target="_blank">Check ${esc(regName)}</a></div>`;
     main.innerHTML = heroHtml + tabsHtml + consumer + analyst + tail + bar2;
     main.className = 'pg fx';
@@ -275,10 +277,23 @@
     const mb = doc.querySelector('.fxmbar'), ha = doc.querySelector('.fxhl > .fxacts');
     if (mb && ha && w.IntersectionObserver) new w.IntersectionObserver(es => es.forEach(en => mb.classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top < 0))).observe(ha);
     else if (mb) mb.classList.add('show');
-    const tabs = [...doc.querySelectorAll('.fxtabs a')]; if (!tabs.length || !w.IntersectionObserver) return;
-    const map = new Map(tabs.map(a => [a.getAttribute('href').slice(1), a]));
-    const io = new w.IntersectionObserver(es => { es.forEach(en => { if (en.isIntersecting) { tabs.forEach(a => a.classList.remove('on')); const a = map.get(en.target.id); if (a) { a.classList.add('on'); const n = a.parentNode; if (n.scrollTo) n.scrollTo({left: a.offsetLeft - 16, behavior: 'smooth'}); } } }); }, {rootMargin: '-120px 0px -70% 0px'});
-    map.forEach((a, id) => { const s = doc.getElementById(id); if (s) io.observe(s); });
+    const tabs = [...doc.querySelectorAll('.fxtabs a')]; if (!tabs.length) return;
+    const bar = doc.querySelector('.fxtabs'), strip = tabs[0].parentNode, T = tabs.map(a => doc.getElementById(a.getAttribute('href').slice(1)));
+    let cur = -1, raf = 0, hold = 0;
+    ['touchstart', 'pointerdown', 'wheel'].forEach(e => strip.addEventListener(e, () => { hold = Date.now() + 1500; }, {passive: true}));
+    const set = () => {
+      raf = 0;
+      const line = bar.getBoundingClientRect().bottom + 8; let k = 0;
+      T.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= line) k = i; });
+      if (w.innerHeight + w.scrollY >= doc.documentElement.scrollHeight - 2) k = tabs.length - 1;
+      if (k === cur) return; cur = k;
+      tabs.forEach((a, i) => a.classList.toggle('on', i === k));
+      if (Date.now() < hold || strip.scrollWidth <= strip.clientWidth) return;
+      const r = tabs[k].getBoundingClientRect(), sr = strip.getBoundingClientRect();
+      if (r.left < sr.left + 8 || r.right > sr.right - 8) strip.scrollLeft += r.left - sr.left - 16;
+    };
+    w.addEventListener('scroll', () => { if (!raf) raf = w.requestAnimationFrame(set); }, {passive: true});
+    set();
   }
 
   if (typeof document !== 'undefined' && typeof window !== 'undefined') {
