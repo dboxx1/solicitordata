@@ -1179,3 +1179,5 @@ html :is(.tbl td a.bn,a.bn,.mvl li a,.rk a.nm,.mvt a,.ib li>a,.tgrid li a,.xt td
 /* tender filters: hidden cards and empty groups stay hidden */
 .tnd>li.tc[hidden],.card>.tnd-gh[hidden],.tnd[hidden]{display:none!important}
 
+/* links: the underline thickens on hover */
+html a:hover,html a:focus-visible{text-decoration-thickness:2px!important;text-decoration-color:currentColor}
