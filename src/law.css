@@ -1142,3 +1142,20 @@ details.glance .glg>div:nth-child(3n){border-right:0}
 .dhd h1 .tnd-long{font-size:.68em;line-height:1.2;display:block}
 .card>.tblw+.note{margin-top:12px}
 .tnd-shut{margin:0 0 var(--sep);padding:12px 16px;border:1px solid var(--line);border-radius:var(--r);font-size:14px;color:var(--ink2)}
+/* ---------- phones: bigger text, and tables that swipe sideways with room in each column ---------- */
+@media(max-width:640px){
+html body{font-size:16px}
+.tblw .tbl{font-size:15px}
+.kv dt{font-size:14px}.kv dd{font-size:16px}
+.tnd-body{font-size:16px}
+.tc-m dd,.tnd .tnd-d{font-size:14.5px}
+.tbl th,.tbl td.num{white-space:nowrap}
+/* four or more columns: wider than the screen, so each column has room and the table swipes */
+.tblw>.tbl:not(.stmt):not(.stack):not(.twt):not(.ctbl):has(thead th:nth-child(4)){min-width:620px}
+.tblw>.tbl:not(.stmt):not(.stack):not(.twt):not(.ctbl):has(thead th:nth-child(5)){min-width:760px}
+.tblw>.tbl:not(.stmt):not(.stack):not(.twt):not(.ctbl):has(thead th:nth-child(6)){min-width:880px}
+/* contracts and awards: dates on one line, titles wide enough to read */
+.tbl.cont td:first-child{white-space:nowrap}
+.tbl.awt td:nth-child(2){min-width:250px}
+.tbl.cont:not(.awt) td:nth-child(3){min-width:240px}
+}

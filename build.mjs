@@ -93,7 +93,7 @@ const T_ROWS = TEND ? (TEND.open || []).map(r => ({id:r[0], src:r[1], pub:r[2], 
 const tKey = t => bKey(t.title) + '|' + bKey(t.buyer) + '|' + t.closes.slice(0, 10);
 const T_ALL = (() => { const m = new Map(); for (const t of T_ROWS) { const o = m.get(tKey(t)); if (!o || t.pub > o.pub) m.set(tKey(t), t); } return T_ROWS.filter(t => m.get(tKey(t)) === t); })();
 const T_OPEN = T_ALL.filter(t => t.closes.slice(0, 10) >= ISO), T_CLOSED = T_ALL.filter(t => t.closes.slice(0, 10) < ISO);
-const T_AWD = TEND ? (TEND.awarded || []).map(r => ({id:r[0], src:r[1], date:r[2], title:tCaps(r[3]), buyer:tCaps(r[4]), value:r[5], winner:tCaps(r[6]), n:r[7], others:r[8], url:r[9], more:r[10] || {}})) : [];
+const T_AWD = TEND ? (TEND.awarded || []).map(r => ({id:r[0], src:r[1], date:r[2], title:tCaps(r[3]), buyer:tCaps(r[4]), value:r[5], winner:tCaps(r[6]), n:r[7], others:r[8], url:r[9], more:r[10] || {}})).filter(a => a.date <= ISO) : []; // a few notices give a future date: not an award yet
 const T_ON = !!TEND && (T_OPEN.length + T_AWD.length > 0);
 // each tender and award has a page: /tenders/<its title>-<a short code from its id>/ and /tenders/awarded/<...>/
 const tSlug = (title, id) => { const a = slugify(title || 'tender'), b = a.length > 70 ? a.slice(0, 70).replace(/-[^-]*$/, '') : a; return (b || 'tender') + '-' + hash(String(id)).toString(36); };
@@ -1634,7 +1634,7 @@ function awardedPage() {
   const body = `<main class="hp bpg">${hero}
 <div class="wrap ins-w">
 ${cards.length ? `<div class="insg">${cards.join('')}</div>` : ''}
-<section class="card" id="list"><header><h2 style="font-size:16px">Contracts awarded in the last 90 days</h2><span class="mute" style="font-size:13px">${plural(T_AWD.length, 'award')}</span></header>${T_AWD.length ? `<div class="tblw"><table class="tbl lawt cont"><thead><tr><th scope="col">Date</th><th scope="col">Contract</th><th scope="col">Buyer</th><th scope="col">Winner</th><th scope="col">Value</th></tr></thead><tbody>${T_AWD.slice(0, 600).map(row).join('')}</tbody></table></div>` : '<p>No awards in the last 90 days.</p>'}<p class="note">${T_NOTE} A value marked shared is for every supplier on that award together.</p></section>
+<section class="card" id="list"><header><h2 style="font-size:16px">Contracts awarded in the last 90 days</h2><span class="mute" style="font-size:13px">${plural(T_AWD.length, 'award')}</span></header>${T_AWD.length ? `<div class="tblw"><table class="tbl lawt cont awt"><thead><tr><th scope="col">Date</th><th scope="col">Contract</th><th scope="col">Buyer</th><th scope="col">Winner</th><th scope="col">Value</th></tr></thead><tbody>${T_AWD.slice(0, 600).map(row).join('')}</tbody></table></div>` : '<p>No awards in the last 90 days.</p>'}<p class="note">${T_NOTE} A value marked shared is for every supplier on that award together.</p></section>
 <section class="card"><header><h2 style="font-size:16px">Open to bids now</h2></header><p>${plural(T_OPEN.length, 'open legal services tender')}. <a href="${L('tenders/')}">See the open tenders \u2192</a></p></section>
 </div></main>`;
   const side = ['Filters', sideList(L, p, 'Tenders', [['tenders/', 'Open to bids'], ['#list', 'Recently awarded']])];
