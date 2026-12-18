@@ -1205,3 +1205,5 @@ html .ins-w>.card>p:last-child,html .ins-w>.card>p.note,html .ins-w>.card>.note{
 html .ins-w>.card>p.note,html .ins-w>.card>.note{padding-top:16px!important;line-height:1.55}
 html .ins-w>.card>header+p{padding-top:4px}
 html .card>p.note,html .ins-w>.card>p.note{font-size:14px;color:var(--mute)}
+/* notes about where figures come from carry a small label */
+html :is(.card>p.note,.ins-w>p.note,.ic>p.src,.dp>p.src,.fxc .note)::before{content:'About this data';display:block;margin-bottom:6px;font:500 10.5px/1.2 var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
