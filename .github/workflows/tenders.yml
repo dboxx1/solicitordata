@@ -1,0 +1,41 @@
+name: Public tenders
+
+# Open legal services tenders and the last 90 days of awards, from Contracts Finder and Find a Tender
+# (tools/tenders-pull.mjs). Every morning, before the nightly build.
+on:
+  schedule:
+    - cron: '43 5 * * *'
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: Print what it would get from the last few days, save nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tenders
+  cancel-in-progress: false
+
+jobs:
+  tenders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Read the notices
+        run: node tools/tenders-pull.mjs ${{ inputs.dry && '--dry --days 2' || '' }}
+      - name: Commit
+        if: ${{ !inputs.dry }}
+        run: |
+          git config user.name "SolicitorData bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tenders.json state/tenders.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Data: public tenders $(date -u +%F)"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep 15; done; exit 1
