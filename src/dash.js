@@ -53,8 +53,8 @@
     root.innerHTML = `<dl class="kpis k8">${kp}</dl>${tiles}<div class="dgrid">`
       + panel(8, 'Formation', 'New law firms by month', months, 'Firms still on the register, by month incorporated; this month is to date.')
       + panel(4, 'Health', 'Register status', status(d.status, d.n) + `<div class="nums2"><div><b>${pct(d.all6, d.n)}%</b><span>pass all 6 checks</span></div><div><b>${gb(d.status[1][1] + d.status[2][1])}</b><span>with a filing problem</span></div></div>`, 'From the Companies House register.')
+      + panel(8, 'Practice areas', 'What firms say they do', areas, `Share of ${gb(d.web)} confirmed firm websites naming each service.`)
       + panel(4, 'Structure', 'Size and ownership', `<p class="dsub">Accounts filed</p>${share(d.sizes, d.n)}<p class="dsub">Who owns the firms</p>${share(d.owners, d.n)}<div class="nums2"><div><b>${pct(d.llp, d.n)}%</b><span>are LLPs</span></div><div><b>${pct(d.corp, d.n)}%</b><span>owned by a company</span></div></div>`, 'Accounts type from the register; owners from the register of people with significant control.')
-      + panel(4, 'Practice areas', 'What firms say they do', areas, `Share of ${gb(d.web)} confirmed firm websites naming each service.`)
       + panel(4, 'Towns', `Where firms are${reg ? ' in ' + esc(d.name) : ''}`, towns, 'By post town of the registered office.')
       + panel(12, 'Pricing', `Published fees${reg ? ' in ' + esc(d.name) : ''}`, prices, 'Lowest fee each firm publishes on its own website, before VAT.', `<a class="more" href="${C.pricing || '../pricing/index.html'}">All published prices →</a>`)
       + panel(4, 'Size', `Biggest firms${reg ? ' in ' + esc(d.name) : ''}`, big, 'By the type of accounts filed, then checks passed. Staff from filed accounts.', `<a class="more" href="${d.dirHref}">All ${gb(d.n)} in the directory →</a>`)

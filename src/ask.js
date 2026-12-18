@@ -85,20 +85,23 @@
       if (ph.every(t => STOP.has(t) || V.has(t) || t.length < 3)) continue;
       if (len === 1 && ph[0].length < 5) continue;
       const p = ph.join(' ');
-      for (const r of rows) { const n = ' ' + norm(r[1]) + ' '; if (n.startsWith(' ' + p + ' ') || (len > 1 && n.includes(' ' + p + ' '))) { if (!out.some(x => x[2] === r[2])) out.push(r); if (out.length >= 3) break; } }
+      for (const r of rows) { const n = ' ' + norm(r[1]) + ' '; if (n.startsWith(' ' + p + ' ') || (len > 1 && n.includes(' ' + p + ' '))) { if (!out.some(x => x[2] === r[2])) { r.lead = n.startsWith(' ' + p + ' '); out.push(r); } if (out.length >= 3) break; } }
     }
     return out;
   };
 
   const ICON = {svc:'£', town:'◎', area:'⚖', page:'↗︎', firm:'◆', search:'⌕'};
   const plan = (U, P, rows) => {
-    const R = [], add = (rank, kind, title, sub, href) => { if (href && !R.some(x => x.href === href)) R.push({rank, kind, title, sub, href}); };
+    const R = [], add = (rank, kind, title, sub, href) => { title = String(title).replace(/\b(\w+) \1\b/gi, '$1'); if (href && !R.some(x => x.href === href)) R.push({rank, kind, title, sub, href}); };
     const T = U.town, tn = T ? T[0] : '';
     // 1. a named firm, straight to the part they asked about
-    const firms = firmHits(U, rows, P);
+    const firms = firmHits(U, rows, P), ctx = !!(T || U.region || U.area || U.svc || U.topics.length);
     for (const r of firms) {
       const it = U.intents[0], base = r[0] ? C.root + 'firms/' + r[0] + '/' + C.ix : C.dyn ? C.dyn + r[2] : C.search + '?q=' + encodeURIComponent(r[1]);
-      add(it ? 0 : 1, 'firm', r[1], (it ? it.l + ' · ' : 'Firm profile · ') + [r[3], 'Company ' + r[2]].filter(Boolean).join(' · '), base + (it && r[0] ? it.a : ''));
+      // with a town, a service or a topic in the question, a firm only leads when its name is what they typed, or it's in that town
+      const here = T && r[3] && norm(r[3]) === norm(tn);
+      if (ctx && !it && !here && !r.lead) continue;
+      add(it ? 0 : ctx ? (here ? 2 : 3) : 1, 'firm', r[1], (it ? it.l + ' · ' : 'Firm profile · ') + [r[3], 'Company ' + r[2]].filter(Boolean).join(' · '), base + (it && r[0] ? it.a : ''));
     }
     if (firms.length >= 2 && U.topics.includes('compare')) add(1, 'page', 'Compare these firms side by side', 'Data Explorer, compare view', url('explorer/?view=compare'));
     // 2. prices for a service, in a town if one was named
@@ -143,21 +146,61 @@
   };
 
   const TL = {rankings:'Rankings', new:'New firms', oldest:'Oldest firms', consolidation:'Ownership', compare:'Compare', trends:'Trends', data:'Data', api:'API', talent:'Hiring', borrowing:'Borrowing', count:'Market size'};
-  const chips = U => [U.area && U.area.l, U.svc && U.fees && 'Prices', U.town && U.town[0], U.region && !U.town && U.region[0], ...U.intents.map(i => i.l), ...U.topics.map(t => TL[t])].filter((x, i, a) => x && a.indexOf(x) === i);
-  const show = async () => {
-    const raw = q.value.trim(); if (raw.length < 2) { q.focus(); return; }
-    out.hidden = false; out.innerHTML = '<p class="askw">Finding the best places to start…</p>';
+  const chips = U => [U.area && ['Service', U.area.l], U.svc && U.fees && ['Prices', U.svc.h], U.town && ['Town', U.town[0]], U.region && !U.town && ['Region', U.region[0]], ...U.intents.map(i => ['About', i.l]), ...U.topics.map(t => ['Topic', TL[t]])].filter((x, i, a) => x && x[1] && a.findIndex(y => y && y[1] === x[1]) === i);
+  const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ico = x => x.kind === 'svc' ? '<span class="sxgbp" aria-hidden="true">£</span>' : x.kind === 'search' ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px"><path fill-rule="evenodd" d="M10.5 2.5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.7a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"/><path d="M15.4 17.3l1.9-1.9 4.3 4.3a1.35 1.35 0 0 1-1.9 1.9z"/></svg>' : `<span aria-hidden="true">${ICON[x.kind]}</span>`;
+  const go = document.querySelector('#askf .askgo'), hint = document.getElementById('askhint');
+  let last = '', timer = 0, seq = 0;
+  const show = async (now) => {
+    const raw = q.value.trim();
+    if (raw.length < 2) { out.hidden = true; out.innerHTML = ''; last = ''; if (now) q.focus(); return; }
+    if (raw === last && !out.hidden) return;
+    const my = ++seq;
+    if (out.hidden) { out.hidden = false; out.innerHTML = '<p class="askw">Finding the best places to start…</p>'; }
     const [P, rows] = await Promise.all([json(C.pages), json(C.firms)]);
+    if (my !== seq) return; // they kept typing
     if (!P) { location.href = C.search + '?q=' + encodeURIComponent(raw); return; }
-    const U = understand(raw, P), R = plan(U, P, rows), ch = chips(U);
-    out.innerHTML = (ch.length ? `<p class="askch"><span>Looking for</span>${ch.map(c => `<b>${esc(c)}</b>`).join('')}</p>` : '')
-      + (R.length ? `<h3 class="askh">Best places to start</h3>` : `<h3 class="askh">Nothing matched those words</h3><p class="askw">Try naming a town, a type of legal work or a firm, or search everything instead.</p>`)
-      + `<div class="sxpl asklist">${R.map(x => `<a class="sxc" href="${esc(x.href)}"><span class="sxi">${x.kind === 'svc' ? '<span class="sxgbp" aria-hidden="true">£</span>' : `<span aria-hidden="true">${ICON[x.kind]}</span>`}</span><span class="sxt"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span><span class="sxa" aria-hidden="true">→</span></a>`).join('')}`
-      + `<a class="sxc askall" href="${esc(C.search + '?q=' + encodeURIComponent(raw))}"><span class="sxi"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px"><path fill-rule="evenodd" d="M10.5 2.5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 2.7a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6z"/><path d="M15.4 17.3l1.9-1.9 4.3 4.3a1.35 1.35 0 0 1-1.9 1.9z"/></svg></span><span class="sxt"><b>Search everything for “${esc(raw)}”</b><small>Firms, towns, prices and pages</small></span><span class="sxa" aria-hidden="true">→</span></a></div>`;
-    const first = out.querySelector('a'); if (first && window.matchMedia('(max-width:700px)').matches) out.scrollIntoView({behavior:'smooth', block:'start'});
+    last = raw;
+    const U = understand(raw, P), R = plan(U, P, rows), ch = chips(U), [best, ...rest] = R;
+    const row = x => `<li><a class="askrow" href="${esc(x.href)}"><span class="sxi">${ico(x)}</span><span class="sxt"><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span><span class="sxa" aria-hidden="true">→</span></a></li>`;
+    out.innerHTML = (ch.length ? `<p class="askread"><span>We read this as</span>${ch.map(([k, v]) => `<b><i>${esc(k)}</i>${esc(v)}</b>`).join('')}</p>` : '')
+      + (best ? `<a class="askbest" href="${esc(best.href)}"><span class="askbl">Best match</span><span class="askbm"><span class="sxi">${ico(best)}</span><span class="sxt"><b>${esc(best.title)}</b><small>${esc(best.sub)}</small></span><span class="askbgo">Open ${ARROW}</span></span></a>`
+        : `<p class="askno"><b>Nothing matched those words yet.</b> Try a town, a region or a firm’s name, or search everything.</p>`)
+      + `<ul class="asklist">${rest.map(row).join('')}<li><a class="askrow askall" href="${esc(C.search + '?q=' + encodeURIComponent(raw))}"><span class="sxi">${ico({kind:'search'})}</span><span class="sxt"><b>Search everything for “${esc(raw)}”</b><small>Firms, towns and every page</small></span><span class="sxa" aria-hidden="true">→</span></a></li></ul>`;
+    if (hint) hint.innerHTML = best ? 'Press <kbd>Enter</kbd> to open the best match, or <kbd>↓</kbd> to pick another.' : 'Press <kbd>Enter</kbd> to search everything.';
+    if (now && window.matchMedia('(max-width:700px)').matches) out.scrollIntoView({behavior:'smooth', block:'start'});
   };
-  f.addEventListener('submit', e => { e.preventDefault(); show(); });
-  q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); show(); } });
+  const links = () => [...out.querySelectorAll('a')];
+  // the box grows with what's typed
+  const grow = () => { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 160) + 'px'; };
+  const state = () => { if (go) go.disabled = q.value.trim().length < 2; };
+  f.addEventListener('submit', e => { e.preventDefault(); show(true); });
+  q.addEventListener('input', () => { grow(); state(); clearTimeout(timer); timer = setTimeout(() => show(false), q.value.trim().length < 3 ? 0 : 220); });
+  q.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      const raw = q.value.trim(), first = out.hidden ? null : out.querySelector('a');
+      if (first && raw === last) location.href = first.href; else show(true);
+    } else if (e.key === 'ArrowDown' && !out.hidden) { const a = links()[0]; if (a) { e.preventDefault(); a.focus(); } }
+    else if (e.key === 'Escape') { q.value = ''; grow(); state(); show(false); }
+  });
+  out.addEventListener('keydown', e => {
+    const a = links(), i = a.indexOf(document.activeElement); if (i < 0) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); (a[i + 1] || a[i]).focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); (a[i - 1] || q).focus(); }
+  });
   q.addEventListener('focus', () => { json(C.pages); json(C.firms); }, {once:true});
-  document.querySelectorAll('#asktry [data-q]').forEach(b => b.addEventListener('click', () => { q.value = b.dataset.q; show(); }));
+  // the examples: an icon for what each one asks, and one press shows its answers
+  const KIND = [[/^who owns|owner/i, '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+    [/^(biggest|largest|top)/i, '<path d="M4 20V10m6 10V4m6 16v-7m4 7H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+    [/^new\b/i, '<path d="M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5m7 7L18 18m0-12l-2.5 2.5m-7 7L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+    [/^oldest/i, '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+    [/fees|cost|price|how much/i, '<text x="12" y="17" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" font-family="Inter,sans-serif">£</text>'],
+    [/ in /i, '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/>']];
+  const EG = [...document.querySelectorAll('#asktry [data-q]')];
+  EG.forEach(b => { const k = KIND.find(([re]) => re.test(b.dataset.q)); if (k) b.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24" aria-hidden="true">${k[1]}</svg>`);
+    b.addEventListener('click', e => { e.preventDefault(); q.value = b.dataset.q; grow(); state(); show(true); }); });
+  // the placeholder cycles through the examples while the box is empty
+  if (EG.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { let n = 0; setInterval(() => { if (q.value || document.activeElement === q) return; n = (n + 1) % EG.length; q.placeholder = 'e.g. ' + EG[n].dataset.q; }, 3500); }
+  grow(); state();
 })();
