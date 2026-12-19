@@ -299,7 +299,7 @@ const ORG_ID = SITE + '/#org', WEB_ID = SITE + '/#website';
 const graphLD = ({canon, title, desc, main, crumbs}) => ld => {
   const nodes = ld.map(({['@context']: _, ...n}) => n);
   const site = {'@type':'WebSite', '@id':WEB_ID, name:NAME, url:SITE + '/', inLanguage:'en-GB', publisher:{'@id':ORG_ID}};
-  const org = {'@type':'Organization', '@id':ORG_ID, name:NAME, url:SITE + '/', logo:{'@type':'ImageObject', url:SITE + '/assets/icon.svg'}, description:'Directory of UK law firms built from the Companies House register.'};
+  const org = {'@type':'Organization', '@id':ORG_ID, name:NAME, url:SITE + '/', logo:{'@type':'ImageObject', url:SITE + '/assets/logo-512.png'}, description:'Directory of UK law firms built from the Companies House register.'};
   const web = {'@type':'WebPage', '@id':canon + '#webpage', url:canon, name:title, description:desc, inLanguage:'en-GB', isPartOf:{'@id':WEB_ID}, publisher:{'@id':ORG_ID}, dateModified:ISO, ...(crumbs ? {breadcrumb:{'@id':canon + '#breadcrumb'}} : {}), ...(main ? {mainEntity:{'@id':main}, about:{'@id':main}} : {})};
   const out = [];
   for (const n of nodes) {
@@ -420,7 +420,7 @@ ${MODE === 'preview' ? `<meta name="claude:search" content="${esc((NAME + ': ' +
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.mode=localStorage.getItem('sd-mode')||'light'}catch(e){document.documentElement.dataset.mode='light'}${SB_EARLY}</script>
-<link rel="icon" href="${L('assets/icon.svg')}" type="image/svg+xml">
+<link rel="icon" href="${L('favicon.ico')}" sizes="48x48"><link rel="icon" href="${L('assets/icon.svg')}" type="image/svg+xml"><link rel="apple-touch-icon" href="${L('apple-touch-icon.png')}">
 <link rel="stylesheet" href="${L('assets/site.css')}">
 <script type="application/ld+json">${JSON.stringify(graph(ld)).replace(/</g, '\\u003c')}</script>
 </head>
@@ -2368,7 +2368,14 @@ const fxFirm = (html, f) => {
   return /^<!DOCTYPE/i.test(out) ? out : '<!DOCTYPE html>\n' + out;
 };
 put('assets/site.css', CSS);
-put('assets/icon.svg', monogram());
+// favicons: the Law99 mark (SolicitorData sits with Law99, not Optix). Files in src/brand: law99.svg is Law99's own icon.svg;
+// the .ico, home-screen icon and 512px logo were drawn from it.
+{ const b = 'src/brand/law99';
+  put('assets/icon.svg', fs.readFileSync(b + '.svg', 'utf8'));
+  put('favicon.ico', fs.readFileSync(b + '.ico'));
+  put('apple-touch-icon.png', fs.readFileSync(b + '-180.png'));
+  put('assets/logo-512.png', fs.readFileSync(b + '-512.png'));
+}
 put('assets/dir.js', fs.readFileSync('src/dir.js', 'utf8'));
 put('assets/home.js', fs.readFileSync('src/home.js', 'utf8'));
 put('assets/og.png', fs.readFileSync('src/og.png'));
