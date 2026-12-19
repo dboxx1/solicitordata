@@ -29,6 +29,9 @@ const OFFD = fs.existsSync('data/officers.json') ? read('data/officers.json') : 
 const SNAPS = fs.existsSync('data/snapshots') ? fs.readdirSync('data/snapshots').filter(f => /^\d{4}-\d{2}\.json$/.test(f)).sort().map(f => read('data/snapshots/' + f)) : [];
 const NOW = new Date((SRC.companiesPulled || new Date().toISOString()).slice(0, 10) + 'T12:00:00Z');
 const ISO = NOW.toISOString().slice(0, 10);
+// postcode sector and district centres (ONS Postcode Directory, OGL v3): distances in the directory, map points in firm markup
+const GEO = JSON.parse(fs.readFileSync('src/geo.json', 'utf8'));
+const pcLL = pc => { const m = String(pc || '').toUpperCase().replace(/\s+/g, '').match(/^([A-Z]{1,2}\d[A-Z\d]?)(\d)[A-Z]{2}$/); return m ? GEO.s[m[1] + ' ' + m[2]] || GEO.o[m[1]] || null : null; };
 const longD = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
 const monYr = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {month:'long', year:'numeric', timeZone:'UTC'});
 const UPD = longD(ISO);
@@ -172,6 +175,10 @@ const RANKED = [...LIVE].sort((a, z) => rank(z) - rank(a) || (a.inc || '9').loca
 const PREVIEW_FIRMS = 309, PREVIEW_TOWNS = 48;
 const PAGED = new Set(MODE === 'prod' ? LIVE : RANKED.filter(f => f.stKey === 'ok').map(f => [f, rank(f) + (f.web ? 150 : 0) + (f.fin.length ? 40 : 0)]).sort((a, z) => z[1] - a[1]).slice(0, PREVIEW_FIRMS).map(x => x[0]));
 const hasPage = f => PAGED.has(f);
+// Dataset extras for Google Dataset Search: the years the register covers (oldest incorporation to today), keywords and place
+const DS_MORE = {temporalCoverage:`${(F.reduce((m, f) => f.inc && f.inc < m ? f.inc : m, ISO)).slice(0, 10)}/${ISO}`, keywords:['UK law firms', 'solicitors', 'Companies House', 'legal market data', 'market intelligence'], spatialCoverage:{'@type':'Place', name:'United Kingdom'}, inLanguage:'en-GB', isAccessibleForFree:true};
+const DS_DL = {'directory/':{distribution:[{'@type':'DataDownload', encodingFormat:'application/json', contentUrl:SITE + '/assets/firms.json'}], variableMeasured:['Company number', 'Company type', 'Company status', 'Incorporation date', 'Registered office town and postcode', 'Accounts type', 'Accounts filing dates', 'People with significant control', 'Directors', 'Average employees', 'Net assets', 'SRA number', 'Website', 'Telephone']},
+  'insights/':{distribution:[{'@type':'DataDownload', encodingFormat:'application/json', contentUrl:SITE + '/assets/dash.json'}, {'@type':'DataDownload', encodingFormat:'application/json', contentUrl:SITE + '/assets/trends.json'}], variableMeasured:['New firms per year', 'Firms closing per year', 'Group ownership', 'Firm size bands', 'Late filing', 'Websites and social media', 'Practice areas', 'Firms by region']}};
 // towns: by registered office post town; spelling variants (Stoke-on-Trent, Stoke on Trent) share the commonest spelling
 { const key = t => t.toLowerCase().replace(/[-\s]+/g, ' '), by = {};
   for (const f of F) if (f.town) ((by[key(f.town)] ||= {})[f.town] = (by[key(f.town)][f.town] || 0) + 1);
@@ -405,6 +412,7 @@ const b=document.querySelector('.snback');if(b)b.addEventListener('click',e=>ope
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();if((e.key==='/'||(e.key==='k'&&(e.metaKey||e.ctrlKey)))&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){const q=$('tq');if(q&&q.offsetParent){e.preventDefault();q.focus()}}});matchMedia('(min-width:981px)').addEventListener('change',e=>{if(e.matches)hide()})}</script>`;
 const page = ({p, depth, title, desc, active, body, ld = [], scripts = '', type = 'website', robots = '', app = false, site = false, crumbs = null, main = null, dash = false, side = ''}) => {
   const L = linker(depth), canon = SITE + '/' + p;
+  ld = ld.map(x => x['@type'] === 'Dataset' ? {publisher:{'@id':ORG_ID}, ...DS_MORE, ...x, ...(DS_DL[p] || {})} : x);
   if (crumbs) ld = [...ld, crumbLD([['Home', ''], ...crumbs.map(([n, u], i) => [n, i === crumbs.length - 1 ? p : u.split('#')[0]])].filter((c, i, a) => a.findIndex(d => d[1] === c[1]) === i))];
   const graph = graphLD({canon, title, desc, main, crumbs: !!crumbs});
   return `<!DOCTYPE html>
@@ -978,7 +986,8 @@ function firmPage(f) {
 <nav class="pn" aria-label="Next and previous firms"><a href="${L(firmPath(pv))}">\u2039 <b>${esc(pv.nm)}</b></a><a href="${L(firmPath(nx))}" style="text-align:right"><b>${esc(nx.nm)}</b> \u203A</a></nav>
 </div></main>`;
   const canon = SITE + '/' + firmPath(f);
-  const org = {'@context':'https://schema.org', '@type':'Organization', '@id':canon + '#org', name:f.nm, legalName:f.nm, ...(f.inc ? {foundingDate:f.inc} : {}),
+  const ll = pcLL(f.pc);
+  const org = {'@context':'https://schema.org', '@type':f.out || f.stKey === 'ins' ? 'Organization' : 'LegalService', '@id':canon + '#org', ...(ll ? {geo:{'@type':'GeoCoordinates', latitude:ll[0], longitude:ll[1]}} : {}), name:f.nm, legalName:f.nm, ...(f.inc ? {foundingDate:f.inc} : {}),
     address:{'@type':'PostalAddress', streetAddress:[f.addr[0], f.addr[1]].filter(Boolean).map(tc).join(', '), ...(f.town ? {addressLocality:f.town} : {}), ...(f.pc ? {postalCode:f.pc} : {}), addressRegion:f.nation, addressCountry:'GB'},
     identifier:{'@type':'PropertyValue', propertyID:'Companies House company number', value:f.n}, sameAs:[chUrl(f.n), ...(W ? Object.values(W.soc || {}) : [])],
     ...(W ? {url:W.url, ...(W.tel ? {telephone:'+44 ' + fmtTel(W.tel).slice(1)} : {}), ...(W.logo ? {logo:W.logo} : {}), ...(W.areas && W.areas.length ? {knowsAbout:W.areas.map(a => AREA[a] || a)} : {})} : {}),
@@ -1229,7 +1238,9 @@ function rankingsPage() {
 <div class="wrap ins-w"><div class="insg">${cards.join('')}</div>
 <p class="mute" style="font-size:14px;margin:var(--s) 0">Rankings use figures from Companies House and firms’ own websites. Accounts figures cover firms whose electronically filed accounts ${NAME} has read so far, a sample that grows every night. No firm pays to be ranked. <a href="${L('about/')}">About the data</a></p></div></main>`;
   const side = ['Filters', acc('pin', 'Region', `<div class="xf xfs cfm"><label class="xl"><span class="sr">Region</span><select id="rkrg"><option value="">All of the UK</option>${REG_ON.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('')}</select></label><div class="xfoot"><button type="button" class="xapply" id="rkapply">Show rankings</button></div></div>`) + sideList(L, 'rankings/', 'Rankings', cards.map(c => { const m = c.match(/id="([a-z-]+)"[\s\S]*?<h2>([\s\S]*?)<\/h2>/); return ['#' + m[1], m[2].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')]; }))];
-  return page({dash:true, side, p:'rankings/', depth, title:'UK law firm rankings: biggest, fastest-growing and oldest firms', desc:`UK law firms ranked by employees, net assets, headcount growth, offices, group size and age, from filed accounts and the Companies House register.`, active:'rankings', body, crumbs:[['Rankings']], scripts:`<script src="${L('assets/rk.js')}"></script>`});
+  const itemList = (name, list) => list.length ? [{'@context':'https://schema.org', '@type':'ItemList', name, itemListOrder:'https://schema.org/ItemListOrderDescending', numberOfItems:list.length, itemListElement:list.map((f, i) => ({'@type':'ListItem', position:i + 1, name:f.nm, ...(hasPage(f) ? {url:SITE + '/' + firmPath(f)} : {})}))}] : [];
+  const ld = [...itemList('Most employees: UK law firms', byEmp.slice(0, 20)), ...itemList('Largest net assets: UK law firms', byNet.slice(0, 20).map(x => x[0])), ...itemList('Longest-established UK law firms', oldest.slice(0, 15))];
+  return page({dash:true, side, ld, p:'rankings/', depth, title:'UK law firm rankings: biggest, fastest-growing and oldest firms', desc:`UK law firms ranked by employees, net assets, headcount growth, offices, group size and age, from filed accounts and the Companies House register.`, active:'rankings', body, crumbs:[['Rankings']], scripts:`<script src="${L('assets/rk.js')}"></script>`});
 }
 
 // ---------- one page per ranking: top 100, how it's worked out, CSV ----------
@@ -2387,8 +2398,6 @@ put('assets/cint.js', fs.readFileSync('src/cint.js', 'utf8'));
 if (MODE === 'prod') put('assets/tint.js', fs.readFileSync('src/tint.js', 'utf8'));
 // directory data: one row per live firm, most useful first
 // ---------- where firms are: postcode sector centres (ONS Postcode Directory), and each town's middle from its firms ----------
-const GEO = JSON.parse(fs.readFileSync('src/geo.json', 'utf8'));
-const pcLL = pc => { const m = String(pc || '').toUpperCase().replace(/\s+/g, '').match(/^([A-Z]{1,2}\d[A-Z\d]?)(\d)[A-Z]{2}$/); return m ? GEO.s[m[1] + ' ' + m[2]] || GEO.o[m[1]] || null : null; };
 const midOf = a => { const v = [...a].sort((x, y) => x - y); return v[v.length >> 1]; };
 const TOWN_LL = {}; for (const [t, list] of TOWN_LIST) { const p = list.map(f => pcLL(f.pc)).filter(Boolean); if (p.length) TOWN_LL[t] = [midOf(p.map(x => x[0])), midOf(p.map(x => x[1]))]; }
 put('assets/geo.json', JSON.stringify({s:GEO.s, o:GEO.o, t:{...GEO.t, ...TOWN_LL}}));
