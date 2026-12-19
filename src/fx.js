@@ -283,7 +283,7 @@
     ['touchstart', 'pointerdown', 'wheel'].forEach(e => strip.addEventListener(e, () => { hold = Date.now() + 1500; }, {passive: true}));
     const set = () => {
       raf = 0;
-      const line = bar.getBoundingClientRect().bottom + 8; let k = 0;
+      const bb = bar.getBoundingClientRect().bottom, line = bb + Math.max(8, (w.innerHeight - bb) * .3); let k = 0;
       T.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= line) k = i; });
       if (w.innerHeight + w.scrollY >= doc.documentElement.scrollHeight - 2) k = tabs.length - 1;
       if (k === cur) return; cur = k;

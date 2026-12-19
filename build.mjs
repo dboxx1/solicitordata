@@ -138,7 +138,8 @@ const F = RAW.map(r => {
   const nm = tc(r.name), town = tc(r.addr[2] || r.addr[3] || ''), pc = (r.addr[4] || '').toUpperCase(), nation = nationOf(r);
   const allOwn = (PSC[r.n] || []).filter(o => kindOf(o.kind) && o.name);
   const own = allOwn.filter(o => !o.ceased), exOwn = allOwn.filter(o => o.ceased);
-  const fin = Object.entries(ACCTS[r.n] || {}).filter(([d]) => d <= ISO).sort((a, z) => a[0].localeCompare(z[0])).map(([d, v]) => ({d, ...v}));
+  // an average headcount of 0 is what small firms file when only unpaid directors work there: treat it as not stated, so no page says '0 employees'
+  const fin = Object.entries(ACCTS[r.n] || {}).filter(([d]) => d <= ISO).sort((a, z) => a[0].localeCompare(z[0])).map(([d, v]) => ({d, ...v, ...(v.emp === 0 ? {emp: null} : {})}));
   const web = WEBD[r.n] && WEBD[r.n].url ? WEBD[r.n] : null;
   const fee = web && FEESD[r.n] && FEESD[r.n].p ? FEESD[r.n] : null;
   const stmt = (PSC[r.n] || []).find(o => o.statement);
@@ -933,7 +934,7 @@ function firmPage(f) {
     const finD = new Set(f.fin.map(r => r.d));
     for (const r of f.fin) T.push([r.d, `Year end: ${[r.emp != null && plural(r.emp, 'employee'), r.net != null && 'net assets ' + money(r.net), r.turn != null && 'turnover ' + money(r.turn)].filter(Boolean).join(', ') || 'accounts filed'}`]);
     if (f.acc.last && !finD.has(f.acc.last)) T.push([f.acc.last, `Accounts made up to this date (${f.accL.toLowerCase()})`]);
-    if (W && W.first) T.push([W.first, `${NAME} found its website, ${W.host}`]);
+    if (W && W.first && !(EV_BY[f.n] || []).some(e => e.t === 'web-found')) T.push([W.first, `Website found: ${W.host}`]);
     for (const c of f.chg) { if (c.d) T.push([c.d, `Registered a charge: ${CHK[c.k][1]}${c.h.some(Boolean) ? ', held by ' + c.h.filter(Boolean).join(', ') : ''}`]); if (c.s) T.push([c.s, `A charge from ${monYr(c.d || c.s)} was satisfied`]); }
     for (const e of EV_BY[f.n] || []) if (EVT[e.t] && !['accounts', 'statement', 'listed'].includes(e.t) && !(f.chg.length && /^charge-/.test(e.t))) T.push([e.d, EVT[e.t](e)]);
     T.sort((a, z) => z[0].localeCompare(a[0]));
